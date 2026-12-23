@@ -105,6 +105,47 @@ object BombType:
   val Snipe = 35
   val Count = 36
 
+  /** bomb_name_choice: the names of the types that a player can pick with the "choice" extra. */
+  val choiceNames: Array[String | Null] = Array(
+    "Normal",
+    "Napalm",
+    "blastnow",
+    "close",
+    "firecracker",
+    "firecracker2",
+    "Construction",
+    "threebombs",
+    "Grenade",
+    "triangle",
+    "Destruction",
+    "Fungus",
+    "Renovation",
+    "Pyro",
+    "pyro2",
+    "random",
+    "short",
+    "Diagonal",
+    "Scissor",
+    "Anti Scissor",
+    "Parallel",
+    "Distance",
+    "Lucky",
+    "Parasol",
+    "Comb",
+    null,
+    null,
+    "Protection",
+    "ringoffire",
+    "Auto Mine",
+    null,
+    null,
+    null,
+    "Searching",
+    null,
+    null,
+    null
+  )
+
   /** bomb_name_choice: the types a player can pick with the "choice" extra have a name. */
   val hasChoiceName: Array[Boolean] = Array(
     true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,

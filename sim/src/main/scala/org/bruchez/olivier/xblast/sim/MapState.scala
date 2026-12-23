@@ -107,6 +107,11 @@ final class MapState(game: Game):
     val i = x * MazeH + y
     i >= 0 && i < explMaze.length && explMaze(i) != 0
 
+  /** The flames on the square, as the original keeps them: 0x10 when it burns, and the picture of
+    * the flame in the low four bits.
+    */
+  private[sim] def explosion(x: Int, y: Int): Int = explMaze(x * MazeH + y)
+
   /** SetExplBlock */
   def setExplBlock(x: Int, y: Int, value: Int): Unit =
     if x >= 0 && y >= 0 && x < MazeW && y < MazeH then

@@ -11,6 +11,13 @@ final class Specials(game: Game):
   private def logic = game.logic
   private def bombs = game.bombs
   private def rng = game.rng
+  private def play(sound: Int, ps: Player): Unit =
+    game.display.play(sound, Sound.position(ps.x))
+
+  /** The same function, with a sound first. */
+  private def withSound(sound: Int)(f: Player => Unit): Player => Unit = ps =>
+    play(sound, ps)
+    f(ps)
 
   /** specialExtraFunc: what happens when a player picks up the special extra. */
   val extra: Player => Unit = LevelConfig.extraNames(level.specialExtra) match
@@ -23,13 +30,13 @@ final class Specials(game: Game):
     case "evilgrail"      => ps => ps.evilill = IllDeathTime
     case "farter"         => ps => ps.farter = 1
     case "frogger"        => ps => ps.frogger += 1
-    case "ghost"          => ps => ps.ghost = ExtraGhostTime
+    case "ghost"          => withSound(Sound.NewPump)(ps => ps.ghost = ExtraGhostTime)
     case "holyGrail"      => extraHolyGrail
-    case "igniteAll"      => _ => bombs.igniteAllBombs()
+    case "igniteAll"      => withSound(Sound.Butt)(_ => bombs.igniteAllBombs())
     case "invincible"     => extraInvincible
-    case "jump"           => ps => ps.jumpButton += 1
-    case "junkie"         => ps => ps.junkie = 384 + rng.number(31)
-    case "kick"           => ps => ps.kick = 1
+    case "jump"           => withSound(Sound.NewPump)(ps => ps.jumpButton += 1)
+    case "junkie"         => withSound(Sound.Inj)(ps => ps.junkie = 384 + rng.number(31))
+    case "kick"           => withSound(Sound.NewKick)(ps => ps.kick = 1)
     case "life"           => extraLife
     case "longStunned"    => extraLongStunned
     case "mayhem"         => extraMayhem
@@ -37,57 +44,85 @@ final class Specials(game: Game):
     case "multiple"       => extraMultiple
     case "phantom"        => extraPhantom
     case "poison"         => extraPoison
-    case "rc"             => ps => ps.remoteControl = 1
+    case "rc"             => withSound(Sound.NewRc)(ps => ps.remoteControl = 1)
     case "revive"         => ps => ps.revive += 1
     case "slow"           => extraSlow
     case "snipe"          => ps => ps.numSnipe += 1
-    case "specialBomb"    => ps => ps.specialBombs += 3
+    case "specialBomb"    => withSound(Sound.SpBomb)(ps => ps.specialBombs += 3)
     case "speed"          => extraSpeed
     case "speed2"         => extraSpeed2
     case "steal"          => extraSteal
     case "stop"           => ps => ps.stop = 1
     case "stunOthers"     => ps => logic.stunOtherPlayers(ps.team, StunTime * 4)
-    case "sucker"         => ps => ps.suckButton = 1
+    case "sucker"         => withSound(Sound.NewPump)(ps => ps.suckButton = 1)
     case "swapcolor"      => ps => logic.swapColorOtherPlayers(ps.team)
     case "swapposition"   => ps => logic.swapPositionOtherPlayers(ps.team)
-    case "teleport"       => ps => if ps.teleport == 0 then ps.teleport = 1
-    case "through"        => ps => ps.throughCount += 1
-    case _                => _ => ()
+    case "teleport" => withSound(Sound.NewTele)(ps => if ps.teleport == 0 then ps.teleport = 1)
+    case "through"  => ps => ps.throughCount += 1
+    case _          => _ => ()
 
   /** specialKeyFunc: what the special key does. */
   val key: Player => Unit = LevelConfig.keyNames(level.specialKey) match
-    case "air"            => ps => if ps.airButton > 0 && ps.lives > 0 then bombs.doAir(ps)
+    case "air"            => keyAir
     case "bfarter"        => keyBfarter
     case "choicebombtype" => keyChoice
-    case "cloak"          => ps => ps.cloaking *= -1
+    case "cloak"          => keyCloak
     case "electrify"      => keyElectrify
     case "farter"      => ps => if ps.lives > 0 && ps.farter != 0 then logic.fartOnOtherPlayers(ps)
     case "frogger"     => keyFrogger
-    case "jump"        => ps => if ps.jumpButton > 0 && ps.lives > 0 then bombs.doJump(ps)
+    case "jump"        => keyJump
     case "morph"       => keyMorph
-    case "rc"          => ps => if ps.remoteControl > 0 then bombs.ignitePlayersBombs(ps)
+    case "rc"          => keyRc
     case "snipe"       => keySnipe
     case "specialBomb" => ps => logic.dropBomb(ps, BombType.Special)
     case "stop"        => ps => if ps.stop > 0 then bombs.stopPlayersBombs(ps)
-    case "sucker"      => ps => if ps.suckButton > 0 && ps.lives > 0 then bombs.doSuck(ps)
+    case "sucker"      => keySuck
     case "teleport"    => ps => if ps.teleport == 1 then ps.teleport = TeleportTime
     case "through"     => keyThrough
     case _             => _ => ()
 
+  private def keyAir(ps: Player): Unit =
+    if ps.airButton > 0 && ps.lives > 0 then
+      play(Sound.Pump, ps)
+      bombs.doAir(ps)
+
+  private def keySuck(ps: Player): Unit =
+    if ps.suckButton > 0 && ps.lives > 0 then
+      play(Sound.Pump, ps)
+      bombs.doSuck(ps)
+
+  private def keyJump(ps: Player): Unit =
+    if ps.jumpButton > 0 && ps.lives > 0 then
+      play(Sound.Pump, ps)
+      bombs.doJump(ps)
+
+  private def keyRc(ps: Player): Unit =
+    if ps.remoteControl > 0 && bombs.ignitePlayersBombs(ps) != 0 then play(Sound.Shoot, ps)
+
+  private def keyCloak(ps: Player): Unit =
+    ps.cloaking *= -1
+    if ps.cloaking > 0 then play(Sound.DeCloak, ps)
+    else if ps.cloaking < 0 then play(Sound.EnCloak, ps)
+
   private def extraInvincible(ps: Player): Unit =
+    play(Sound.Invinc, ps)
     ps.illtime = 0
     ps.illness = ps.health
     ps.invincible += ExtraInvincible
 
-  private def extraAir(ps: Player): Unit = ps.airButton = 1
+  private def extraAir(ps: Player): Unit =
+    play(Sound.NewPump, ps)
+    ps.airButton = 1
 
   private def extraChoice(ps: Player): Unit =
     if ps.choiceBombType == BombType.Count then
       ps.choiceBombType = logic.choiceBombFrom(level.defaultBomb)
+      logic.showChoice(ps)
 
   private def keyChoice(ps: Player): Unit =
     if ps.choiceBombType != BombType.Count then
       ps.choiceBombType = logic.choiceBombFrom((ps.choiceBombType + 1) % BombType.Count)
+      logic.showChoice(ps)
 
   private def keyThrough(ps: Player): Unit =
     if ps.throughCount > 0 && ps.lives > 0 then
@@ -102,27 +137,36 @@ final class Specials(game: Game):
   private def extraPoison(ps: Player): Unit =
     if ps.invincible == 0 then ps.dying = Geom.DeadTime
 
-  private def extraLongStunned(ps: Player): Unit = ps.stunned = StunTime * 4
+  private def extraLongStunned(ps: Player): Unit =
+    play(Sound.Stun, ps)
+    ps.stunned = StunTime * 4
 
-  private def extraSpeed(ps: Player): Unit =
+  private def run(ps: Player): Unit =
     ps.illness = Health.IllRun
     ps.health = Health.IllRun
     ps.illtime = 0
+
+  private def extraSpeed(ps: Player): Unit =
+    play(Sound.Fast, ps)
+    run(ps)
 
   private def extraSpeed2(ps: Player): Unit =
     extraSpeed(ps)
     ps.speed += 1
 
   private def extraSlow(ps: Player): Unit =
+    play(Sound.Slow, ps)
     ps.illness = Health.IllSlow
     ps.health = Health.IllSlow
     ps.illtime = 0
 
   private def extraMayhem(ps: Player): Unit =
+    play(Sound.Slay, ps)
     ps.kick = 1
-    extraSpeed(ps)
+    run(ps)
 
   private def extraHolyGrail(ps: Player): Unit =
+    play(Sound.Holy, ps)
     ps.lives += logic.killOtherPlayers(ps.team)
     if ps.lives > 9 then ps.lives = 9
     ps.invincible = NewInvincible
@@ -133,6 +177,7 @@ final class Specials(game: Game):
     ps.range += logic.stealRangeOtherPlayers(ps.team)
 
   private def extraLife(ps: Player): Unit =
+    play(Sound.Life, ps)
     if ps.lives < 9 then ps.lives += 1
 
   private def extraMultiple(ps: Player): Unit =
@@ -161,6 +206,7 @@ final class Specials(game: Game):
       w = -1
     ps.cloaking += 2 * ExtraInvincible
     ps.cloaking *= w
+    play(Sound.NewCloak, ps)
 
   private def keyMorph(ps: Player): Unit =
     if 0 < ps.numMorph && 0 < ps.bombs && ps.morphed == 0 then

@@ -16,6 +16,8 @@ import Geom.*
   *   how many players have a welcome message: the original draws one random number for each
   * @param turnStep
   *   the "turn step" option of the players, 0 by default
+  * @param names
+  *   the names of the players, for the messages; the names of the original when empty
   * @param choiceDefaultBomb
   *   for the first level of a game: the default bomb type that the start extra "choicebombtype"
   *   begins with. The original uses the one of the level played before, and 0 at first
@@ -26,15 +28,22 @@ final case class GameSetup(
     useRecLives: Boolean = false,
     welcomeMessages: Int = 0,
     choiceDefaultBomb: Int = 0,
-    turnStep: Int = 0
+    turnStep: Int = 0,
+    names: Vector[String] = Vector.empty
 ):
   def numPlayers: Int = teams.length
+
+  /** The name of a player, for the messages: the names of the original when none is given. */
+  def name(player: Int): String = names.lift(player).getOrElse(GameSetup.DefaultNames(player))
 
   /** How far from the middle of a square a player can still turn back at once (game.c). */
   def turnX: Int = turnStep * BaseX
   def turnY: Int = turnStep * BaseY
 
 object GameSetup:
+  /** The default players of the original (cfg_player.c). */
+  val DefaultNames: Vector[String] = Vector("Olli", "Norbert", "Rodi", "Harald", "Alex", "Olaf")
+
   /** A game without teams. */
   def apply(numPlayers: Int, lives: Int): GameSetup = GameSetup(Vector.fill(numPlayers)(0), lives)
 
@@ -59,6 +68,11 @@ final class Game(
   val players: Array[Player] = previous match
     case Some(game) => game.players
     case None       => Array.tabulate(setup.numPlayers)(new Player(_))
+
+  /** What the screen shows and the sounds: one object from the first level to the last one. */
+  val display: Display = previous match
+    case Some(game) => game.display
+    case None       => new Display(Vector.tabulate(setup.numPlayers)(setup.name))
   val map: MapState = new MapState(this)
   val bombs: Bombs = new Bombs(this)
   val logic: PlayerLogic = new PlayerLogic(this)
@@ -71,6 +85,10 @@ final class Game(
   // the original never resets the first flag: it goes on from one level to the next
   private var soundFlipflop: Boolean = previous.forall(_.soundFlipflop)
   private var playShrink = true
+  // the original keeps the sound of the last shrink that chose one
+  private val shrinkSound: Int =
+    if level.shrinkSound >= 0 then level.shrinkSound
+    else previous.fold(Sound.Spiral)(_.shrinkSound)
 
   /** The place of the next step of the shrink in `level.shrinkTable`. For the bots. */
   private[sim] def shrinkPosition: Int = shrinkPtr
@@ -84,6 +102,7 @@ final class Game(
   if previous.isEmpty then initPlayers()
   configLevelPlayers()
   map.configLevel()
+  display.resetStatusBar(players, level)
   welcomePlayers()
   numActive = players.filter(_.inActive == 0).map(_.team).distinct.length
 
@@ -96,8 +115,12 @@ final class Game(
   def step(actions: IndexedSeq[Int]): Unit =
     require(actions.length == players.length)
     gameTime += 1
+    display.clearSounds()
     turn()
     evalActions(actions)
+    // GameUpdateWindow
+    display.shuffle()
+    display.drawMap(map)
     map.clearRedrawMap()
 
   /** True when the level is over: time is up, or one team at most is left and nothing burns. */
@@ -166,15 +189,19 @@ final class Game(
     logic.doEvilIll()
     logic.doJunkie()
     logic.checkPlayerHit()
+    display.updateStatusBar(players, gameTime)
 
   /** DoShrink */
   private def doShrink(): Unit =
     val table = level.shrinkTable
+    if gameTime == table(shrinkPtr).time - Shrink.WarnOffset then
+      display.play(Sound.Warn, Sound.MiddlePosition)
     while gameTime == table(shrinkPtr).time do
       val s = table(shrinkPtr)
       map.setMazeBlock(s.x, s.y, s.block)
       if playShrink then
         if soundFlipflop then
+          display.play(shrinkSound, Sound.position(s.x * BlockWidth))
           soundFlipflop = false
           playShrink = false
         else soundFlipflop = true
@@ -204,6 +231,8 @@ final class Game(
           if (row & (1 << x)) != 0 then
             map.setMazeBlock(x, y, block)
             if block != Tile.Free then logic.killPlayerAt(x, y)
+            // the original gives the square as the position of this sound
+            if block == Tile.BlockRise then display.play(Sound.Spiral, x)
           x += 1
       y += 1
 
@@ -238,8 +267,12 @@ final class Game(
         if (value & 0x10) != 0 then specials.key(ps)
         if (value & 0x20) != 0 then ps.laola = 6
         if looser then ps.looser = 10
-        if abort == AbortCancel then ps.abort = AbortNone
+        if abort == AbortCancel then
+          if ps.abort != AbortNone then
+            display.setMessage(s"${display.names(player)} cancels abort", perm = false)
+          ps.abort = AbortNone
         else if abort == AbortTrue then
+          display.setMessage(s"Abort requested by ${display.names(player)}", perm = false)
           ps.abort = AbortTrue
           checkAbort = true
         if dir != Dir.Default then
@@ -278,6 +311,7 @@ final class Game(
       player += 1
     // the level stops when all the players who are alive ask for it
     if checkAbort && players.forall(ps => ps.lives <= 0 || ps.abort != AbortNone) then
+      display.setMessage("* * Level Aborted * *", perm = true)
       players.foreach { ps =>
         if ps.lives > 0 then
           ps.lives = 1
@@ -321,6 +355,7 @@ final class Game(
       if ps.inActive != 0 then
         ps.x = 0
         ps.y = i * BlockHeight
+        display.playerSprites(i).mode = Sprite.Unmapped
       else
         ps.x = pos(i)._1 * BlockWidth
         ps.y = (pos(i)._2 - 1) * BlockHeight

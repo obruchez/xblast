@@ -33,7 +33,8 @@ final class Bomb:
   /** The original only blinks and animates a bomb that has a sprite. Bombs that explode at once
     * have none, and the sprite goes away when the explosion starts.
     */
-  var hasSprite = false
+  var sprite: Sprite | Null = null
+  def hasSprite: Boolean = sprite != null
 
   /** the next bomb of the list */
   var next: Bomb | Null = null
@@ -65,6 +66,8 @@ final class Bomb:
 
 /** All the bombs of a level. */
 final class Bombs(game: Game):
+
+  private val display = game.display
 
   private val level = game.level
   private def map = game.map
@@ -176,7 +179,7 @@ final class Bombs(game: Game):
     blast(-1, 0)
     blast(0, 1)
     blast(0, -1)
-    bomb.hasSprite = false
+    dropSprite(bomb)
     // take it out of the list
     if bomb eq exploList then
       exploList = bomb.next
@@ -300,6 +303,16 @@ final class Bombs(game: Game):
         case _ =>
           bomb.dir = Dir.Right
           bomb.dy = 0
+      display.play(Sound.Haunt, Sound.MiddlePosition)
+
+  private def slideSound(bomb: Bomb): Unit =
+    display.play(Sound.Slide, Sound.position(bomb.x * BlockWidth))
+
+  private def dropSprite(bomb: Bomb): Unit =
+    val s = bomb.sprite
+    if s != null then
+      display.delete(s)
+      bomb.sprite = null
 
   private def moveBombUp(bomb: Bomb): Unit =
     val tt = (bomb.y - 1 + MazeH) % MazeH
@@ -308,6 +321,7 @@ final class Bombs(game: Game):
     else
       bomb.dy -= BombVy
       if bomb.dy <= -BlockHeight / 2 then
+        slideSound(bomb)
         bombSet(bomb.x, bomb.y, null)
         bomb.dy += BlockHeight
         bomb.y = tt
@@ -320,6 +334,7 @@ final class Bombs(game: Game):
     else
       bomb.dy += BombVy
       if bomb.dy >= BlockHeight / 2 then
+        slideSound(bomb)
         bombSet(bomb.x, bomb.y, null)
         bomb.dy -= BlockHeight
         bomb.y = tt
@@ -332,6 +347,7 @@ final class Bombs(game: Game):
     else
       bomb.dx += BombVx
       if bomb.dx >= BlockWidth / 2 then
+        slideSound(bomb)
         bombSet(bomb.x, bomb.y, null)
         bomb.dx -= BlockWidth
         bomb.x = tt
@@ -344,6 +360,7 @@ final class Bombs(game: Game):
     else
       bomb.dx -= BombVx
       if bomb.dx <= -BlockWidth / 2 then
+        slideSound(bomb)
         bombSet(bomb.x, bomb.y, null)
         bomb.dx += BlockWidth
         bomb.x = tt
@@ -398,7 +415,12 @@ final class Bombs(game: Game):
     var bomb = exploList
     while bomb != null do
       if bomb.count == 0 then
-        if bomb.hasSprite then bomb.anime = MaxBombAnime - 1
+        val s = bomb.sprite
+        if s != null then
+          bomb.anime = MaxBombAnime - 1
+          s.anime = bomb.anime
+          s.mode = Sprite.Mapped
+          display.move(s, bomb.x * BlockWidth, bomb.y * BlockHeight)
       else if bomb.count < 0 then
         if level.hauntFactor != HauntNone then
           if bombToHaunt == 0 then hauntBomb(bomb)
@@ -466,16 +488,24 @@ final class Bombs(game: Game):
             case Dir.Right => moveBombRight(bomb)
             case Dir.Left  => moveBombLeft(bomb)
             case _         => ()
+        val s = bomb.sprite
+        if s != null then
+          display.move(s, bomb.x * BlockWidth + bomb.dx, bomb.y * BlockHeight + bomb.dy)
         val rider = bomb.player
         if bomb.isMorphed != 0 && rider != null then
           rider.x = bomb.dx + bomb.x * BlockWidth
           rider.y = bomb.dy + (bomb.y - 1) * BlockHeight
+          display.move(display.playerSprites(rider.index), rider.x, rider.y + BaseY)
         if map.checkExplosion(bomb.x, bomb.y) then bomb.count = 0
-        if bomb.hasSprite then
-          if bomb.blink + bomb.count == 0 then bomb.blink = bomb.blink >> 1
+        if s != null then
+          if bomb.blink + bomb.count == 0 then
+            s.mode = Sprite.Mapped | Sprite.Masked
+            bomb.blink = bomb.blink >> 1
+          else s.mode = Sprite.Mapped
           if bomb.count == bomb.nextAnime then
             bomb.anime += 1
             bomb.nextAnime += curBombTime / (MaxBombAnime - 1)
+            s.anime = bomb.anime
         if bomb.count == -3 && (bomb.malfunction != 0 || rng.number(BombErrorProb) == 0) then
           bomb.malfunction = 0
           bomb.count = -Normal * (2 + rng.number(BombDelay))
@@ -536,8 +566,14 @@ final class Bombs(game: Game):
           deleted = true
         else
           val hilf = bomb.count
-          if hilf == 0 && map.checkMazeFree(bomb.x, bomb.y) then
-            map.setMazeBlock(bomb.x, bomb.y, Tile.Burned)
+          if hilf == 0 then
+            if map.checkMazeFree(bomb.x, bomb.y) then map.setMazeBlock(bomb.x, bomb.y, Tile.Burned)
+            val small = bomb.range == 1 || bomb.bombType == BombType.Firecracker ||
+              bomb.bombType == BombType.Firecracker2
+            display.play(
+              if small then Sound.MiniBomb else Sound.Expl,
+              Sound.position(bomb.x * BlockWidth)
+            )
           oneExplAt(
             bomb.x,
             bomb.y,
@@ -553,7 +589,7 @@ final class Bombs(game: Game):
           bomb.countslower += tick
           bomb.countslower2 += 1
         else bomb.count += 1
-        if bomb.count == 2 then bomb.hasSprite = false
+        if bomb.count == 2 then dropSprite(bomb)
         bomb = bomb.next
       else
         // the bomb removed itself: go on with the bomb that came after it before
@@ -960,7 +996,11 @@ final class Bombs(game: Game):
       bomb.anime = 0
       bomb.nextAnime = 1 + curBombTime / (MaxBombAnime - 1) - curBombTime
     bomb.blink = Normal >> 1
-    bomb.hasSprite = !instant
+    if !instant then
+      // these bombs are shown as small bombs
+      val mini = range == 1 || bombType == BombType.Firecracker || bombType == BombType.Fungus ||
+        bombType == BombType.Pyro
+      bomb.sprite = display.createBomb(mini, x * BlockWidth, y * BlockHeight, bomb.anime)
     true
 
   // ---- bombs and players ----
@@ -985,6 +1025,7 @@ final class Bombs(game: Game):
           while p < players.length do
             if (clickFlags & (1 << p)) != 0 && players(p).stunned == 0 then
               players(p).stunned = PlayerConst.StunTime
+              display.play(Sound.Stun, Sound.position(players(p).x))
             p += 1
           doPlayerClick(bomb)
       bomb = bomb.next

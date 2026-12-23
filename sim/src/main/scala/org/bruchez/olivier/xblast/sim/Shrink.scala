@@ -14,13 +14,29 @@ object Shrink:
   import ShrinkData.*
 
   /** The frames before a shrink step when the warning sound plays. */
-  val WarnOffset = 64
+  val WarnOffset = 55
 
   /** The last step of every list: it never happens. */
   private val End = ShrinkStep(2 * GameTime, 0, 0, 0)
 
+  // the sound that CreateGenericShrink chose last, while a table is built
+  private var chosenSound = -1
+
+  /** The sound that the original keeps after it built the table of this shrink, or -1: only
+    * CreateGenericShrink chooses one.
+    */
+  def sound(shrinkType: Int): Int = synchronized {
+    chosenSound = -1
+    table(shrinkType)
+    chosenSound
+  }
+
   /** ConfigLevelShrink: the steps in the order of their time. The last one is the end mark. */
-  def table(shrinkType: Int): Array[ShrinkStep] =
+  def table(shrinkType: Int): Array[ShrinkStep] = synchronized {
+    buildTable(shrinkType)
+  }
+
+  private def buildTable(shrinkType: Int): Array[ShrinkStep] =
     import ShrinkType.*
     shrinkType match
       case Spiral         => spiral(1, 2, GameTime / 2, 4, styleRise2)
@@ -135,6 +151,7 @@ object Shrink:
           if delLevel >= 0 && incLevel >= 0 && delLevel % incLevel == 0 then
             val levelStep = delLevel / incLevel
             val xoff = if flags then xoffData(realLevel) else 0
+            chosenSound = if flags then Sound.Spiral else Sound.Compound
             steps += ShrinkStep(
               startTime + levelStep * levelIncTime + (offset + xoff - bigXoff) * offsetIncTime +
                 stOffset,

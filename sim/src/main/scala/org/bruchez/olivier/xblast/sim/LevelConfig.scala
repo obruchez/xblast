@@ -53,11 +53,18 @@ final case class LevelConfig(
     extraProb: Vector[Int],
     slowMotionBurst: Int,
     /** 13 rows of 15 squares */
-    rows: Vector[String]
+    rows: Vector[String],
+    /** the name of the level, as the status bar shows it */
+    name: String = ""
 ):
 
   /** The steps of the shrink (ConfigLevelShrink). */
   lazy val shrinkTable: Array[ShrinkStep] = Shrink.table(shrinkType)
+
+  /** The sound of the shrink that building the table leaves (`Sound.Spiral` or `Sound.Compound`),
+    * or -1 when this shrink does not choose one: then the sound of the level played before stays.
+    */
+  lazy val shrinkSound: Int = Shrink.sound(shrinkType)
 
   /** The configuration as the oracle writes it (record "C" of a trace). */
   def dump: Array[Int] =
@@ -426,6 +433,7 @@ object LevelConfig:
         revFlags = player.flags("reviveExtra", reviveFlagsTable).getOrElse(0),
         startPositions = startPositions,
         playersAllowed = playersAllowed,
+        name = info.string("name").getOrElse(""),
         shrinkType = shrink.convert("type", shrinkTable).getOrElse(ShrinkType.Void),
         scrambleDraw = scrambleDraw,
         scrambleDel = scrambleDel,

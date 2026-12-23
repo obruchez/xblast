@@ -4,6 +4,7 @@ package org.bruchez.olivier.xblast.sim
 
 import Geom.*
 import PlayerConst.*
+import PlayerLogic.*
 
 /** What the players do each frame: walking, illnesses, dying and coming back. */
 final class PlayerLogic(game: Game):
@@ -14,6 +15,17 @@ final class PlayerLogic(game: Game):
   private def map = game.map
   private def bombs = game.bombs
   private def rng = game.rng
+  private val display = game.display
+
+  private def sprite(ps: Player): Sprite = display.playerSprites(ps.index)
+  private def play(sound: Int, ps: Player): Unit = display.play(sound, Sound.position(ps.x))
+
+  /** The message that shows the bomb type a player chose. */
+  private[sim] def showChoice(ps: Player): Unit =
+    display.setMessage(
+      s"${display.names(ps.index)} : ${BombType.choiceNames(ps.choiceBombType)}",
+      perm = true
+    )
 
   private def abs(v: Int): Int = if v < 0 then -v else v
   private def flag(b: Boolean): Int = if b then 1 else 0
@@ -43,6 +55,7 @@ final class PlayerLogic(game: Game):
     then
       val bombType = if ps.choiceBombType != BombType.Count then ps.choiceBombType else bombType0
       if bombs.newPlayerBomb(ps, bombType) then
+        play(Sound.Drop, ps)
         ps.bombs -= 1
         if ps.morphed != 0 then
           ps.morphed = 2
@@ -61,6 +74,7 @@ final class PlayerLogic(game: Game):
   /** The kick: the bomb goes away, or comes back with the "daleif" illness. */
   private def kick(ps: Player, x: Int, y: Int, away: Int, back: Int): Unit =
     if ps.kick != 0 then
+      play(Sound.Kick, ps)
       (ps.daleif & rng.number(2)) match
         case 0 => bombs.moveBomb(x, y, away)
         case _ =>
@@ -68,13 +82,35 @@ final class PlayerLogic(game: Game):
           bombs.moveBomb(x, y, back)
       ps.dSoll = Dir.Stop
 
+  /** The picture of a player who walks or stops: the illnesses "reverse" and "reverse2" show the
+    * player in another direction.
+    */
+  private def walkAnime(ps: Player, normal: Int, reverse2: Int, reverse: Int, step: Int): Unit =
+    val base =
+      if ps.illness == Health.IllReverse then reverse
+      else if ps.illness == Health.IllReverse2 then reverse2
+      else normal
+    sprite(ps).anime = base + step % 4
+
+  /** WalkStop */
+  private def walkStop(ps: Player): Unit =
+    ps.dLook match
+      case Dir.Down  => walkAnime(ps, Anime.StopDown, Anime.StopLeft, Anime.StopUp, 0)
+      case Dir.Up    => walkAnime(ps, Anime.StopUp, Anime.StopRight, Anime.StopDown, 0)
+      case Dir.Left  => walkAnime(ps, Anime.StopLeft, Anime.StopDown, Anime.StopRight, 0)
+      case Dir.Right => walkAnime(ps, Anime.StopRight, Anime.StopUp, Anime.StopLeft, 0)
+      case _         => ()
+
   private def walkUp(ps: Player, atSquare: Boolean, mazex: Int, mazey0: Int): Unit =
     var mazey = mazey0
     if !blocked(ps, atSquare, mazex, mazey - 1, mazey > 1) then
       ps.y -= StepVert
       if ps.y < 0 then ps.y = PixH - BlockHeight * 2
       mazey = ps.y / BlockHeight + 1
-    else ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.WalkUp0, Anime.WalkLeft0, Anime.WalkDown0, ps.y / StepVert)
+    else
+      ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.StopUp, Anime.StopLeft, Anime.StopDown, 0)
     if bombs.checkBomb(mazex, mazey) && ps.y % BlockHeight == StepVert * BombStep &&
       ps.through == 0
     then
@@ -88,7 +124,13 @@ final class PlayerLogic(game: Game):
       ps.x -= StepHori
       if ps.x < 0 then ps.x = PixW
       mazex = ps.x / BlockWidth
-    else ps.dIst = Dir.Stop
+      // with the "reverse2" illness the original divides by the vertical step here
+      if ps.illness == Health.IllReverse2 then
+        sprite(ps).anime = Anime.WalkDown0 + (ps.x / StepVert) % 4
+      else walkAnime(ps, Anime.WalkLeft0, Anime.WalkDown0, Anime.WalkRight0, ps.x / StepHori)
+    else
+      ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.StopLeft, Anime.StopDown, Anime.StopRight, 0)
     if bombs.checkBomb(mazex, mazey) && ps.x % BlockWidth == StepHori * BombStep &&
       ps.through == 0
     then
@@ -101,7 +143,10 @@ final class PlayerLogic(game: Game):
       ps.y += StepVert
       if ps.y >= PixH - BlockHeight * 2 then ps.y = 0
       mazey = ps.y / BlockHeight + 1
-    else ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.WalkDown0, Anime.WalkRight0, Anime.WalkUp0, ps.y / StepVert)
+    else
+      ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.StopDown, Anime.StopRight, Anime.StopUp, 0)
     if bombs.checkBomb(mazex, mazey + 1) &&
       ps.y % BlockHeight == BlockHeight - StepVert * BombStep && ps.through == 0
     then
@@ -114,7 +159,12 @@ final class PlayerLogic(game: Game):
       ps.x += StepHori
       if ps.x >= PixW - BlockWidth then ps.x = 0
       mazex = ps.x / BlockWidth
-    else ps.dIst = Dir.Stop
+      if ps.illness == Health.IllReverse2 then
+        sprite(ps).anime = Anime.WalkUp0 + (ps.x / StepVert) % 4
+      else walkAnime(ps, Anime.WalkRight0, Anime.WalkUp0, Anime.WalkLeft0, ps.x / StepHori)
+    else
+      ps.dIst = Dir.Stop
+      walkAnime(ps, Anime.StopRight, Anime.StopUp, Anime.StopLeft, 0)
     if bombs.checkBomb(mazex + 1, mazey) &&
       ps.x % BlockWidth == BlockWidth - StepHori * BombStep && ps.through == 0
     then
@@ -142,10 +192,12 @@ final class PlayerLogic(game: Game):
         if ps.phantom != 0 then !map.checkMazePhantomWall(newX, newY)
         else !map.checkMaze(newX, newY)
       if free && (mazeX != newX || mazeY != newY) then
+        play(Sound.Tele1, ps)
         ps.x = newX * BlockWidth
         ps.y = (newY - 1) * BlockHeight
         ps.dSoll = Dir.Stop
         ps.dLook = Dir.Down
+        play(Sound.Tele2, ps)
         return true
     false
 
@@ -176,16 +228,22 @@ final class PlayerLogic(game: Game):
             case Dir.Right => walkRight(ps, atSquare, mazeX, mazeY)
             case Dir.Down  => walkDown(ps, atSquare, mazeX, mazeY)
             case Dir.Up    => walkUp(ps, atSquare, mazeX, mazeY)
+            case Dir.Stop  => walkStop(ps)
             case _         => ()
+        display.move(sprite(ps), ps.x, ps.y)
         // an extra on the square
         if ps.x % BlockWidth == 0 && ps.y % BlockHeight == 0 then
           map.getExtra(ps.invincible, ps.x / BlockWidth, ps.y / BlockHeight + 1) match
-            case Tile.Bomb  => ps.bombs += 1
+            case Tile.Bomb =>
+              play(Sound.NewBomb, ps)
+              ps.bombs += 1
             case Tile.Range =>
+              play(Sound.MoreFire, ps)
               if ps.range < MaxRange then ps.range += 1
             case Tile.Sick =>
               ps.illtime = IllTime
               ps.illness = rng.number(MaxIll) + 1
+              play(if ps.illness == Health.IllInvisible then Sound.Invis else Sound.Bad, ps)
               if ps.illness == Health.IllReverse then
                 ps.dIst = ps.dIst match
                   case Dir.Down  => Dir.Up
@@ -215,12 +273,26 @@ final class PlayerLogic(game: Game):
       then
         ps.lives = 1
         ps.dying = DeadTime
-    if ps.laola != 0 then ps.laola -= 1
-    else if ps.looser != 0 then ps.looser -= 1
+    if ps.laola != 0 then
+      sprite(ps).anime = LaolaAnime(ps.laola - 1)
+      ps.laola -= 1
+    else if ps.looser != 0 then
+      sprite(ps).anime = LooserAnime(ps.looser - 1)
+      ps.looser -= 1
     if ps.invincible > 0 then ps.invincible -= 1
     else if ps.teleport > 1 then ps.teleport -= 1
-    if ps.inActive == 0 && ps.illness != Health.IllInvisible && ps.cloaking < 0 then
-      ps.cloaking += 1
+    // shown, hidden or blinking
+    var mode = Sprite.Unmapped
+    if ps.inActive == 0 && ps.illness != Health.IllInvisible then
+      mode = Sprite.Mapped
+      if ps.cloaking < 0 then
+        ps.cloaking += 1
+        mode = if (ps.cloaking & 1) != 0 then ps.disp else Sprite.Unmapped
+      if ps.ghost < 64 && ps.ghost != 0 && (ps.ghost & 1) != 0 then mode |= Sprite.Masked
+      if ps.invincible > 0 then
+        if (ps.invincible & 1) != 0 then mode |= Sprite.Masked
+      else if ps.teleport > 1 && ((ps.teleport >> 1) & 1) != 0 then mode |= Sprite.Masked
+    sprite(ps).mode = mode
     if ps.illness != ps.health then
       val time = ps.illtime
       ps.illtime -= 1
@@ -235,6 +307,8 @@ final class PlayerLogic(game: Game):
 
   /** DoMorph: a player who is a bomb steers it. */
   private def doMorph(ps: Player): Unit =
+    sprite(ps).anime = Anime.Morphed
+    sprite(ps).mode = if ps.morphed == 2 then Sprite.Mapped else Sprite.Unmapped
     if ps.dSoll != Dir.Stop then
       bombs.moveBomb(ps.x / BlockWidth, ps.y / BlockHeight + 1, ps.dSoll)
       ps.dSoll = Dir.Stop
@@ -380,6 +454,7 @@ final class PlayerLogic(game: Game):
     var p = 0
     while p < numPlayer do
       if players(p).team != team && players(p).invincible == 0 then
+        play(Sound.Stun, players(p))
         players(p).stunned = time
         count += 1
       p += 1
@@ -416,18 +491,18 @@ final class PlayerLogic(game: Game):
   /** SwapColorOtherPlayers: the other players exchange their colours. */
   def swapColorOtherPlayers(team: Int): Unit =
     if numPlayer == 2 then
-      val c = players(0).color
-      players(0).color = players(1).color
-      players(1).color = c
+      val c = sprite(players(0)).index
+      sprite(players(0)).index = sprite(players(1)).index
+      sprite(players(1)).index = c
     else
       val others = players.filter(ps => ps.team != team && ps.lives != 0)
       if others.length >= 2 then
-        val first = others(0).color
+        val first = sprite(others(0)).index
         var i = 0
         while i < others.length - 1 do
-          others(i).color = others(i + 1).color
+          sprite(others(i)).index = sprite(others(i + 1)).index
           i += 1
-        others(others.length - 1).color = first
+        sprite(others(others.length - 1)).index = first
 
   /** StealBombsOtherPlayers */
   def stealBombsOtherPlayers(team: Int): Int =
@@ -508,6 +583,7 @@ final class PlayerLogic(game: Game):
     ps.x = math.max(0, math.min(14 * BlockWidth, ps.x))
     ps.y = math.max(-BlockHeight, math.min(11 * BlockHeight, ps.y))
     if map.checkMaze(ps.x / BlockWidth, ps.y / BlockHeight + 1) then
+      display.move(sprite(ps), ps.x, ps.y)
       ps.lives = 1
       ps.dying = DeadTime
     ps.dSoll = Dir.Stop
@@ -517,6 +593,8 @@ final class PlayerLogic(game: Game):
     import PlayerFlags.*
     ps.lives -= 1
     if ps.lives == 0 then
+      sprite(ps).mode = Sprite.Unmapped
+      play(Sound.Dead, ps)
       if teamDead(ps.team) then game.numActive -= 1
       map.distributeExtras(
         ps.bombs - level.minBombs,
@@ -524,7 +602,9 @@ final class PlayerLogic(game: Game):
         ps.numExtras,
         ps.specialBombs
       )
-    else map.distributeExtras(0, 0, ps.numExtras, ps.specialBombs)
+    else
+      play(Sound.Ouch, ps)
+      map.distributeExtras(0, 0, ps.numExtras, ps.specialBombs)
     haveAGloat(ps.id)
     val flags = ps.revextraFlags & Mask
     def has(f: Int): Int = if f == flags then 1 else 0
@@ -570,12 +650,43 @@ final class PlayerLogic(game: Game):
     ps.speed = 0
     if RfRevive == flags then ps.revive = 1
     ps.choiceBombType = BombType.Count
-    if RfChoice == flags then ps.choiceBombType = choiceBombFrom(level.defaultBomb)
+    display.resetMessage()
+    if RfChoice == flags then
+      ps.choiceBombType = choiceBombFrom(level.defaultBomb)
+      if ps.lives != 0 then showChoice(ps)
     if RfAirpump == flags then ps.airButton = 1
     if RfCloak == flags then ps.cloaking = -GameTime
     if ps.sniping == 1 && bombs.ignitePlayersBombs(ps) != 0 then
       ps.sniping = 1
       ps.dSoll = Dir.Stop
+
+  /** DoStunned: the player turns around. */
+  private def doStunned(ps: Player): Unit =
+    (ps.dLook + ps.stunned - 1) % 4 + Dir.Stop + 1 match
+      case Dir.Down  => sprite(ps).anime = Anime.StopDown
+      case Dir.Up    => sprite(ps).anime = Anime.StopUp
+      case Dir.Left  => sprite(ps).anime = Anime.StopLeft
+      case Dir.Right => sprite(ps).anime = Anime.StopRight
+      case _         => ()
+    ps.stunned -= 1
+
+  /** DoDie */
+  private def doDie(ps: Player): Unit =
+    if ps.dying == DeadTime then sprite(ps).mode = Sprite.Mapped
+    ps.dying -= 1
+    sprite(ps).anime =
+      if ps.lives > 1 then
+        ps.dLook match
+          case Dir.Left  => Anime.DamagedLeft
+          case Dir.Up    => Anime.DamagedUp
+          case Dir.Right => Anime.DamagedRight
+          case _         => Anime.DamagedDown
+      else
+        ps.dLook match
+          case Dir.Left  => Anime.DeadLeft
+          case Dir.Up    => Anime.DeadUp
+          case Dir.Right => Anime.DeadRight
+          case _         => Anime.DeadDown
 
   /** DoEvilIll */
   private[sim] def doEvilIll(): Unit =
@@ -625,15 +736,22 @@ final class PlayerLogic(game: Game):
             else if ps.stunned != 0 then
               if ps.farted != 0 then
                 doWalk(ps, gameTime)
-                ps.stunned -= 1
+                doStunned(ps)
                 ps.farted -= 1
-              else ps.stunned -= 1
+              else doStunned(ps)
             else doWalk(ps, gameTime)
             if ps.smelly != 0 then ps.smelly -= 1
             if ps.daleifing != 0 then ps.daleifing -= 1
           case 1 => revivePlayer(ps)
-          case _ => ps.dying -= 1
-      else if ps.revive != 0 && ps.cloaking < 0 then ps.cloaking += 1
+          case _ => doDie(ps)
+      else if ps.revive != 0 then
+        // a dead player who can come back is shown as a zombie
+        var mode = Sprite.Mapped
+        if ps.cloaking < 0 then
+          ps.cloaking += 1
+          mode = if (ps.cloaking & 1) != 0 then ps.disp else Sprite.Unmapped
+        sprite(ps).mode = mode
+        sprite(ps).anime = Anime.Zombie
       p += 1
 
   /** CheckPlayerHit: a player in the flames starts to die. */
@@ -647,3 +765,10 @@ final class PlayerLogic(game: Game):
         map.checkExplosion(gridx, gridy)
       then ps.dying = DeadTime
       p += 1
+
+object PlayerLogic:
+  import Anime.*
+  // the pictures of the wave and of the loser, by the frames that are left
+  private val LaolaAnime = Array(Winner3, Winner2, Winner, Winner, Winner2, Winner3)
+  private val LooserAnime =
+    Array(Looser, Looser, Looser1, Looser1, Looser, Looser, Looser, Looser2, Looser2, Looser)
