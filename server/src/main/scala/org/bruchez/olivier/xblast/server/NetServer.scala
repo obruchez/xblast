@@ -144,13 +144,12 @@ final class NetServer(hub: Hub, config: NetServer.Config):
 
   def start(): Unit =
     server.start()
-    loop.scheduleAtFixedRate(
-      () =>
-        try hub.tick()
-        catch case e: Throwable => log.error("the hub failed", e), config.tickMillis,
-      config.tickMillis,
-      TimeUnit.MILLISECONDS
-    )
+    // a failure must not stop the clock of the hub
+    val frame: Runnable = () =>
+      try hub.tick()
+      catch case e: Throwable => log.error("the hub failed", e)
+    val pace = config.tickMillis.toLong
+    loop.scheduleAtFixedRate(frame, pace, pace, TimeUnit.MILLISECONDS)
 
   def stop(): Unit =
     server.stop()
