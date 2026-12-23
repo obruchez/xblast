@@ -35,6 +35,13 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
   private var notice = ""
   // the paragraph with what is wrong with the level
   private var verdict: Option[dom.html.Element] = None
+  // the levels before the last changes, the latest first
+  private var before = List.empty[String]
+  private var undoButton: Option[dom.html.Button] = None
+
+  private def remember(next: String): Unit =
+    for old <- text if old != next do before = (old :: before).take(MaxUndo)
+    undoButton.foreach(_.disabled = before.isEmpty)
 
   private def store(level: String): Unit =
     try dom.window.localStorage.setItem(StorageKey, level)
@@ -48,6 +55,7 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
 
   private def open(level: String): Unit =
     stopGames()
+    remember(level)
     text = Some(level)
     active = true
     notice = ""
@@ -57,6 +65,7 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
 
   /** The level is another one: it is kept, drawn, and checked again. */
   private def change(level: String): Unit =
+    remember(level)
     text = Some(level)
     store(level)
     draw()
@@ -170,9 +179,12 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
   private def choice(section: String, key: String, values: Seq[String]): dom.html.Select =
     val select = element("select").asInstanceOf[dom.html.Select]
     val chosen = current(section, key)
-    // a value of the file that the list does not have stays a choice
-    for value <- (if values.contains(chosen) || chosen.isEmpty then values else chosen +: values) do
-      val option = element("option", value).asInstanceOf[dom.html.Option]
+    // no value: what the game takes then; a value of the file that the list does not have stays
+    // a choice
+    val all = "" +: (if values.contains(chosen) || chosen.isEmpty then values else chosen +: values)
+    for value <- all do
+      val label = if value.isEmpty then "(default)" else value
+      val option = element("option", label).asInstanceOf[dom.html.Option]
       option.value = value
       option.selected = value == chosen
       select.appendChild(option)
@@ -250,9 +262,21 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
         file.`type` = "file"
         file.accept = ".xal"
         file.onchange = _ => if file.files.length > 0 then read(file.files(0))
+        val undo = button("Undo", before.nonEmpty) {
+          before match
+            case last :: rest =>
+              before = rest
+              text = Some(last)
+              store(last)
+              render()
+              draw()
+            case Nil => ()
+        }
+        undoButton = Some(undo.asInstanceOf[dom.html.Button])
         root.appendChild(
           row(
             title,
+            undo,
             button("New level")(open(LevelEdit.Empty)),
             labelled("Start from", from),
             labelled("Open a file", file),
@@ -303,6 +327,52 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
               labelled("a hidden bomb", input("map", "probHidden", 3, number = true))
             )
           )
+          val players = element("select").asInstanceOf[dom.html.Select]
+          val allowed = text.flatMap(LevelConfig.parse(_).toOption).fold(6)(_.playersAllowed)
+          for n <- 2 to Geom.MaxPlayer do
+            val option = element("option", s"2 to $n").asInstanceOf[dom.html.Option]
+            option.value = n.toString
+            option.selected = n == allowed
+            players.appendChild(option)
+          players.onchange = _ =>
+            text.foreach(level => change(LevelEdit.setPlayers(level, players.value.toInt)))
+          val look = element("select").asInstanceOf[dom.html.Select]
+          look.appendChild(element("option", "a level of the original"))
+          for name <- stage.levelNames.sorted do
+            val option = element("option", name.stripSuffix(".xal")).asInstanceOf[dom.html.Option]
+            option.value = name
+            look.appendChild(option)
+          look.onchange = _ =>
+            for
+              level <- text
+              if look.selectedIndex > 0
+              bytes <- stage.levels.file(look.value)
+            do change(LevelEdit.copySection(level, new String(bytes, "ISO-8859-1"), "graphics"))
+          root.appendChild(
+            row(
+              labelled("Players", players),
+              labelled("Extras come back", choice("map", "extraDistribution", Distributions)),
+              labelled("Special key", choice("func", "key", LevelConfig.keyNames)),
+              labelled("Blocks like in", look)
+            )
+          )
+          root.appendChild(
+            row(
+              labelled("Bomb", choice("bombs", "default", BombTypes)),
+              labelled("Special bomb", choice("bombs", "special", BombTypes)),
+              labelled("Hidden bomb", choice("bombs", "hidden", BombTypes)),
+              labelled("Fuse", choice("bombs", "fuseTime", LevelConfig.fuseTimeTable.words)),
+              labelled("Bombs go", choice("bombs", "direction", LevelConfig.bombDirTable.words))
+            )
+          )
+          root.appendChild(
+            row(
+              element("span", "A bomb that moves and hits"),
+              labelled("a bomb:", choice("bombs", "bombClick", LevelConfig.bombClickNames)),
+              labelled("a wall:", choice("bombs", "wallClick", LevelConfig.bombClickNames)),
+              labelled("a player:", choice("bombs", "playerClick", LevelConfig.bombClickNames))
+            )
+          )
           val paragraph = element("p")
           verdict = Some(paragraph)
           root.appendChild(paragraph)
@@ -347,6 +417,15 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
 
 object Editor:
   val StorageKey = "xblast.editor.level"
+
+  /** the changes that can be taken back */
+  val MaxUndo = 200
+
+  /** the kinds of bomb of a level; a snipe bomb stops the original game */
+  val BombTypes: Vector[String] = LevelConfig.bombTypeTable.words.filter(_ != "snipe")
+
+  /** how the extras come back when a player dies */
+  val Distributions: Vector[String] = LevelConfig.distribExtraTable.words
 
   /** The level that the editor of this browser keeps, if there is one. */
   def storedLevel(): Option[String] =

@@ -104,3 +104,36 @@ class LevelEditSuite extends munit.FunSuite:
       Vector("the hidden bomb cannot be a row or a column bomb: it has no owner")
     )
   }
+
+  test("the number of players, and the look of another level") {
+    def allowed(text: String) = LevelConfig.parse(text).toOption.get.playersAllowed
+    assertEquals(allowed(Empty), 6)
+    val four = setPlayers(Empty, 4)
+    assertEquals(value(four, "info", "gameMode"), Some("R234--STDL"))
+    assertEquals(allowed(four), 4)
+    assertEquals(allowed(setPlayers(four, 1)), 2)
+    assertEquals(allowed(setPlayers(four, 6)), 6)
+    // the kinds of game of the level stay
+    val teams = set(Empty, "info", "gameMode", "-23456-T--")
+    assertEquals(value(setPlayers(teams, 3), "info", "gameMode"), Some("-23----T--"))
+    assertEquals(problems(four), Vector.empty)
+    val other = set(
+      set(Empty, "graphics", "block02", "dark_block #000000 #111111 #222222"),
+      "info",
+      "name",
+      "Other"
+    )
+    val looked = copySection(Empty, other, "graphics")
+    assertEquals(value(looked, "graphics", "block02"), Some("dark_block #000000 #111111 #222222"))
+    assertEquals(value(looked, "info", "name"), Some("New level"))
+    assertEquals(looked.linesIterator.length, Empty.linesIterator.length)
+    assertEquals(copySection(Empty, "hello", "graphics"), Empty)
+    // the tabs between the name of a block and its colours stay a space between words
+    val copied = copySection(set(Empty, "graphics", "block00", "x"), Empty, "graphics")
+    assertEquals(value(copied, "graphics", "block00"), Some("karo_light  #000000 #FFD700 #FF8C00"))
+    assertEquals(problems(copied), Vector.empty)
+    assertEquals(
+      LevelConfig.parse(copied).toOption.get.blocks,
+      LevelConfig.parse(Empty).toOption.get.blocks
+    )
+  }

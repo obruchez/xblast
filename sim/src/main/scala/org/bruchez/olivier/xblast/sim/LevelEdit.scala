@@ -45,7 +45,8 @@ object LevelEdit:
   def set(text: String, section: String, key: String, value: String): String =
     val all = lines(text)
     val eol = if text.contains("\r\n") then "\r\n" else "\n"
-    val clean = value.filter(c => c >= ' ' && c != 0x7f).trim
+    // one line: a tab between two words becomes a space, the other control characters go away
+    val clean = value.map(c => if c == '\t' then ' ' else c).filter(c => c >= ' ' && c != 0x7f).trim
     val entry = s"$key=$clean$eol"
     var inside = false
     var occurrence = 0
@@ -90,6 +91,25 @@ object LevelEdit:
     if player < 0 || player >= MaxPlayer || x < 0 || x >= MazeW || y < 0 || y >= MazeH
     then text
     else set(text, "player", s"pos${player + 1}", s"$x $y")
+
+  /** The text with all the values of one section of another level file: with [graphics], the level
+    * gets the look of the other one.
+    */
+  def copySection(text: String, from: String, section: String): String =
+    IniFile.parse(from).section(section).fold(text) { source =>
+      source.keys.toVector.sorted.foldLeft(text) { (level, key) =>
+        source.string(key).fold(level)(set(level, section, key, _))
+      }
+    }
+
+  /** The text of a level for 2 to this number of players ([info] gameMode). The kinds of game of
+    * the level stay as they are.
+    */
+  def setPlayers(text: String, players: Int): String =
+    val now = value(text, "info", "gameMode").getOrElse("")
+    def kept(letter: Char): Char = if now.isEmpty || now.contains(letter) then letter else '-'
+    val counts = "23456".map(c => if c - '0' <= math.max(players, 2) then c else '-')
+    set(text, "info", "gameMode", s"${kept('R')}$counts${"STDL".map(kept)}")
 
   /** What is wrong with a level that somebody made: nothing, for a level that can be played.
     *
