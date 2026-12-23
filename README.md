@@ -21,6 +21,7 @@ exactly the same gameplay as the original.
 | `sim/` | the rules of the game in Scala, and what to draw and play after each frame, for the JVM and the browser |
 | `media/` | Scala code that reads the original image files and gives them their colours |
 | `protocol/` | the messages between a server and its clients, and the match that both sides play from them. No network yet |
+| `server/` | the server without its network: lobby, rooms, matches |
 | `client/` | the game in the browser: canvas, keyboard, sounds. For now, a local game against bots |
 | `packer/` | writes the packs of files that the client loads |
 | `fidelity/` | tests that compare `sim/` and `media/` with the results of the oracle |

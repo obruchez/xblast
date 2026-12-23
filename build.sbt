@@ -59,6 +59,13 @@ lazy val protocol = crossProject(JVMPlatform, JSPlatform)
   .settings(commonSettings)
   .settings(name := "xblast-protocol")
 
+/** The server: lobby, rooms and matches. */
+lazy val server = project
+  .in(file("server"))
+  .dependsOn(protocol.jvm % "compile->compile;test->test")
+  .settings(commonSettings)
+  .settings(name := "xblast-server", publish / skip := true)
+
 /** Compares the Scala code with the results of the original game (see oracle/README.md). */
 lazy val fidelity = project
   .in(file("fidelity"))
@@ -119,6 +126,7 @@ lazy val root = project
     media.js,
     protocol.jvm,
     protocol.js,
+    server,
     fidelity,
     packer,
     client

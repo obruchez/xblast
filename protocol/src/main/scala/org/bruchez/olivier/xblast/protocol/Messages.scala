@@ -11,6 +11,27 @@ object Protocol:
   val MaxLevelName = 64
   val MaxReason = 120
 
+  /** the people in one room who only watch */
+  val MaxWatchers = 20
+
+  /** the letters of the code of a room: none that looks like another */
+  val CodeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+  val CodeLength = 6
+
+  /** A name: 1 to 16 letters of western languages, digits, spaces and a few signs; no space at an
+    * end, and no two spaces in a row. Nothing that means something in a web page.
+    */
+  def validName(name: String): Boolean =
+    name.nonEmpty && name.length <= MaxName &&
+      name.head != ' ' && name.last != ' ' && !name.contains("  ") &&
+      name.forall { c =>
+        (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+        " _.-".indexOf(c) >= 0 || (c >= 0xc0 && c <= 0xff && c != 0xd7 && c != 0xf7)
+      }
+
+  def validCode(code: String): Boolean =
+    code.length == CodeLength && code.forall(CodeLetters.indexOf(_) >= 0)
+
   /** the largest message of a client, and of the server, in bytes */
   val MaxClientMessage = 64
   val MaxServerMessage: Int = 4 << 20
@@ -36,10 +57,28 @@ final case class MatchSetup(
     players >= 2 && players <= Protocol.MaxPlayers &&
       teams.length == players && bots.length == players &&
       teams.forall(t => t >= 0 && t <= 3) &&
-      names.forall(n => n.nonEmpty && n.length <= Protocol.MaxName) &&
+      names.forall(Protocol.validName) &&
       lives >= 1 && lives <= 9 && wins >= 1 && wins <= 9
 
   def gameSetup: GameSetup = GameSetup(teams, lives, useRecLives = recLives, names = names)
+
+/** What the first player of a room decides.
+  *
+  * @param bots
+  *   how many bots join the players, as far as there is room for them
+  * @param teams
+  *   0 for no teams, or 2 or 3 teams: the players go to them in turn
+  */
+final case class RoomSettings(bots: Int, lives: Int, wins: Int, teams: Int):
+  def valid: Boolean =
+    bots >= 0 && bots < Protocol.MaxPlayers && lives >= 1 && lives <= 9 &&
+      wins >= 1 && wins <= 9 && (teams == 0 || teams == 2 || teams == 3)
+
+object RoomSettings:
+  val Default: RoomSettings = RoomSettings(bots = 2, lives = 3, wins = 3, teams = 0)
+
+/** A room, as the people outside see it. */
+final case class RoomSummary(code: String, players: Vector[String], playing: Boolean)
 
 /** A level file that the server and the clients both have. The server names the level and gives the
   * hash of its text: a client with another text must not play.
@@ -77,6 +116,21 @@ enum ClientMessage:
   /** first message: the versions that the client speaks, and the name of the player */
   case Hello(protocol: Int, rules: Int, name: String)
 
+  /** opens a new room and goes in */
+  case Create
+
+  /** goes into the room with this code */
+  case Enter(code: String)
+
+  /** goes out of the room, back to the lobby */
+  case Leave
+
+  /** the first player of the room changes its settings */
+  case Configure(settings: RoomSettings)
+
+  /** the first player of the room starts a match */
+  case Start
+
   /** A key of the player: the action byte of `Game.step`. Before a level, a bomb means "ready". */
   case Input(action: Int)
 
@@ -90,6 +144,25 @@ enum ServerMessage:
 
   /** the server does not want this client: wrong version, full, and so on */
   case Refused(reason: String)
+
+  /** something that the client asked for was not done; the connection stays */
+  case Failed(reason: String)
+
+  /** For the people who are in no room: who is here, and the rooms. */
+  case LobbyState(online: Vector[String], rooms: Vector[RoomSummary])
+
+  /** For the people in a room. The first player decides.
+    *
+    * @param playing
+    *   a match is on: `MatchStart` and the messages of the match follow
+    */
+  case RoomState(
+      code: String,
+      players: Vector[String],
+      watchers: Vector[String],
+      settings: RoomSettings,
+      playing: Boolean
+  )
 
   /** @param you
     *   the player of this client, or -1 for somebody who only watches

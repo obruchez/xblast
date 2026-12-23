@@ -125,4 +125,5 @@ final class MatchView(levels: String => Option[LevelFile]):
           else stop("the end of the match in the middle of a level")
         case Pong(time)      => answer = Some(time)
         case Refused(reason) => stop(s"refused: $reason")
-        case Welcome(_, _)   => ()
+        // not about the match
+        case _: Welcome | _: Failed | _: LobbyState | _: RoomState => ()

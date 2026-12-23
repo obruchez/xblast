@@ -82,16 +82,64 @@ object Codec:
       case ClientMessage.Ping(time) =>
         w.u8(3)
         w.i32(time)
+      case ClientMessage.Create =>
+        w.u8(4)
+      case ClientMessage.Enter(code) =>
+        w.u8(5)
+        w.string(code)
+      case ClientMessage.Leave =>
+        w.u8(6)
+      case ClientMessage.Configure(settings) =>
+        w.u8(7)
+        writeSettings(w, settings)
+      case ClientMessage.Start =>
+        w.u8(8)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
     decode(bytes, Protocol.MaxClientMessage) { r =>
       r.u8() match
-        case 1 => ClientMessage.Hello(r.i32(), r.i32(), r.string(Protocol.MaxName))
+        case 1 => ClientMessage.Hello(r.i32(), r.i32(), name(r))
         case 2 => ClientMessage.Input(r.u8())
         case 3 => ClientMessage.Ping(r.i32())
+        case 4 => ClientMessage.Create
+        case 5 => ClientMessage.Enter(code(r))
+        case 6 => ClientMessage.Leave
+        case 7 => ClientMessage.Configure(readSettings(r))
+        case 8 => ClientMessage.Start
         case _ => bad("unknown message")
     }
+
+  private def name(r: Reader): String =
+    val s = r.string(Protocol.MaxName)
+    if !Protocol.validName(s) then bad("wrong name")
+    s
+
+  private def code(r: Reader): String =
+    val s = r.string(Protocol.CodeLength)
+    if !Protocol.validCode(s) then bad("wrong code")
+    s
+
+  private def writeNames(w: Writer, names: Vector[String]): Unit =
+    require(names.length <= 255, "too many names for a message")
+    w.u8(names.length)
+    names.foreach(w.string)
+
+  private def readNames(r: Reader, max: Int): Vector[String] =
+    val count = r.u8()
+    if count > max then bad("too many names")
+    Vector.fill(count)(name(r))
+
+  private def writeSettings(w: Writer, s: RoomSettings): Unit =
+    w.u8(s.bots)
+    w.u8(s.lives)
+    w.u8(s.wins)
+    w.u8(s.teams)
+
+  private def readSettings(r: Reader): RoomSettings =
+    val settings = RoomSettings(r.u8(), r.u8(), r.u8(), r.u8())
+    if !settings.valid then bad("wrong settings")
+    settings
 
   // ---- server messages ----
 
@@ -113,7 +161,7 @@ object Codec:
   private def readSetup(r: Reader): MatchSetup =
     val players = r.u8()
     if players < 2 || players > Protocol.MaxPlayers then bad("wrong number of players")
-    val all = Vector.fill(players)((r.string(Protocol.MaxName), r.u8(), flag(r)))
+    val all = Vector.fill(players)((name(r), r.u8(), flag(r)))
     val setup = MatchSetup(all.map(_._1), all.map(_._2), all.map(_._3), r.u8(), r.u8(), flag(r))
     if !setup.valid then bad("wrong match")
     setup
@@ -158,6 +206,25 @@ object Codec:
       case ServerMessage.Pong(time) =>
         w.u8(10)
         w.i32(time)
+      case ServerMessage.Failed(reason) =>
+        w.u8(11)
+        w.string(reason)
+      case ServerMessage.LobbyState(online, rooms) =>
+        w.u8(12)
+        writeNames(w, online)
+        require(rooms.length <= 255, "too many rooms for a message")
+        w.u8(rooms.length)
+        for room <- rooms do
+          w.string(room.code)
+          writeNames(w, room.players)
+          w.u8(if room.playing then 1 else 0)
+      case ServerMessage.RoomState(code, players, watchers, settings, playing) =>
+        w.u8(13)
+        w.string(code)
+        writeNames(w, players)
+        writeNames(w, watchers)
+        writeSettings(w, settings)
+        w.u8(if playing then 1 else 0)
     w.result
 
   def decodeServer(bytes: Array[Byte]): Either[String, ServerMessage] =
@@ -191,5 +258,20 @@ object Codec:
         case 8  => ServerMessage.LevelEnd(r.u8())
         case 9  => ServerMessage.MatchEnd
         case 10 => ServerMessage.Pong(r.i32())
-        case _  => bad("unknown message")
+        case 11 => ServerMessage.Failed(r.string(Protocol.MaxReason))
+        case 12 =>
+          val online = readNames(r, 255)
+          val rooms = Vector.fill(r.u8()) {
+            RoomSummary(code(r), readNames(r, Protocol.MaxPlayers), flag(r))
+          }
+          ServerMessage.LobbyState(online, rooms)
+        case 13 =>
+          ServerMessage.RoomState(
+            code(r),
+            readNames(r, Protocol.MaxPlayers),
+            readNames(r, Protocol.MaxWatchers),
+            readSettings(r),
+            flag(r)
+          )
+        case _ => bad("unknown message")
     }

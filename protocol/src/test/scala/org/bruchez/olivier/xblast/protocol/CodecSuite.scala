@@ -5,7 +5,7 @@ import scala.util.Random
 class CodecSuite extends munit.FunSuite:
 
   private val setup = MatchSetup(
-    Vector("Ann", "Bj\u00f6rn", "\u6f22\u5b57", "Bot 4", "Bot 5", "sixteen letters!"),
+    Vector("Ann", "Bj\u00f6rn", "Zo\u00e9 2", "Bot 4", "Bot 5", "sixteen letters."),
     Vector(0, 1, 2, 3, 0, 1),
     Vector(false, false, false, true, true, false),
     lives = 9,
@@ -15,8 +15,14 @@ class CodecSuite extends munit.FunSuite:
 
   private val clientMessages = Vector[ClientMessage](
     ClientMessage.Hello(1, 1, "Ann"),
-    ClientMessage.Hello(-1, Int.MaxValue, ""),
-    ClientMessage.Hello(7, 8, "sixteen letters!"),
+    ClientMessage.Hello(-1, Int.MaxValue, "x"),
+    ClientMessage.Hello(7, 8, "sixteen letters."),
+    ClientMessage.Create,
+    ClientMessage.Enter("ABC234"),
+    ClientMessage.Leave,
+    ClientMessage.Configure(RoomSettings(5, 9, 1, 3)),
+    ClientMessage.Configure(RoomSettings.Default),
+    ClientMessage.Start,
     ClientMessage.Input(0),
     ClientMessage.Input(0xff),
     ClientMessage.Ping(Int.MinValue),
@@ -42,7 +48,25 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.LevelEnd(255),
     ServerMessage.LevelEnd(0),
     ServerMessage.MatchEnd,
-    ServerMessage.Pong(-1)
+    ServerMessage.Pong(-1),
+    ServerMessage.Failed("no such room"),
+    ServerMessage.LobbyState(Vector.empty, Vector.empty),
+    ServerMessage.LobbyState(
+      Vector("Ann", "Bj\u00f6rn"),
+      Vector(
+        RoomSummary("ABC234", Vector("Ann"), false),
+        RoomSummary("ZZZZZZ", Vector.empty, true),
+        RoomSummary("QRSTUV", setup.names, true)
+      )
+    ),
+    ServerMessage.RoomState("ABC234", Vector("Ann"), Vector.empty, RoomSettings.Default, false),
+    ServerMessage.RoomState(
+      "ABC234",
+      setup.names,
+      Vector.tabulate(20)(i => s"Watcher $i"),
+      RoomSettings(0, 1, 9, 2),
+      true
+    )
   )
 
   test("each message comes back from its bytes") {
@@ -78,6 +102,20 @@ class CodecSuite extends munit.FunSuite:
     assertEquals(client(Seq.fill(65)(2)*), Left("message too large"))
     // a name that is not a text (a broken UTF-8 sequence)
     assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0xc3, 0x28), Left("not a text"))
+    // a name with something of a web page in it, with a space at the end, a code of a room
+    // with a letter that the codes do not have, settings that make no sense
+    def hello(name: String) =
+      Codec.decodeClient(
+        (Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, name.length) ++ name.map(_.toInt)).map(_.toByte).toArray
+      )
+    assertEquals(hello("Ann"), Right(ClientMessage.Hello(1, 1, "Ann")))
+    for name <- Seq("<b>", "a&b", "Ann ", " Ann", "A  nn", "a\"b", "a'b", "a/b", "tab\tx", "") do
+      assertEquals(hello(name), Left("wrong name"), name)
+    assertEquals(client(5, 6, 65, 66, 67, 73, 51, 52), Left("wrong code"))
+    assertEquals(client(5, 5, 65, 66, 67, 50, 51), Left("wrong code"))
+    assertEquals(client(7, 6, 3, 3, 0), Left("wrong settings"))
+    assertEquals(client(7, 2, 0, 3, 0), Left("wrong settings"))
+    assertEquals(client(7, 2, 3, 3, 1), Left("wrong settings"))
     // a message of the server is not a message of a client
     assert(Codec.decodeClient(Codec.encode(ServerMessage.Check(1, 2L))).isLeft)
   }
@@ -106,6 +144,19 @@ class CodecSuite extends munit.FunSuite:
     bytes(bytes.length - 1) = 2
     assertEquals(Codec.decodeServer(bytes), Left("wrong player"))
     assertEquals(server(4, 6), Left("wrong player"))
+    // a room with seven players
+    val room = Codec.encode(
+      ServerMessage.RoomState(
+        "ABC234",
+        Vector.fill(6)("a"),
+        Vector.empty,
+        RoomSettings.Default,
+        false
+      )
+    )
+    assert(Codec.decodeServer(room).isRight)
+    room(8) = 7
+    assert(Codec.decodeServer(room).isLeft)
     assertEquals(
       server(5, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
       Left("wrong level number")
@@ -119,7 +170,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(10)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(13)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)
