@@ -4,15 +4,7 @@ import scala.scalajs.js
 
 import org.scalajs.dom
 
-import org.bruchez.olivier.xblast.media.PlayerLook
-import org.bruchez.olivier.xblast.protocol.{
-  ClientMessage,
-  LevelFile,
-  MatchScreen,
-  ScreenEvent,
-  ServerMessage
-}
-import org.bruchez.olivier.xblast.sim.ScoreBoard
+import org.bruchez.olivier.xblast.protocol.{ClientMessage, LevelFile, MatchScreen, ServerMessage}
 
 /** A match on a server, on the screen of this client. The server decides everything: the client
   * sends its keys, and plays the same game from the keys that the server confirms.
@@ -30,24 +22,17 @@ final class OnlineGame(
     start: ServerMessage.MatchStart,
     send: ClientMessage => Unit
 ):
-  import stage.{audio, frame, keys, painter, status}
+  import stage.{audio, keys, status}
   import MatchScreen.Stage as Phase
 
   private val screen = new MatchScreen(levels, (js.Math.random() * 0x7fffffff).toInt)
+  private val canvas = new MatchCanvas(stage, screen)
   private val watching = start.you < 0
   private var ready = false
   private var stopped = false
-  private var last = js.Date.now()
 
   /** Why the game cannot go on, if so. */
   def problem: Option[String] = screen.view.problem
-
-  private def handle(events: Vector[ScreenEvent]): Unit =
-    events.foreach {
-      case ScreenEvent.Blocks(pictures) => painter.level(pictures)
-      case ScreenEvent.Sounds           => screen.display.foreach(d => audio.play(d.sounds))
-      case ScreenEvent.Silence          => audio.stopAll()
-    }
 
   private def say(): Unit =
     val bomb = keys.labels("bomb")
@@ -67,7 +52,7 @@ final class OnlineGame(
   def receive(message: ServerMessage): Unit =
     if !stopped then
       val before = screen.stage
-      handle(screen.receive(message))
+      canvas.handle(screen.receive(message))
       if screen.stage == Phase.Intro && before != Phase.Intro then ready = false
       say()
 
@@ -83,29 +68,7 @@ final class OnlineGame(
             say()
         case Phase.Playing => send(ClientMessage.Input(mine))
         case _             => ()
-    handle(screen.tick())
-
-  private def tick(): Unit =
-    if !stopped then
-      val now = js.Date.now()
-      var due = math.min(((now - last) / LocalGame.FrameMillis).toInt, 4)
-      if due > 0 then
-        last = if due == 4 then now else last + due * LocalGame.FrameMillis
-        while due > 0 do
-          step()
-          due -= 1
-      // the frames of the server come when they come: always draw what is there
-      screen.display.foreach { display =>
-        painter.paint(display, frame)
-        val level = screen.view.game.map(_.level).filter(_ => screen.stage == Phase.Intro)
-        stage.screen.show(
-          frame,
-          painter.texts(display),
-          level.fold(Vector.empty)(LevelTexts.banner),
-          level.fold(Vector.empty)(LevelTexts.boxes)
-        )
-      }
-      dom.window.requestAnimationFrame(_ => tick())
+    canvas.handle(screen.tick())
 
   /** For tests in the browser. */
   private def debug(): js.Any =
@@ -126,16 +89,14 @@ final class OnlineGame(
     )
 
   locally {
-    // everybody has the look of the original for now
-    painter.players(Vector.tabulate(ScoreBoard.DefaultPlayers)(PlayerLook.defaults))
     keys.reset()
     keys.onCommand = _ => ()
     dom.window.asInstanceOf[js.Dynamic].xblastDebug = (() => debug()): js.Function0[js.Any]
     receive(start)
-    tick()
+    canvas.start(() => step())
   }
 
   /** The match is over for this client: nothing more is drawn or played. */
   def stop(): Unit =
     stopped = true
-    audio.stopAll()
+    canvas.stop()

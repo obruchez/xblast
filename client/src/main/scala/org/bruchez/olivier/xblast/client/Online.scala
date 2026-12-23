@@ -1,7 +1,9 @@
 package org.bruchez.olivier.xblast.client
 
 import scala.collection.mutable
+import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import scala.scalajs.js
+import scala.util.{Failure, Success}
 import scala.scalajs.js.typedarray.{
   ArrayBuffer,
   Int8Array,
@@ -56,6 +58,9 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var resyncs = 0
   // the room of the link that brought the visitor here
   private var wanted: Option[String] = Online.roomOf(dom.window.location.hash)
+  // a match that is played again, and the name of the replay of the last match of the room
+  private var replay: Option[ReplayGame] = None
+  private var lastReplay: Option[String] = None
 
   private val files = mutable.Map.empty[String, Option[LevelFile]]
   private def level(name: String): Option[LevelFile] =
@@ -73,6 +78,38 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   def toLocal(): Unit =
     game.foreach(_.stop())
     game = None
+    endReplay()
+    render()
+
+  private def endReplay(): Unit =
+    replay.foreach(_.stop())
+    replay = None
+
+  /** Gets a replay from the server of this page, and plays it. */
+  private def watch(id: String): Unit =
+    val loaded =
+      for
+        response <- dom.fetch(s"replay/$id").toFuture
+        _ = if !response.ok then throw new RuntimeException("it is not on the server any more")
+        buffer <- response.arrayBuffer().toFuture
+      yield Replay
+        .read(int8Array2ByteArray(new Int8Array(buffer)))
+        .filterOrElse(_.rules == Rules.Version, "it is for other rules")
+        .fold(why => throw new RuntimeException(why), identity)
+    loaded.onComplete {
+      case Success(match_) =>
+        onMatch()
+        game.foreach(_.stop())
+        game = None
+        endReplay()
+        notice = ""
+        replay = Some(new ReplayGame(stage, level, match_, () => render()))
+        toGame()
+        render()
+      case Failure(problem) =>
+        notice = s"This replay cannot be played: ${problem.getMessage}."
+        render()
+    }
 
   private def send(message: ClientMessage): Unit =
     for s <- socket if s.readyState == dom.WebSocket.OPEN do
@@ -184,6 +221,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         // only somebody who is in no room gets this
         lobby = Some(m)
         room = None
+        lastReplay = None
         game.foreach(_.stop())
         game = None
         render()
@@ -199,8 +237,12 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         game.foreach(_.stop())
         notice = ""
         resyncing = false
+        endReplay()
         game = Some(new OnlineGame(stage, level, m, send))
         toGame()
+        render()
+      case ReplaySaved(id) =>
+        lastReplay = Some(id)
         render()
       case Pong(time) =>
         delay = Some(math.max(0, (js.Date.now() % Online.Day).toInt - time))
@@ -288,6 +330,16 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         }
       )
     )
+    for id <- lastReplay do
+      val again = dom.window.location.href.takeWhile(_ != '#') + "#replay=" + id
+      val field = element("input").asInstanceOf[dom.html.Input]
+      field.readOnly = true
+      field.value = again
+      field.size = math.min(again.length, 60)
+      field.onfocus = _ => field.select()
+      val label = element("label", "The last match again ")
+      label.appendChild(field)
+      root.appendChild(row(label, button("Watch it", !state.playing)(watch(id))))
     val who =
       if state.playing then "A match is on."
       else if first then "You are the first player: you choose, and you start the match."
@@ -336,6 +388,28 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   /** Writes the part of the page about the games with others, from what is known now. */
   private def render(): Unit =
     root.replaceChildren()
+    for playing <- replay do
+      val names = playing.problem match
+        case Some(why) => s"cannot be played: $why"
+        case None      => if playing.finished then "is over" else "is on"
+      val speeds = ReplayGame.Speeds.map { times =>
+        button(s"${times}x", times != playing.speed) {
+          playing.speed(times)
+          render()
+        }
+      }
+      val controls = Seq(
+        element("b", "Replay"),
+        element("span", names),
+        button(if playing.paused then "Go on" else "Pause") {
+          playing.pause()
+          render()
+        }
+      ) ++ speeds :+ button("Stop") {
+        endReplay()
+        render()
+      }
+      root.appendChild(row(controls*))
     val title = element("b", "With others")
     if socket.isEmpty && known then
       root.appendChild(row(title, element("span", s"You are $myName"), button("Give up")(giveUp())))
@@ -369,6 +443,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     // for tests in the browser: the connection is lost
     dom.window.asInstanceOf[js.Dynamic].xblastCut =
       (() => socket.foreach(_.close())): js.Function0[Unit]
+    // the link of a replay brought the visitor here
+    Online.replayOf(dom.window.location.hash).foreach(watch)
     // the page was loaded again in the middle of something: back to it
     if wanted.isEmpty && remembered(name()) != 0 then connect()
     // a ping from time to time: the answer shows the delay, and the connection is not closed
@@ -394,6 +470,13 @@ object Online:
 
   /** in the storage of the tab: the token and the name of the player */
   val StorageKey = "xblast.session"
+
+  /** The name of a replay in the part of the address after `#`, if there is one. */
+  def replayOf(hash: String): Option[String] =
+    val prefix = "#replay="
+    Option
+      .when(hash.startsWith(prefix))(hash.drop(prefix.length).toUpperCase)
+      .filter(Protocol.validReplayId)
 
   /** The room code in the part of the address after `#`, if there is one. */
   def roomOf(hash: String): Option[String] =
