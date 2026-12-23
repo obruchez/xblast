@@ -18,7 +18,20 @@ exactly the same gameplay as the original.
 | `reference/` | source code of XBlast TNT 2.10.4, not modified |
 | `assets/levels/` | the 1188 original levels |
 | `oracle/` | the original game compiled without display: it records the state of every frame, to check the port against it |
+| `sim/` | the rules of the game in Scala, for the JVM and the browser (in progress) |
+| `fidelity/` | tests that compare `sim/` with the traces of the oracle |
+| `tools/` | scripts that write Scala code from the original source |
 | `docs/` | plan |
+
+## Build and test
+
+```sh
+sbt test
+```
+
+This needs sbt, a JDK (17 or later) and Node.js (for the tests in JavaScript). The tests
+read the reference results in `oracle/`; they do not need Docker. Docker is only needed
+to run the oracle again.
 
 ## Fidelity
 
