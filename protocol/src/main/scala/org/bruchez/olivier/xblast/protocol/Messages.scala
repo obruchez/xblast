@@ -38,7 +38,8 @@ object Protocol:
   def validReplayId(id: String): Boolean =
     id.length == ReplayIdLength && id.forall(CodeLetters.indexOf(_) >= 0)
 
-  /** the longest password, in characters */
+  /** the shortest and the longest password, in characters */
+  val MinPassword = 8
   val MaxPassword = 64
 
   /** the lines of a ranking list in one message */

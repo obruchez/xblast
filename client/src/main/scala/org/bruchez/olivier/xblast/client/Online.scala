@@ -58,6 +58,20 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var resyncs = 0
   // the room of the link that brought the visitor here
   private var wanted: Option[String] = Online.roomOf(dom.window.location.hash)
+  // with an account: the ranking of this player, the ranking list if it is shown, and what the
+  // last match of the room did to the rankings
+  private var account: Option[Standing] = None
+  private var standings: Option[Vector[Standing]] = None
+  private var ranked = Vector.empty[RankChange]
+  // a login that the server has not answered yet: the name, the password, a new account or not
+  private var credentials: Option[(String, String, Boolean)] = None
+  // the name that the token of this tab was given for, when the page is loaded again
+  private var resumeAs: Option[String] = None
+  // the name of the settings that the page shows now
+  private var shown = ""
+  // the fields of the login: they stay the same when the page is written again
+  private val userField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
+  private val passField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   // a match that is played again, and the name of the replay of the last match of the room
   private var replay: Option[ReplayGame] = None
   private var lastReplay: Option[String] = None
@@ -146,6 +160,14 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       else dom.window.sessionStorage.setItem(Online.StorageKey, s"$token $myName")
     catch case _: Throwable => ()
 
+  /** The name that the token of this tab was given for, if there is one. */
+  private def stored: Option[String] =
+    try
+      Option(dom.window.sessionStorage.getItem(Online.StorageKey))
+        .map(_.split(" ", 2))
+        .collect { case Array(number, name) if number.toLongOption.exists(_ != 0) => name }
+    catch case _: Throwable => None
+
   /** The token of this tab, if it was given for this name. */
   private def remembered(mine: String): Long =
     try
@@ -164,25 +186,56 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     room = None
     delay = None
     attempts = 0
+    account = None
+    standings = None
+    ranked = Vector.empty
+    credentials = None
     game.foreach(_.stop())
     game = None
 
+  /** The visitor gave a name and a password: for an account that exists, or for a new one. */
+  private def signIn(create: Boolean): Unit =
+    val user = userField.value.trim
+    val password = passField.value
+    val problem =
+      if !Protocol.validName(user) then
+        Some("This name cannot be used: letters, digits, spaces and _ . - only, 16 at most.")
+      else if password.isEmpty || password.length > Protocol.MaxPassword then
+        Some("Give the password of the account.")
+      else if create && password.length < Protocol.MinPassword then
+        Some(s"A password has ${Protocol.MinPassword} characters or more.")
+      else None
+    problem match
+      case Some(why) =>
+        notice = why
+        render()
+      case None =>
+        credentials = Some((user, password, create))
+        passField.value = ""
+        connect()
+
   private def connect(): Unit =
-    val mine = if known then myName else name()
+    val mine =
+      if known then myName else credentials.map(_._1).orElse(resumeAs).getOrElse(name())
+    resumeAs = None
     if !Protocol.validName(mine) then
       notice = "This name cannot be used with others: letters, digits, spaces and _ . - only."
       render()
     else
       if !known then
         notice = ""
-        token = remembered(mine)
+        token = if credentials.nonEmpty then 0 else remembered(mine)
       over = false
       myName = mine
       val location = dom.window.location
       val scheme = if location.protocol == "https:" then "wss://" else "ws://"
       val s = new dom.WebSocket(s"$scheme${location.host}/ws")
       s.binaryType = "arraybuffer"
-      s.onopen = _ => send(Hello(Protocol.Version, Rules.Version, mine, token))
+      s.onopen = _ =>
+        credentials match
+          case Some((_, password, create)) if !known =>
+            send(Login(Protocol.Version, Rules.Version, mine, password, create))
+          case _ => send(Hello(Protocol.Version, Rules.Version, mine, token))
       s.onmessage = event =>
         event.data match
           case buffer: ArrayBuffer =>
@@ -229,6 +282,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         known = true
         attempts = 0
         resyncing = false
+        credentials = None
         token = secret
         remember()
         if notice.startsWith("The connection is lost") then notice = ""
@@ -238,6 +292,21 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       case Refused(reason) =>
         notice = s"The server says: $reason."
         over = true
+        credentials = None
+        render()
+      case Signed(standing) =>
+        // the name is written the way the account has it
+        account = Some(standing)
+        myName = standing.name
+        remember()
+        render()
+      case Standings(list) =>
+        standings = Some(list)
+        render()
+      case Ranked(changes) =>
+        ranked = changes
+        // the list on the screen is old now
+        if standings.nonEmpty then send(AskStandings)
         render()
       case Failed(reason) =>
         notice = s"The server says: $reason."
@@ -247,6 +316,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         lobby = Some(m)
         room = None
         lastReplay = None
+        ranked = Vector.empty
         game.foreach(_.stop())
         game = None
         render()
@@ -368,6 +438,12 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       keep.href = s"replay/$id"
       keep.setAttribute("download", s"xblast-$id.xbr")
       root.appendChild(row(label, button("Watch it", !state.playing)(watch(id)), keep))
+    if ranked.nonEmpty then
+      val moves = ranked.map(c => s"${c.name} from ${c.before} to ${c.after}")
+      root.appendChild(
+        element("p", "The last match counted for the ranking: " + moves.mkString(", "))
+      )
+    root.appendChild(row(listButton()))
     val who =
       if state.playing then "A match is on."
       else if first then "You are the first player: you choose, and you start the match."
@@ -394,6 +470,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
             notice = "A room code has 6 letters or digits."
             render()
         },
+        listButton(),
         button("Disconnect")(disconnect())
       )
     )
@@ -412,6 +489,57 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
           )
         )
       if state.rooms.isEmpty then root.appendChild(element("p", "No room is open."))
+
+  private def listButton(): dom.html.Element =
+    if standings.isEmpty then button("Ranking list")(send(AskStandings))
+    else
+      button("Hide the ranking list") {
+        standings = None
+        render()
+      }
+
+  /** The ranking list: the official rankings, then the players with less than 10 games. */
+  private def showStandings(list: Vector[Standing]): Unit =
+    if list.isEmpty then root.appendChild(element("p", "Nobody has an account yet."))
+    else
+      val table = element("table")
+      table.className = "ranking"
+      def line(tag: String, cells: String*): dom.html.Element =
+        val tr = element("tr")
+        cells.foreach(cell => tr.appendChild(element(tag, cell)))
+        tr
+      table.appendChild(line("th", "", "Player", "Points", "Games"))
+      val (official, others) = list.partition(_.official)
+      for (s, i) <- official.zipWithIndex do
+        table.appendChild(line("td", (i + 1).toString, s.name, s.points.toString, s.games.toString))
+      for s <- others do
+        val tr = line("td", "", s.name, s.points.toString, s.games.toString)
+        tr.className = "unofficial"
+        table.appendChild(tr)
+      root.appendChild(table)
+      if others.nonEmpty then
+        val games = Protocol.OfficialGames
+        root.appendChild(element("p", s"A ranking is official after $games games that counted."))
+
+  /** The fields for the name and the password of an account. */
+  private def accountForm(): dom.html.Element =
+    val form = element("form").asInstanceOf[dom.html.Form]
+    form.className = "fields"
+    if userField.value.isEmpty then userField.value = name()
+    val user = element("label", "Name ")
+    user.appendChild(userField)
+    val pass = element("label", "Password ")
+    pass.appendChild(passField)
+    val enter = element("button", "Log in").asInstanceOf[dom.html.Button]
+    enter.`type` = "submit"
+    val make = element("button", "New account").asInstanceOf[dom.html.Button]
+    make.`type` = "button"
+    make.onclick = _ => signIn(create = true)
+    form.onsubmit = event =>
+      event.preventDefault()
+      signIn(create = false)
+    Seq(element("b", "With an account"), user, pass, enter, make).foreach(form.appendChild)
+    form
 
   /** Writes the part of the page about the games with others, from what is known now. */
   private def render(): Unit =
@@ -452,16 +580,23 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     if socket.isEmpty && known then
       root.appendChild(row(title, element("span", s"You are $myName"), button("Give up")(giveUp())))
     else if socket.isEmpty then
-      root.appendChild(row(title, button(s"Connect as ${name()}")(connect())))
+      shown = name()
+      root.appendChild(row(title, button(s"Connect as $shown")(connect())))
+      root.appendChild(accountForm())
       for code <- wanted do
         root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
     else if !welcomed then root.appendChild(row(title, element("span", "Connecting...")))
     else
       val speed = delay.fold("")(ms => s", answer in $ms ms")
-      root.appendChild(row(title, element("span", s"You are $myName$speed")))
+      val points = account.fold("") { a =>
+        val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
+        s", ${a.points} points$games"
+      }
+      root.appendChild(row(title, element("span", s"You are $myName$points$speed")))
       room match
         case Some(state) => showRoom(state)
         case None        => showLobby()
+      standings.foreach(showStandings)
     if room.forall(!_.playing) then
       val file = element("input").asInstanceOf[dom.html.Input]
       file.`type` = "file"
@@ -491,15 +626,30 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       (() => socket.foreach(_.close())): js.Function0[Unit]
     // the link of a replay brought the visitor here
     Online.replayOf(dom.window.location.hash).foreach(watch)
+    userField.size = 12
+    userField.maxLength = Protocol.MaxName
+    userField.name = "username"
+    userField.setAttribute("autocomplete", "username")
+    userField.setAttribute("spellcheck", "false")
+    passField.`type` = "password"
+    passField.size = 12
+    passField.maxLength = Protocol.MaxPassword
+    passField.name = "password"
+    passField.setAttribute("autocomplete", "current-password")
     // the page was loaded again in the middle of something: back to it
-    if wanted.isEmpty && remembered(name()) != 0 then connect()
+    if wanted.isEmpty then
+      resumeAs = stored
+      if resumeAs.nonEmpty then connect()
     // a ping from time to time: the answer shows the delay, and the connection is not closed
     dom.window.setInterval(
       () => if welcomed then send(Ping((js.Date.now() % Online.Day).toInt)),
       Online.PingMillis
     )
     // the name on the button follows the settings
-    dom.window.setInterval(() => if socket.isEmpty && !known then render(), 2000)
+    dom.window.setInterval(
+      () => if socket.isEmpty && !known && name() != shown then render(),
+      2000
+    )
   }
 
 object Online:

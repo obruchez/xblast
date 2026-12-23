@@ -7,6 +7,8 @@ import java.util.Base64
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 
+import org.bruchez.olivier.xblast.protocol.Protocol
+
 /** The passwords of the accounts: only a hash of them is kept (argon2id, with a salt for each
   * password). The text that is kept says how the hash was made, so the cost can be raised later
   * without losing the old passwords:
@@ -17,8 +19,8 @@ import org.bouncycastle.crypto.params.Argon2Parameters
   */
 object Passwords:
 
-  val MinLength = 8
-  val MaxLength = 64
+  val MinLength: Int = Protocol.MinPassword
+  val MaxLength: Int = Protocol.MaxPassword
 
   /** How much work a hash is.
     *
