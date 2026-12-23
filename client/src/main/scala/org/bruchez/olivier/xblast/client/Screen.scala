@@ -42,8 +42,15 @@ final class Screen(canvas: dom.html.Canvas, texture: Pixels | Null):
 
   /** @param banner
     *   lines of text over the middle of the map, the first one bigger; or none
+    * @param columns
+    *   under the banner: columns of lines, each with its title
     */
-  def show(frame: Frame, texts: Seq[TextLine], banner: Seq[String]): Unit =
+  def show(
+      frame: Frame,
+      texts: Seq[TextLine],
+      banner: Seq[String],
+      columns: Seq[(String, Seq[String])] = Nil
+  ): Unit =
     var i = 0
     val data = frame.data
     while i < data.length do
@@ -65,11 +72,23 @@ final class Screen(canvas: dom.html.Canvas, texture: Pixels | Null):
       ctx.fillText(line.text, line.x + line.w / 2.0, line.y + line.h / 2.0 + 1 - origin)
       ctx.restore()
     if banner.nonEmpty then
-      val height = 64 + 34 * (banner.length - 1)
-      val top = (Painter.PixH - height) / 2
-      ctx.fillStyle = "rgba(0, 0, 0, 0.65)"
-      ctx.fillRect(0, top, Painter.Width, height)
+      val head = 64 + 34 * (banner.length - 1)
+      val rows = columns.map(_._2.length).maxOption.getOrElse(0)
+      val body = if columns.isEmpty then 0 else 52 + 24 * rows
+      val top = (Painter.PixH - head - body) / 2
+      ctx.fillStyle = "rgba(0, 0, 0, 0.7)"
+      ctx.fillRect(0, top, Painter.Width, head + body)
       ctx.fillStyle = "#ffd700"
       for (line, i) <- banner.zipWithIndex do
         ctx.font = s"bold ${if i == 0 then 36 else 20}px Helvetica, Arial, sans-serif"
         ctx.fillText(line, Painter.Width / 2.0, top + (if i == 0 then 32 else 40 + 34 * i), 920)
+      val width = Painter.Width / math.max(columns.length, 1)
+      for ((title, lines), column) <- columns.zipWithIndex do
+        val x = width * column + width / 2.0
+        val y = top + head + 22
+        ctx.fillStyle = "#ffd700"
+        ctx.font = "bold 18px Helvetica, Arial, sans-serif"
+        ctx.fillText(title, x, y, width - 24)
+        ctx.fillStyle = "#f0ecdc"
+        ctx.font = "16px Helvetica, Arial, sans-serif"
+        for (line, i) <- lines.zipWithIndex do ctx.fillText(line, x, y + 30 + 24 * i, width - 24)

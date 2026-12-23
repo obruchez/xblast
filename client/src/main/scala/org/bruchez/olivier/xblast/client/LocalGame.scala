@@ -5,7 +5,7 @@ import scala.scalajs.js
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.media.{Frame, Pack, Painter, PlayerLook}
-import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, ScoreBoard}
+import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, LevelInfo, ScoreBoard}
 
 /** What all the games of the page share: the files, the canvas, the sounds and the keyboard. */
 final class Stage(
@@ -137,6 +137,15 @@ final class LocalGame(stage: Stage, settings: Settings):
     else if paused then Vector("Pause")
     else Vector.empty
 
+  /** Before the level, the three boxes of the original: what the players start with, how the level
+    * behaves, and its extras.
+    */
+  private def boxes: Vector[(String, Vector[String])] =
+    if phase != Intro then Vector.empty
+    else
+      val info = LevelInfo(game.level)
+      Vector("Player Info" -> info.player, "Level Info" -> info.level, "Extra Info" -> info.extra)
+
   private def tick(): Unit =
     if !stopped then
       val now = js.Date.now()
@@ -148,7 +157,7 @@ final class LocalGame(stage: Stage, settings: Settings):
           step()
           due -= 1
         painter.paint(game.display, frame)
-        screen.show(frame, painter.texts(game.display), banner)
+        screen.show(frame, painter.texts(game.display), banner, boxes)
       dom.window.requestAnimationFrame(_ => tick())
 
   /** For tests in the browser: where the players are. */
