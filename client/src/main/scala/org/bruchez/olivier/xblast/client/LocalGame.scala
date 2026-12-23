@@ -5,7 +5,7 @@ import scala.scalajs.js
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.media.{Frame, Pack, Painter, PlayerLook}
-import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, LevelInfo, ScoreBoard}
+import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, ScoreBoard}
 
 /** What all the games of the page share: the files, the canvas, the sounds and the keyboard. */
 final class Stage(
@@ -131,9 +131,7 @@ final class LocalGame(stage: Stage, settings: Settings):
 
   /** The lines over the map: the level before it starts, or the pause. */
   private def banner: Vector[String] =
-    if phase == Intro then
-      val level = game.level
-      Vector(level.name, s"created by ${level.author}", level.hint).filter(_.trim.nonEmpty)
+    if phase == Intro then LevelTexts.banner(game.level)
     else if paused then Vector("Pause")
     else Vector.empty
 
@@ -141,10 +139,7 @@ final class LocalGame(stage: Stage, settings: Settings):
     * behaves, and its extras.
     */
   private def boxes: Vector[(String, Vector[String])] =
-    if phase != Intro then Vector.empty
-    else
-      val info = LevelInfo(game.level)
-      Vector("Player Info" -> info.player, "Level Info" -> info.level, "Extra Info" -> info.extra)
+    if phase != Intro then Vector.empty else LevelTexts.boxes(game.level)
 
   private def tick(): Unit =
     if !stopped then

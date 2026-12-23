@@ -1,0 +1,299 @@
+package org.bruchez.olivier.xblast.client
+
+import scala.collection.mutable
+import scala.scalajs.js
+import scala.scalajs.js.typedarray.{
+  ArrayBuffer,
+  Int8Array,
+  byteArray2Int8Array,
+  int8Array2ByteArray
+}
+
+import org.scalajs.dom
+
+import org.bruchez.olivier.xblast.protocol.*
+import org.bruchez.olivier.xblast.sim.Rules
+
+/** The games with other people: the connection to the server of this page, the lobby, the room, and
+  * the match on the screen.
+  *
+  * Everything that comes from the server is shown as text, never as a piece of the page.
+  *
+  * @param name
+  *   the name of the player, from the settings
+  * @param onMatch
+  *   a match starts: the local game must stop
+  * @param toGame
+  *   gives the keyboard back to the game
+  */
+final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame: () => Unit):
+  import ClientMessage.*
+  import ServerMessage.*
+
+  private val root = dom.document.getElementById("online")
+
+  private var socket: Option[dom.WebSocket] = None
+  private var welcomed = false
+  private var myName = ""
+  private var lobby: Option[LobbyState] = None
+  private var room: Option[RoomState] = None
+  private var game: Option[OnlineGame] = None
+  private var notice = ""
+  private var delay: Option[Int] = None
+  // the room of the link that brought the visitor here
+  private var wanted: Option[String] = Online.roomOf(dom.window.location.hash)
+
+  private val files = mutable.Map.empty[String, Option[LevelFile]]
+  private def level(name: String): Option[LevelFile] =
+    files.getOrElseUpdate(
+      name,
+      stage.levels
+        .file(name + ".xal")
+        .map(bytes => new LevelFile(name, new String(bytes, "ISO-8859-1")))
+    )
+
+  /** True while a match is on the screen. */
+  def playing: Boolean = game.nonEmpty
+
+  /** The local game takes the screen: the match of the room, if any, is not shown any more. */
+  def toLocal(): Unit =
+    game.foreach(_.stop())
+    game = None
+
+  private def send(message: ClientMessage): Unit =
+    for s <- socket if s.readyState == dom.WebSocket.OPEN do
+      s.send(byteArray2Int8Array(Codec.encode(message)).buffer)
+
+  private def connect(): Unit =
+    val mine = name()
+    if !Protocol.validName(mine) then
+      notice = "This name cannot be used with others: letters, digits, spaces and _ . - only."
+      render()
+    else
+      notice = ""
+      myName = mine
+      val location = dom.window.location
+      val scheme = if location.protocol == "https:" then "wss://" else "ws://"
+      val s = new dom.WebSocket(s"$scheme${location.host}/ws")
+      s.binaryType = "arraybuffer"
+      s.onopen = _ => send(Hello(Protocol.Version, Rules.Version, mine))
+      s.onmessage = event =>
+        event.data match
+          case buffer: ArrayBuffer =>
+            Codec.decodeServer(int8Array2ByteArray(new Int8Array(buffer))) match
+              case Right(message) => receive(message)
+              case Left(problem)  =>
+                notice = s"The server sent something that this page does not know ($problem)."
+                s.close()
+          case _ => s.close()
+      s.onclose = _ =>
+        if socket.contains(s) then
+          socket = None
+          welcomed = false
+          lobby = None
+          room = None
+          delay = None
+          game.foreach(_.stop())
+          game = None
+          if notice.isEmpty then notice = "There is no connection to the server."
+          render()
+      socket = Some(s)
+      render()
+
+  private def disconnect(): Unit =
+    notice = "You left."
+    socket.foreach(_.close())
+
+  private def receive(message: ServerMessage): Unit =
+    message match
+      case Welcome(_, _) =>
+        welcomed = true
+        wanted.foreach(code => send(Enter(code)))
+        wanted = None
+        render()
+      case Refused(reason) =>
+        notice = s"The server says: $reason."
+        render()
+      case Failed(reason) =>
+        notice = s"The server says: $reason."
+        render()
+      case m: LobbyState =>
+        lobby = Some(m)
+        if room.isEmpty then render()
+      case m: RoomState =>
+        room = Some(m)
+        // the match is over: its last picture stays until something else takes the screen
+        if !m.playing then game.foreach(_.stop())
+        render()
+      case m: MatchStart =>
+        onMatch()
+        game.foreach(_.stop())
+        notice = ""
+        game = Some(new OnlineGame(stage, level, m, send))
+        toGame()
+        render()
+      case Pong(time) =>
+        delay = Some(math.max(0, (js.Date.now() % Online.Day).toInt - time))
+        render()
+      case other => game.foreach(_.receive(other))
+
+  // ---- the page ----
+
+  private def element(tag: String, text: String = ""): dom.html.Element =
+    val e = dom.document.createElement(tag).asInstanceOf[dom.html.Element]
+    if text.nonEmpty then e.textContent = text
+    e
+
+  private def button(text: String, enabled: Boolean = true)(action: => Unit): dom.html.Element =
+    val b = element("button", text).asInstanceOf[dom.html.Button]
+    b.disabled = !enabled
+    b.onclick = _ =>
+      action
+      toGame()
+    b
+
+  private def row(children: dom.Node*): dom.html.Element =
+    val div = element("div")
+    div.className = "fields"
+    children.foreach(div.appendChild)
+    div
+
+  private def choice(label: String, values: Seq[(Int, String)], chosen: Int, enabled: Boolean)(
+      change: Int => Unit
+  ): dom.html.Element =
+    val select = element("select").asInstanceOf[dom.html.Select]
+    for (value, text) <- values do
+      val option = element("option", text).asInstanceOf[dom.html.Option]
+      option.value = value.toString
+      option.selected = value == chosen
+      select.appendChild(option)
+    select.disabled = !enabled
+    select.onchange = _ =>
+      select.value.toIntOption.foreach(change)
+      toGame()
+    val wrap = element("label", label + " ")
+    wrap.appendChild(select)
+    wrap
+
+  private def showRoom(state: RoomState): Unit =
+    val first = state.players.headOption.contains(myName)
+    val free = first && !state.playing
+    val link = dom.window.location.href.takeWhile(_ != '#') + "#room=" + state.code
+    val address = element("input").asInstanceOf[dom.html.Input]
+    address.readOnly = true
+    address.value = link
+    address.size = math.min(link.length, 60)
+    address.onfocus = _ => address.select()
+    val invite = element("label", "Link for the others ")
+    invite.appendChild(address)
+    root.appendChild(row(element("b", s"Room ${state.code}"), invite))
+    root.appendChild(element("p", "Players: " + state.players.mkString(", ")))
+    if state.watchers.nonEmpty then
+      root.appendChild(element("p", "Watching: " + state.watchers.mkString(", ")))
+    val s = state.settings
+    def numbers(range: Range): Seq[(Int, String)] = range.map(n => n -> n.toString)
+    root.appendChild(
+      row(
+        choice("Bots", numbers(0 until Protocol.MaxPlayers), s.bots, free)(n =>
+          send(Configure(s.copy(bots = n)))
+        ),
+        choice("Lives", numbers(1 to 9), s.lives, free)(n => send(Configure(s.copy(lives = n)))),
+        choice("Victories", numbers(1 to 9), s.wins, free)(n => send(Configure(s.copy(wins = n)))),
+        choice("Teams", Seq(0 -> "none", 2 -> "2 teams", 3 -> "3 teams"), s.teams, free)(n =>
+          send(Configure(s.copy(teams = n)))
+        ),
+        button("Start the match", free)(send(Start)),
+        button("Leave the room") {
+          game.foreach(_.stop())
+          game = None
+          room = None
+          send(Leave)
+        }
+      )
+    )
+    val who =
+      if state.playing then "A match is on."
+      else if first then "You are the first player: you choose, and you start the match."
+      else
+        s"${state.players.headOption.getOrElse("The first player")} chooses, and starts the match."
+    root.appendChild(element("p", who))
+
+  private def showLobby(): Unit =
+    val code = element("input").asInstanceOf[dom.html.Input]
+    code.size = Protocol.CodeLength
+    code.maxLength = Protocol.CodeLength
+    code.setAttribute("autocomplete", "off")
+    code.setAttribute("spellcheck", "false")
+    val withCode = element("label", "Room code ")
+    withCode.appendChild(code)
+    root.appendChild(
+      row(
+        button("New room")(send(Create)),
+        withCode,
+        button("Enter") {
+          val typed = code.value.trim.toUpperCase
+          if Protocol.validCode(typed) then send(Enter(typed))
+          else
+            notice = "A room code has 6 letters or digits."
+            render()
+        },
+        button("Disconnect")(disconnect())
+      )
+    )
+    for state <- lobby do
+      root.appendChild(
+        element("p", s"Here now (${state.online.length}): " + state.online.mkString(", "))
+      )
+      for summary <- state.rooms do
+        val players = if summary.players.isEmpty then "nobody" else summary.players.mkString(", ")
+        val what = if summary.playing then " (a match is on: you can watch)" else ""
+        root.appendChild(
+          row(
+            element("b", summary.code),
+            element("span", players + what),
+            button("Enter")(send(Enter(summary.code)))
+          )
+        )
+      if state.rooms.isEmpty then root.appendChild(element("p", "No room is open."))
+
+  /** Writes the part of the page about the games with others, from what is known now. */
+  private def render(): Unit =
+    root.replaceChildren()
+    val title = element("b", "With others")
+    if socket.isEmpty then
+      root.appendChild(row(title, button(s"Connect as ${name()}")(connect())))
+      for code <- wanted do
+        root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
+    else if !welcomed then root.appendChild(row(title, element("span", "Connecting...")))
+    else
+      val speed = delay.fold("")(ms => s", answer in $ms ms")
+      root.appendChild(row(title, element("span", s"You are $myName$speed")))
+      room match
+        case Some(state) => showRoom(state)
+        case None        => showLobby()
+    if notice.nonEmpty then
+      val line = element("p", notice)
+      line.className = "notice"
+      root.appendChild(line)
+
+  locally {
+    render()
+    // a ping from time to time: the answer shows the delay, and the connection is not closed
+    dom.window.setInterval(
+      () => if welcomed then send(Ping((js.Date.now() % Online.Day).toInt)),
+      Online.PingMillis
+    )
+    // the name on the button follows the settings
+    dom.window.setInterval(() => if socket.isEmpty then render(), 2000)
+  }
+
+object Online:
+  val PingMillis = 5000.0
+  val Day = 86400000.0
+
+  /** The room code in the part of the address after `#`, if there is one. */
+  def roomOf(hash: String): Option[String] =
+    val prefix = "#room="
+    Option
+      .when(hash.startsWith(prefix))(hash.drop(prefix.length).toUpperCase)
+      .filter(Protocol.validCode)

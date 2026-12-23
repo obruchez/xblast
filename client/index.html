@@ -22,6 +22,11 @@
   button:hover:not(:disabled) { border-color: #ffd700; }
   button:disabled { color: #ffd700; cursor: default; }
   p { color: #9a968a; }
+  #online { border-bottom: 1px solid #2c2a34; padding-bottom: 12px; }
+  #online p { margin: 8px 0 0; }
+  #online b { color: #ffd700; font-weight: normal; }
+  #online .notice { color: #ff9a6a; }
+  select:disabled { opacity: .6; }
 </style>
 </head>
 <body>
@@ -31,6 +36,7 @@
     <span id="status">Loading...</span>
   </header>
   <canvas id="screen" width="960" height="688" tabindex="0"></canvas>
+  <section id="online"></section>
   <section id="settings">
     <div class="fields">
       <!-- a nickname for the game: password managers have nothing to fill here -->
@@ -47,8 +53,8 @@
     <div class="keys" id="set-keys"></div>
     <button id="set-default-keys">Default keys</button>
   </section>
-  <p>A local game against bots of the original. Work in progress: see the plan in the
-  repository.</p>
+  <p>A local game against bots of the original, or a match with others when the page comes
+  from a game server. Work in progress: see the plan in the repository.</p>
 </main>
 <script src="main.js"></script>
 </body>

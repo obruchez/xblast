@@ -20,9 +20,9 @@ exactly the same gameplay as the original.
 | `oracle/` | the original game compiled without display: it records the state of every frame, and what the screen would show, to check the port against it |
 | `sim/` | the rules of the game in Scala, and what to draw and play after each frame, for the JVM and the browser |
 | `media/` | Scala code that reads the original image files and gives them their colours |
-| `protocol/` | the messages between a server and its clients, and the match that both sides play from them. No network yet |
-| `server/` | the server: lobby, rooms, matches, over WebSocket. The browser client does not use it yet |
-| `client/` | the game in the browser: canvas, keyboard, sounds. For now, a local game against bots |
+| `protocol/` | the messages between a server and its clients, and the match that both sides play from them |
+| `server/` | the server: lobby, rooms, matches, over WebSocket |
+| `client/` | the game in the browser: canvas, keyboard, sounds. A local game against bots, or a match on a server |
 | `packer/` | writes the packs of files that the client loads |
 | `fidelity/` | tests that compare `sim/` and `media/` with the results of the oracle |
 | `tools/` | scripts that write Scala code from the original source |
@@ -44,20 +44,31 @@ wins the game.
 
 Under the game are the settings: your name, your shape (the 20 shapes of the original), the
 number of bots (1 to 5), the lives, the victories that win the game, and the keys. The
-browser keeps them. There is no network game yet.
+browser keeps them.
 
-## Run the server
+## Play with others
 
 ```sh
-sbt server/run
+sbt client/web
+XBLAST_WEB=client/target/web sbt server/run
 ```
 
-The server listens on `ws://127.0.0.1:8787/ws`. Its settings come from the environment:
-`XBLAST_HOST`, `XBLAST_PORT`, `XBLAST_LEVELS` (the directory of the level files),
-`XBLAST_WEB` (a directory with the files of the browser client, to give them out too) and
-`XBLAST_ORIGINS` (the sites whose pages may connect, with commas between them).
+Then open <http://127.0.0.1:8787/> in two windows, with two different player names. Under
+the game, "Connect" leads to the lobby: open a room, give its link to the others, choose the
+bots, the lives, the victories and the teams, and start the match. Somebody who comes during
+a match watches it.
 
-The server has no TLS and no accounts: it is made to run behind a reverse proxy.
+The server decides everything. Each client sends its keys, and plays the same game from the
+keys that the server confirms; once per second it compares its state with the state of the
+server.
+
+The settings of the server come from the environment: `XBLAST_HOST` (127.0.0.1),
+`XBLAST_PORT` (8787), `XBLAST_LEVELS` (the directory of the level files), `XBLAST_WEB` (a
+directory with the files of the browser client, to give them out too) and `XBLAST_ORIGINS`
+(the sites whose pages may connect, with commas between them).
+
+The server has no TLS and no accounts: it is made to run behind a reverse proxy. Do not put
+it on the Internet as it is.
 
 ## Build and test
 

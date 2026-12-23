@@ -32,12 +32,20 @@ object Main:
     val stage =
       new Stage(levels, painter, new Screen(canvas, painter.textTexture), audio, keys, status)
     var game: Option[LocalGame] = None
-    def play(settings: Settings): Unit =
+    var online: Option[Online] = None
+    def stopLocal(): Unit =
       game.foreach(_.stop())
+      game = None
+    def play(settings: Settings): Unit =
+      stopLocal()
+      online.foreach(_.toLocal())
       val next = new LocalGame(stage, settings)
       game = Some(next)
       next.start()
     val panel = new SettingsPanel(keys, play, () => canvas.focus())
+    online = Some(
+      new Online(stage, () => panel.current.name, () => stopLocal(), () => canvas.focus())
+    )
     canvas.focus()
     play(panel.current)
 

@@ -101,7 +101,7 @@ lazy val web = taskKey[File]("Builds the browser client and its data into client
 lazy val client = project
   .in(file("client"))
   .enablePlugins(ScalaJSPlugin)
-  .dependsOn(sim.js, media.js)
+  .dependsOn(sim.js, media.js, protocol.js)
   .settings(commonSettings)
   .settings(
     name := "xblast-client",
