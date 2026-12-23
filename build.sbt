@@ -71,7 +71,10 @@ lazy val server = project
     publish / skip := true,
     libraryDependencies ++= Seq(
       "org.eclipse.jetty.websocket" % "jetty-websocket-jetty-server" % jettyVersion,
-      "org.eclipse.jetty" % "jetty-slf4j-impl" % jettyVersion
+      "org.eclipse.jetty" % "jetty-slf4j-impl" % jettyVersion,
+      // the accounts: a database file, and the hash of the passwords
+      "org.xerial" % "sqlite-jdbc" % "3.55.0.0",
+      "org.bouncycastle" % "bcprov-jdk18on" % "1.87"
     ),
     Test / fork := true,
     run / fork := true,
