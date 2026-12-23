@@ -166,18 +166,36 @@ a `D` record gives what the screen would show after the frame, as numbers:
 
 | Part | Values |
 |---|---|
-| map | 13 rows of 15 squares: the block drawn last (`GUI_DrawBlock`), or 256 + the picture of an explosion (`GUI_DrawExplosion`) |
+| map | 13 rows of 15 squares: the block of the square, or 256 + the picture of its flames. This part comes from the memory of the map, not from the drawing calls: see "Stale squares" below |
 | status bar | 2 rows of 20 tiles (`GUI_DrawScoreBlock`), then the 60 time leds (`GUI_DrawTimeLed`) |
 | text boxes | their number, then for each one: x, y, width, height, flags, length of the text, its characters. One box per place, in the order of their first use |
 | sprites | their number, then for each one: type (1 player, 2 bomb, 3 text, 4 icon), mode (0 hidden, 2 shown, 6 shown as a mask), x, y, `ysort`, animation, then the player or the kind of bomb. The order is the one of the list of `sprite.c`: the original draws them in this order |
 | sounds | their number, then for each one: 1 play or 0 stop, the sound, its position. These are the sounds asked since the scene before |
 
 -1 means that nothing was drawn there yet. The line of a job with `scene=1` ends with
-`scene=` and a hash of all its scenes. `trace.py scene FILE FRAME` prints one scene (the
-job needs `full=1` too).
+`scene=` and a hash of all its scenes, then `stale=` (see below). `trace.py scene FILE
+FRAME` prints one scene (the job needs `full=1` too).
 
 The game states are the same with and without `scene=1`: the oracle makes the same calls,
-it only writes more.
+it only writes more. All the jobs of `jobs.py` have `scene=1`.
+
+Not in the scene: what the original shows between two levels and at the end of a level
+(the winner who jumps, the score board). The oracle does not play these parts.
+
+### Stale squares
+
+The original does not draw the whole map at each frame. It marks the squares that changed,
+and draws only these again. On a level without a wall around it, the game can write
+outside the map, and then it marks the wrong square: the screen keeps the old picture of
+a square until something else makes it draw the square again. So the screen of the
+original can show an extra that is not there any more.
+
+The Scala code does not copy this: it draws what the memory of the map says. So the map
+of the scene comes from the memory too, and the oracle counts the difference: `stale=` is
+the number of times a square of the screen did not show its memory, counted once per
+square and per frame. It is 0 in all the reference games of `golden/`. It is more than 0
+in 114 of the 6449 games of the sweep (test levels without walls, and one original level,
+FullPowerRingOFire) and in 63 of the 1796 levels of the series.
 
 ## Memory around the tables
 
@@ -306,12 +324,13 @@ three, and the Scala code does something simple in their place:
 
 ## Reference results
 
-- `golden/`: 36 full traces on 16 levels, chosen to cover as many shrink types, extras,
-  special keys and bomb types as possible. Each level has a game of 4 players with random
+- `golden/`: 36 full traces, with the scene of each frame, on 16 levels, chosen to cover
+  as many shrink types, extras, special keys and bomb types as possible. Each level has a game of 4 players with random
   inputs and a game of 3 "walkers" who only start to bomb when the level shrinks. Four
   levels also have a game of 4 bots.
-- `sweep.sums`: frames, winning team, final hash, hash of the level configuration and hash
-  of the state before the first frame, for five games on each of the 1188 original levels
+- `sweep.sums`: frames, winning team, final hash, hash of the level configuration, hash
+  of the state before the first frame, hash of the scenes and number of stale squares, for
+  five games on each of the 1188 original levels
   and of the 102 test levels: two players with random inputs (`r2`), four bots (`b4`), six
   players in three teams (`t6`), three walkers (`w3`) and five players who also use the
   rare keys (`k5`). 6449 results and one crash: the game of the test levels that stops in
@@ -320,8 +339,8 @@ three, and the Scala code does something simple in their place:
   leave on the way; bots play the third one.
 - `series.sums`: the same numbers as `sweep.sums`, for 300 games of six levels (4 players,
   or 6 players in three teams, with the rare keys; in two games out of three, one or two
-  players leave on the way; bots play one game in five). One game in four has a level that starts with the choice of
-  the bomb type, after a test level with another default bomb. 1796 results and one crash
+  players leave on the way; bots play one game in five). One game in four has a level that
+  starts with the choice of the bomb type, after a test level with another default bomb. 1796 results and one crash
   (the display code again, in the third level of a game).
 
 ## Limits

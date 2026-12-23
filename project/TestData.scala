@@ -133,6 +133,10 @@ object TestData {
           (0 until n).foreach(_ => actions.append(f"${buf.get() & 0xff}%02x"))
           val hash = state(full)
           if (time % checkEvery == 0) checks = checks * 31 + hash
+        case 'D' =>
+          // what the screen shows after the frame
+          val hash = state(full)
+          if (time % checkEvery == 0) checks = checks * 31 + hash
         case 'E' =>
           lastTeam = buf.getInt()
           endHash = state(full)
@@ -194,7 +198,7 @@ object TestData {
     val sums = IO
       .readLines(sweepSums)
       .map(_.split(' '))
-      .collect { case Array(job, _, _, _, config, start) => job -> (config, start) }
+      .collect { case Array(job, _, _, _, config, start, _, _) => job -> (config, start) }
       .toMap
     val sb = new StringBuilder
     sb.append("// Written by project/TestData.scala from assets/levels and oracle/sweep.sums.\n")

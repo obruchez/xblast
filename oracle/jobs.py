@@ -47,6 +47,11 @@ BOMB_LEVELS = [
 ]
 
 
+def job(text):
+    """One job. Each one also writes what the screen shows after each frame."""
+    print(text + " scene=1")
+
+
 def seed(name, salt):
     return zlib.crc32(f"{name}/{salt}".encode()) & 0x7FFFFFFF or 1
 
@@ -55,20 +60,20 @@ def sweep(full):
     for name in levels():
         common = f"level={name} full={1 if full else 0}"
         # short games: the start of a level, extras, first bombs
-        print(f"out=/out/{name}.r2.trace {common} seed={seed(name, 'r2')} players=2 lives=1 "
+        job(f"out=/out/{name}.r2.trace {common} seed={seed(name, 'r2')} players=2 lives=1 "
               f"input=random inputseed={seed(name, 'r2i')}")
         # the bots of the original: games that look like real ones
-        print(f"out=/out/{name}.b4.trace {common} seed={seed(name, 'b4')} players=4 lives=2 "
+        job(f"out=/out/{name}.b4.trace {common} seed={seed(name, 'b4')} players=4 lives=2 "
               f"input=bots inputseed={seed(name, 'b4i')}")
         # teams, random start positions, few bombs
-        print(f"out=/out/{name}.t6.trace {common} seed={seed(name, 't6')} players=6 lives=3 "
+        job(f"out=/out/{name}.t6.trace {common} seed={seed(name, 't6')} players=6 lives=3 "
               f"teams=112233 randompos=1 input=random inputseed={seed(name, 't6i')} "
               f"bombpct=1 specialpct=2")
         # walkers that only start to bomb when the level shrinks: the end of a level
-        print(f"out=/out/{name}.w3.trace {common} seed={seed(name, 'w3')} players=3 lives=3 "
+        job(f"out=/out/{name}.w3.trace {common} seed={seed(name, 'w3')} players=3 lives=3 "
               f"input=random inputseed={seed(name, 'w3i')} bombpct=3 quiet=1500")
         # five players, and the keys that are seldom used: suicide, abort, laola, loser
-        print(f"out=/out/{name}.k5.trace {common} seed={seed(name, 'k5')} players=5 lives=2 "
+        job(f"out=/out/{name}.k5.trace {common} seed={seed(name, 'k5')} players=5 lives=2 "
               f"input=random inputseed={seed(name, 'k5i')} bombpct=4 specialpct=6 rare=15")
 
 
@@ -94,13 +99,13 @@ def series(count, levels_per_series, full, prefix):
         drop = ["", " drop=2:1", " drop=1:0,3:2"][i % 3]
         # one game in five is played by the bots of the original
         keys = "input=bots" if i % 5 == 2 else "input=random"
-        print(f"out=/out/{name}.trace level={picked[0]} then={','.join(picked[1:])} "
+        job(f"out=/out/{name}.trace level={picked[0]} then={','.join(picked[1:])} "
               f"full={1 if full else 0} seed={seed(name, 's')} {players} lives=2 {keys} "
               f"inputseed={seed(name, 'si')} bombpct=4 specialpct=6 rare=10{drop}{reclives}")
 
 
 def sums(jobs_path, output_path):
-    """NAME LEVEL FRAMES LASTTEAM HASH CONFIG START for each level of each series."""
+    """NAME LEVEL FRAMES LASTTEAM HASH CONFIG START SCENE STALE for each level of each series."""
     with open(output_path) as f:
         lines = [l.split() for l in f if l.split() and l.split()[0] in
                  ("OK", "CRASH", "HANG", "SKIP", "ERR")]
@@ -122,18 +127,19 @@ def sums(jobs_path, output_path):
                     break
                 values = dict(item.split("=", 1) for item in line[1:] if "=" in item)
                 print(label, values["level"], values["frames"], values["lastTeam"],
-                      values["hash"], values["config"], values["start"])
+                      values["hash"], values["config"], values["start"], values["scene"],
+                      values["stale"])
 
 
 def golden():
     for name in GOLDEN:
-        print(f"out=/out/{name}.r4.trace level={name} full=1 seed={seed(name, 'g4')} players=4 "
+        job(f"out=/out/{name}.r4.trace level={name} full=1 seed={seed(name, 'g4')} players=4 "
               f"lives=2 input=random inputseed={seed(name, 'g4i')} bombpct=3")
-        print(f"out=/out/{name}.w3.trace level={name} full=1 seed={seed(name, 'g3')} players=3 "
+        job(f"out=/out/{name}.w3.trace level={name} full=1 seed={seed(name, 'g3')} players=3 "
               f"lives=3 input=random inputseed={seed(name, 'g3i')} bombpct=3 quiet=1500")
     # four games played by the bots of the original
     for name in GOLDEN[:4]:
-        print(f"out=/out/{name}.b4.trace level={name} full=1 seed={seed(name, 'gb')} players=4 "
+        job(f"out=/out/{name}.b4.trace level={name} full=1 seed={seed(name, 'gb')} players=4 "
               f"lives=2 input=bots inputseed={seed(name, 'gbi')}")
 
 

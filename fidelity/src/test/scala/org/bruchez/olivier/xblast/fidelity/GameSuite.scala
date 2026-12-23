@@ -73,6 +73,25 @@ class GameSuite extends munit.FunSuite:
         case None =>
           if state.hash == expected.hash then None else Some(s"$name $where: hash")
 
+    // what the screen shows: the same numbers as the scene of the oracle
+    def compareScene(where: String, expected: TraceState): Option[String] =
+      val scene = game.display.scene
+      expected.values match
+        case Some(values) =>
+          val actual = scene.toArray
+          val n = math.min(values.length, actual.length)
+          (0 until n).find(i => values(i) != actual(i)) match
+            case Some(i) =>
+              Some(
+                s"$name $where: scene, value $i (${Scene.partAt(values, i)}): original " +
+                  s"${values(i)}, here ${actual(i)}"
+              )
+            case None if values.length != actual.length =>
+              Some(s"$name $where: scene length: original ${values.length}, here ${actual.length}")
+            case None => None
+        case None =>
+          if scene.hash == expected.hash then None else Some(s"$name $where: scene hash")
+
     val result = try
       var problem = compare("start", trace.start)
       var i = 0
@@ -89,6 +108,8 @@ class GameSuite extends munit.FunSuite:
         }
         game.step(actions)
         if problem.isEmpty then problem = compare(s"frame ${frame.gameTime} of $total", frame.state)
+        if problem.isEmpty then
+          problem = frame.scene.flatMap(compareScene(s"frame ${frame.gameTime} of $total", _))
         i += 1
       if problem.isEmpty then
         val maxFrames = trace.header.get("maxframes").map(_.toInt)

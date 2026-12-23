@@ -23,7 +23,10 @@ class GameReplaySuite extends munit.FunSuite:
       }
       bots.foreach(b => assertEquals(b.actions(game, _ => true), actions, s"${ref.name} $frame"))
       game.step(actions)
-      if game.gameTime % ReferenceData.checkEvery == 0 then checks = checks * 31 + game.state.hash
+      if game.gameTime % ReferenceData.checkEvery == 0 then
+        // the state of the game, then what the screen shows
+        checks = checks * 31 + game.state.hash
+        checks = checks * 31 + game.display.scene.hash
       frame += 1
     assertEquals(checks, ref.checks, ref.name)
     assert(game.finished, ref.name)

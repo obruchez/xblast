@@ -32,6 +32,8 @@ extern void Oracle_InitBotMemory (void);
 extern void Oracle_DumpScene (void);
 extern void Oracle_DumpSprites (void);
 extern void Oracle_ClearSounds (void);
+extern int Oracle_MapPicture (int x, int y);
+extern long Oracle_StaleSquares (void);
 
 /* configuration of the level: what ConfigLevel computed from the level file */
 extern void Oracle_DumpPlayerConfig (void);

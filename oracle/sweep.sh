@@ -18,9 +18,9 @@ mkdir -p "$OUTDIR"
 python3 "$REPO/oracle/jobs.py" sweep > "$OUTDIR/sweep.jobs"
 "$REPO/oracle/run.sh" "$OUTDIR" < "$OUTDIR/sweep.jobs" > "$OUTDIR/sweep.out"
 
-# one line per job: NAME FRAMES LASTTEAM HASH CONFIG START, or NAME CRASH, or NAME HANG
+# one line per job: NAME FRAMES LASTTEAM HASH CONFIG START SCENE STALE, or NAME CRASH, or NAME HANG
 sed -e 's/.*out=\/out\/\([^ ]*\)\.trace.*/\1/' "$OUTDIR/sweep.jobs" > "$OUTDIR/sweep.names"
-sed -e 's/^OK level=[^ ]* frames=\([0-9]*\) lastTeam=\([-0-9]*\) hash=\([0-9a-f]*\) config=\([0-9a-f]*\) start=\([0-9a-f]*\)$/\1 \2 \3 \4 \5/' \
+sed -e 's/^OK level=[^ ]* frames=\([0-9]*\) lastTeam=\([-0-9]*\) hash=\([0-9a-f]*\) config=\([0-9a-f]*\) start=\([0-9a-f]*\) scene=\([0-9a-f]*\) stale=\([0-9]*\)$/\1 \2 \3 \4 \5 \6 \7/' \
     -e 's/^CRASH .*/CRASH/' -e 's/^HANG .*/HANG/' "$OUTDIR/sweep.out" > "$OUTDIR/sweep.results"
 paste -d' ' "$OUTDIR/sweep.names" "$OUTDIR/sweep.results" > "$OUTDIR/sweep.sums"
 

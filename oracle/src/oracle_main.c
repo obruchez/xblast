@@ -630,7 +630,7 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 			levelName, gameTime, lastTeam, (unsigned long long)h, (unsigned long long)hConfig,
 			(unsigned long long)hStart);
 	if (job->scene) {
-		printf (" scene=%016llx", (unsigned long long)hScene);
+		printf (" scene=%016llx stale=%ld", (unsigned long long)hScene, Oracle_StaleSquares ());
 	}
 	printf ("%s\n", series ? " series" : "");
 	if (series) {

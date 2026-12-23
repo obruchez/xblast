@@ -17,8 +17,8 @@ exactly the same gameplay as the original.
 |---|---|
 | `reference/` | source code of XBlast TNT 2.10.4, not modified |
 | `assets/levels/` | the 1188 original levels |
-| `oracle/` | the original game compiled without display: it records the state of every frame, to check the port against it |
-| `sim/` | the rules of the game in Scala, for the JVM and the browser |
+| `oracle/` | the original game compiled without display: it records the state of every frame, and what the screen would show, to check the port against it |
+| `sim/` | the rules of the game in Scala, and what to draw and play after each frame, for the JVM and the browser |
 | `fidelity/` | tests that compare `sim/` with the traces of the oracle |
 | `tools/` | scripts that write Scala code from the original source |
 | `docs/` | plan |
@@ -36,7 +36,9 @@ to run the oracle again.
 The tests replay the 36 reference games of `oracle/golden/` and the three games of four
 levels of `oracle/golden-series/` frame by frame, on the JVM and in JavaScript. In the games
 played by bots, the bots of the Scala code must choose the same keys as the bots of the
-original. To replay the 6449 games of the sweep and the 300 games of six levels too (about
+original. After each frame, the Scala code must also show the same thing as the original:
+the same squares, the same status bar, the same sprites in the same order, the same
+sounds. To replay the 6449 games of the sweep and the 300 games of six levels too (about
 20 seconds), and to see which lines of the code these games use:
 
 ```sh

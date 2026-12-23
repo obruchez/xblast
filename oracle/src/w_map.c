@@ -104,3 +104,15 @@ Oracle_DumpMapConfig (void)
 	Oracle_Field ("map.distribExtras");
 	Oracle_Put (distribExtras);
 }
+
+/* what the square shows when it is drawn from the memory of the map: its flames (as they
+   were when the frame was drawn: ClearRedrawMap has put them aside since), or its block.
+   An explosion is 256 more than its picture, like in the scene. */
+int
+Oracle_MapPicture (int x, int y)
+{
+	if (oldExplMaze[x][y] & 0x10) {
+		return 256 + (oldExplMaze[x][y] & 0xf);
+	}
+	return (int)maze[x][y];
+}

@@ -54,7 +54,7 @@ class LevelStartSuite extends munit.FunSuite:
       .readAllLines(Levels.sweepSums)
       .asScala
       .map(_.split(' '))
-      .collect { case Array(job, _, _, _, config, start) => job -> (config, start) }
+      .collect { case Array(job, _, _, _, config, start, _, _) => job -> (config, start) }
       .toMap
     val names = Levels.names
     assertEquals(names.length, 1188 + 102)

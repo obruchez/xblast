@@ -10,7 +10,15 @@ import java.util.zip.GZIPInputStream
 final case class TraceState(hash: Long, count: Int, values: Option[Array[Int]])
 
 /** One frame of a trace: the actions of the players, then the state after the frame. */
-final case class TraceFrame(gameTime: Int, actions: Array[Byte], state: TraceState)
+/** @param scene
+  *   what the screen shows after the frame, if the job had `scene=1`
+  */
+final case class TraceFrame(
+    gameTime: Int,
+    actions: Array[Byte],
+    state: TraceState,
+    scene: Option[TraceState] = None
+)
 
 /** A game played by the oracle (see oracle/README.md for the format). */
 final case class Trace(
@@ -106,6 +114,10 @@ object Trace:
     var lastTeam = 0
     var stored: Option[(Int, TraceState)] = None
     val frames = Vector.newBuilder[TraceFrame]
+    var pending: Option[TraceFrame] = None
+    def flush(): Unit =
+      pending.foreach(frames += _)
+      pending = None
     while buf.hasRemaining do
       val kind = buf.get().toChar
       val time = buf.getInt()
@@ -115,7 +127,10 @@ object Trace:
         case 'F' =>
           val actions = new Array[Byte](buf.get() & 0xff)
           buf.get(actions)
-          frames += TraceFrame(time, actions, state(full))
+          flush()
+          pending = Some(TraceFrame(time, actions, state(full)))
+        case 'D' =>
+          pending = pending.map(_.copy(scene = Some(state(full))))
         case 'E' =>
           lastTeam = buf.getInt()
           end = state(full)
@@ -123,6 +138,7 @@ object Trace:
           val team = buf.getInt()
           stored = Some((team, state(full)))
         case other => sys.error(s"$path: unknown record '$other'")
+    flush()
     require(config != null && start != null && end != null, s"$path: incomplete trace")
     Trace(
       header,

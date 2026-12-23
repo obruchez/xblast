@@ -334,6 +334,7 @@ static struct
 static int sceneBoxes = 0;
 static int sceneSound[SCENE_SOUNDS][3];
 static int sceneSounds = 0;
+static long sceneStale = 0;
 
 static void
 SceneInit (void)
@@ -399,6 +400,15 @@ void
 Oracle_ClearSounds (void)
 {
 	sceneSounds = 0;
+	sceneStale = 0;
+}
+
+/* how many times, since the level started, a square of the screen did not show what the
+   memory of the map says (counted once per square and per frame) */
+long
+Oracle_StaleSquares (void)
+{
+	return sceneStale;
 }
 
 /* the scene as numbers: the squares of the map, the status bar, the text boxes, the sprites
@@ -410,9 +420,16 @@ Oracle_DumpScene (void)
 	const char *c;
 
 	SceneInit ();
+	/* the map as its memory says. The original only draws again the squares that it marked,
+	   and it forgets some: these squares are counted, not written */
 	for (y = 0; y < MAZE_H; y++) {
 		for (x = 0; x < MAZE_W; x++) {
-			Oracle_Put (sceneBlock[x][y]);
+			int picture = Oracle_MapPicture (x, y);
+
+			if (sceneBlock[x][y] != picture) {
+				sceneStale++;
+			}
+			Oracle_Put (picture);
 		}
 	}
 	for (y = 0; y < STAT_H; y++) {
