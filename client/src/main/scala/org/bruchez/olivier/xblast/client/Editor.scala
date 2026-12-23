@@ -430,8 +430,11 @@ object Editor:
   /** the changes that can be taken back */
   val MaxUndo = 200
 
-  /** the kinds of bomb of a level; a snipe bomb stops the original game */
-  val BombTypes: Vector[String] = LevelConfig.bombTypeTable.words.filter(_ != "snipe")
+  /** the kinds of bomb of a level; a snipe bomb stops the original game, and "default" is not a
+    * kind
+    */
+  val BombTypes: Vector[String] =
+    LevelConfig.bombTypeTable.words.filter(word => word != "snipe" && word != "default")
 
   /** how the extras come back when a player dies */
   val Distributions: Vector[String] = LevelConfig.distribExtraTable.words

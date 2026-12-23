@@ -100,6 +100,10 @@ class LevelEditSuite extends munit.FunSuite:
       Vector("the special bomb cannot be a snipe bomb")
     )
     assertEquals(
+      problems(set(Empty, "bombs", "default", "default")),
+      Vector("the default bomb must be a kind of bomb")
+    )
+    assertEquals(
       problems(set(Empty, "bombs", "hidden", "row")),
       Vector("the hidden bomb cannot be a row or a column bomb: it has no owner")
     )

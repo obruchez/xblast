@@ -168,6 +168,8 @@ object LevelEdit:
             "special" -> level.specialBomb,
             "hidden" -> level.evilBomb
           )
+          // "default" is not a kind of bomb: the original then reads outside its tables
+          for (name, bomb) <- bombs if bomb < 0 do out += s"the $name bomb must be a kind of bomb"
           for (name, bomb) <- bombs if bomb == BombType.Snipe do
             out += s"the $name bomb cannot be a snipe bomb"
           if level.evilBomb == BombType.Row || level.evilBomb == BombType.Column then
