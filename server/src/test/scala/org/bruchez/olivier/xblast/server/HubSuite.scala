@@ -62,6 +62,9 @@ class HubSuite extends munit.FunSuite:
       case other => fail(s"no welcome: $other")
     c
 
+  /** Enough frames for the next message about the lobby to go out. */
+  private def settle(hub: Hub): Unit = for _ <- 0 until Hub.LobbyTicks do hub.tick()
+
   /** A room with these people, the first one decides. */
   private def room(hub: Hub, names: String*): (String, Vector[Client]) =
     val all = names.toVector.map(client(hub, _))
@@ -94,7 +97,7 @@ class HubSuite extends munit.FunSuite:
       )
     )
     val bob = client(hub, "Bob")
-    hub.tick()
+    settle(hub)
     // the lobby is for the people who are in no room
     assertEquals(ann.news(), Vector.empty)
     assertEquals(
@@ -344,7 +347,7 @@ class HubSuite extends munit.FunSuite:
     assertEquals(late.news().map(_.isInstanceOf[Failed]), Vector(true))
     // the first player leaves: the next one decides, and the first who watched plays
     ann.say(Leave)
-    hub.tick()
+    settle(hub)
     assertEquals(ann.lobby.get.rooms.map(_.players.head), Vector("Bob"))
     assertEquals(bob.room.get.players.last, "Guest 3")
     assertEquals(bob.room.get.watchers.length, Protocol.MaxWatchers - 1)
@@ -362,7 +365,7 @@ class HubSuite extends munit.FunSuite:
     // the last one leaves: the room is gone
     (Vector(carl, late) ++ more).foreach(_.say(Leave))
     assertEquals(hub.roomCount, 0)
-    hub.tick()
+    settle(hub)
     assertEquals(late.lobby.get.rooms, Vector.empty)
     // too many rooms
     val owners = Vector.tabulate(Hub.MaxRooms)(i => client(hub, s"Owner $i"))
@@ -372,7 +375,7 @@ class HubSuite extends munit.FunSuite:
     late.news()
     late.say(Create)
     assertEquals(late.news().map(_.isInstanceOf[Failed]), Vector(true))
-    hub.tick()
+    settle(hub)
     assertEquals(late.lobby.get.rooms.length, Hub.MaxRooms)
   }
 
@@ -424,7 +427,7 @@ class HubSuite extends munit.FunSuite:
     dora.say(Leave)
     assertEquals(hub.roomCount, 0)
     assertEquals(hub.matches, 0)
-    hub.tick()
+    settle(hub)
     assertEquals(
       ann.lobby,
       Some(new LobbyState(Vector("Ann", "Bob", "Carl", "Dora"), Vector.empty))
@@ -507,7 +510,7 @@ class HubSuite extends munit.FunSuite:
     assertEquals(welcome.length, 1)
     assert(welcome.head.isInstanceOf[Welcome])
     assertNotEquals(welcome.head, Welcome(Protocol.Version, 1, bob.token))
-    hub.tick()
+    settle(hub)
     assertEquals(again.lobby.map(_.rooms.map(_.players)), Some(Vector(Vector("Ann"))))
   }
 
@@ -563,4 +566,69 @@ class HubSuite extends munit.FunSuite:
     ann.news()
     ann.say(Resync)
     assert(ann.news().head.isInstanceOf[MatchStart])
+  }
+
+  test("the lobby is not sent more than twice per second, whatever happens") {
+    val hub = newHub()
+    val ann = client(hub, "Ann")
+    val bob = client(hub, "Bob")
+    settle(hub)
+    ann.news()
+    var states = 0
+    // Bob opens a room and leaves it again, all the time
+    for tick <- 0 until 200 do
+      bob.say(if tick % 2 == 0 then Create else Leave)
+      hub.tick()
+      states += ann.news().count(_.isInstanceOf[LobbyState])
+    assertEquals(states, 200 / Hub.LobbyTicks)
+    // and the last change is not lost
+    bob.say(Create)
+    settle(hub)
+    assertEquals(ann.lobby.get.rooms.map(_.players), Vector(Vector("Bob")))
+  }
+
+  test(
+    "a match that nobody plays is stopped after 5 minutes, and a match that never ends after its time"
+  ) {
+    val hub = newHub(6)
+    val (code, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    val settings = RoomSettings(bots = 0, lives = 9, wins = 9, teams = 0)
+    ann.say(Configure(settings))
+    ann.say(Start)
+    for _ <- 0 until 3000 do hub.tick()
+    // a key of a player, and the 5 minutes start again; somebody who watches does not count
+    bob.say(Input(1))
+    val carl = client(hub, "Carl")
+    carl.say(Enter(code))
+    for tick <- 0 until Hub.IdleTicks do
+      if tick % 100 == 0 then carl.say(Input(1))
+      hub.tick()
+    assertEquals(hub.matches, 1)
+    ann.news()
+    hub.tick()
+    assertEquals(hub.matches, 0)
+    val news = ann.news()
+    // the last frame, then why the match stops, then the room
+    assertEquals(news.map(_.isInstanceOf[Failed]), Vector(false, true, false))
+    assertEquals(
+      news.last,
+      RoomState(code, Vector("Ann", "Bob", "Carl"), Vector.empty, settings, false)
+    )
+    // the room is as before: a new match can start
+    ann.say(Start)
+    assertEquals(hub.matches, 1)
+
+    // a hub whose matches are 2000 frames long at most, and players who never stop
+    val random = new java.util.Random(1)
+    val short = new Hub(levels, () => random.nextInt(), maxMatchTicks = 2000)
+    val (_, Vector(dora, _)) = room(short, "Dora", "Eve"): @unchecked
+    dora.say(Configure(settings))
+    dora.say(Start)
+    var ticks = 0
+    while short.matches == 1 && ticks < 5000 do
+      ticks += 1
+      if ticks % 50 == 0 then dora.say(Input(1))
+      short.tick()
+    assertEquals(ticks, 2001)
+    assertEquals(dora.room.map(_.playing), Some(false))
   }

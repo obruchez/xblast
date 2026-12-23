@@ -27,8 +27,10 @@ trait Connection:
   *
   * @param random
   *   random numbers: for the tokens, the codes of the rooms, the levels and their seeds
+  * @param maxMatchTicks
+  *   how long a match can be, in frames
   */
-final class Hub(levels: LevelSet, random: () => Int):
+final class Hub(levels: LevelSet, random: () => Int, maxMatchTicks: Int = Hub.MaxMatchTicks):
   import Hub.*
   import ServerMessage.*
 
@@ -45,6 +47,9 @@ final class Hub(levels: LevelSet, random: () => Int):
 
   private final class Running(val host: MatchHost, val seats: Array[Option[Session]]):
     var over = 0
+    // the frames since the match started, and since a player pressed a key
+    var age = 0
+    var quiet = 0
     val resyncs: mutable.Map[Session, Int] = mutable.Map.empty[Session, Int].withDefaultValue(0)
     def seat(session: Session): Int = seats.indexWhere(_.contains(session))
 
@@ -69,6 +74,8 @@ final class Hub(levels: LevelSet, random: () => Int):
   private val named = mutable.LinkedHashMap.empty[Long, Session]
   private val rooms = mutable.LinkedHashMap.empty[String, Room]
   private var lobbyChanged = false
+  // the frames since the lobby was sent
+  private var lobbyQuiet = LobbyTicks
 
   def connections: Int = sessions.size
 
@@ -194,7 +201,9 @@ final class Hub(levels: LevelSet, random: () => Int):
           running <- room.running
         do
           val seat = running.seat(session)
-          if seat >= 0 then running.host.input(seat, action)
+          if seat >= 0 then
+            running.quiet = 0
+            running.host.input(seat, action)
       case (Resync, _) =>
         session.room.flatMap(_.running) match
           case None          => fail(session, "there is no match")
@@ -335,15 +344,30 @@ final class Hub(levels: LevelSet, random: () => Int):
       if session.away > GraceTicks then forget(session)
     for room <- rooms.values.toVector; running <- room.running do
       running.host.tick().foreach(sendAll(room, _))
-      if running.host.phase == MatchPhase.Over then
+      running.age += 1
+      running.quiet += 1
+      // a match that nobody plays, or that never ends, does not stay for ever
+      val stop =
+        if running.quiet > IdleTicks then Some("the match was stopped: nobody played for 5 minutes")
+        else if running.age > maxMatchTicks then Some("the match was stopped: it was too long")
+        else None
+      for reason <- stop do
+        room.running = None
+        sendAll(room, Failed(reason))
+        sendAll(room, room.state)
+        lobbyChanged = true
+      if stop.isEmpty && running.host.phase == MatchPhase.Over then
         running.over += 1
         // the winner is on the screens for a while, then everybody is back in the room
         if running.over >= WinnerTicks then
           room.running = None
           sendAll(room, room.state)
           lobbyChanged = true
-    if lobbyChanged then
+    // the lobby goes to everybody who is in it: not more than twice per second
+    lobbyQuiet += 1
+    if lobbyChanged && lobbyQuiet >= LobbyTicks then
       lobbyChanged = false
+      lobbyQuiet = 0
       val all = named.values.toVector
       val state = Codec.encode(
         LobbyState(
@@ -376,6 +400,15 @@ object Hub:
 
   /** how often one client can ask for the whole match again, in one match */
   val MaxResyncs = 5
+
+  /** the frames between two messages about the lobby: half a second */
+  val LobbyTicks = 10
+
+  /** a match without any key of a player for 5 minutes is stopped */
+  val IdleTicks = 6000
+
+  /** a match is stopped after 2 hours */
+  val MaxMatchTicks = 144000
 
   /** how long the winner of a match is shown: 10 seconds */
   val WinnerTicks = 200
