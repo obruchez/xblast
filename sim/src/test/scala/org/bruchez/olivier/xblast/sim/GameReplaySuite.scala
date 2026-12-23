@@ -11,7 +11,7 @@ class GameReplaySuite extends munit.FunSuite:
   /** Plays the level of `ref` in `game` and compares it with the original. With `bots`, they must
     * choose the keys that the bots of the original chose.
     */
-  private def play(game: Game, ref: ReferenceReplay, bots: Option[Bots] = None): Unit =
+  private def play(game: Game, ref: ReferenceReplay, bots: Option[Bots]): Unit =
     val players = ref.teams.length
     val frames = ref.actions.length / (2 * players)
     var checks = 0L
