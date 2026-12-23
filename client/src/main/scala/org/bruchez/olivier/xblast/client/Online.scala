@@ -63,6 +63,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var account: Option[Standing] = None
   private var standings: Option[Vector[Standing]] = None
   private var ranked = Vector.empty[RankChange]
+  // the last games of a player of the ranking list, if they are shown
+  private var history: Option[(String, Vector[PlayedGame])] = None
   // a login that the server has not answered yet: the name, the password, a new account or not
   private var credentials: Option[(String, String, Boolean)] = None
   // the name that the token of this tab was given for, when the page is loaded again
@@ -188,6 +190,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     attempts = 0
     account = None
     standings = None
+    history = None
     ranked = Vector.empty
     credentials = None
     game.foreach(_.stop())
@@ -302,6 +305,10 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         render()
       case Standings(list) =>
         standings = Some(list)
+        render()
+      case Games(player, games) =>
+        // only while the list is on the screen
+        if standings.nonEmpty then history = Some((player, games))
         render()
       case Ranked(changes) =>
         ranked = changes
@@ -495,6 +502,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     else
       button("Hide the ranking list") {
         standings = None
+        history = None
         render()
       }
 
@@ -504,22 +512,46 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     else
       val table = element("table")
       table.className = "ranking"
-      def line(tag: String, cells: String*): dom.html.Element =
-        val tr = element("tr")
-        cells.foreach(cell => tr.appendChild(element(tag, cell)))
-        tr
-      table.appendChild(line("th", "", "Player", "Points", "Games"))
+      table.appendChild(line("th", "", "Player", "Points", "Games", ""))
       val (official, others) = list.partition(_.official)
-      for (s, i) <- official.zipWithIndex do
-        table.appendChild(line("td", (i + 1).toString, s.name, s.points.toString, s.games.toString))
+      def player(place: String, s: Standing): dom.html.Element =
+        val tr = line("td", place, s.name, s.points.toString, s.games.toString)
+        val cell = element("td")
+        cell.appendChild(button("Games", s.games > 0)(send(AskGames(s.name))))
+        tr.appendChild(cell)
+        tr
+      for (s, i) <- official.zipWithIndex do table.appendChild(player((i + 1).toString, s))
       for s <- others do
-        val tr = line("td", "", s.name, s.points.toString, s.games.toString)
+        val tr = player("", s)
         tr.className = "unofficial"
         table.appendChild(tr)
       root.appendChild(table)
       if others.nonEmpty then
         val games = Protocol.OfficialGames
         root.appendChild(element("p", s"A ranking is official after $games games that counted."))
+      for (player, games) <- history do showGames(player, games)
+
+  private def line(tag: String, cells: String*): dom.html.Element =
+    val tr = element("tr")
+    cells.foreach(cell => tr.appendChild(element(tag, cell)))
+    tr
+
+  /** The last games of a player that counted, with their replays. */
+  private def showGames(player: String, games: Vector[PlayedGame]): Unit =
+    root.appendChild(element("p", s"The last games of $player that counted:"))
+    val table = element("table")
+    table.className = "ranking"
+    table.appendChild(line("th", "When", "Levels won", "Points of the game", "Ranking after", ""))
+    for game <- games do
+      val when = new js.Date(game.ended * 1000.0).toLocaleString()
+      val tr = line("td", when, game.wins.toString, game.score.toString, game.after.toString)
+      val cell = element("td")
+      // the server keeps only the last replays: an old one can be gone
+      for id <- game.replay do
+        cell.appendChild(button("Watch it", room.forall(!_.playing))(watch(id)))
+      tr.appendChild(cell)
+      table.appendChild(tr)
+    root.appendChild(table)
 
   /** The fields for the name and the password of an account. */
   private def accountForm(): dom.html.Element =

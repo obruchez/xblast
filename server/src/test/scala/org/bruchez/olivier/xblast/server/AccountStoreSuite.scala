@@ -2,7 +2,7 @@ package org.bruchez.olivier.xblast.server
 
 import java.nio.file.{Files, Paths}
 
-import org.bruchez.olivier.xblast.protocol.RankChange
+import org.bruchez.olivier.xblast.protocol.{PlayedGame, RankChange}
 
 class AccountStoreSuite extends munit.FunSuite:
 

@@ -80,6 +80,16 @@ the ATP ranking of the XBlast players of the EPFL: everybody starts with 1000 po
 players of a match set their points in play, and the points are given out again in proportion
 to the levels won. Somebody who leaves a match before its end gets nothing from it.
 
+There is no page for the administrator of a server. The accounts are managed from the
+command line, also while the server runs:
+
+```sh
+sbt "server/runMain org.bruchez.olivier.xblast.server.Admin accounts.db list"
+```
+
+The other commands are `games NAME`, `password NAME` (the new password is read from the
+input), `delete NAME` and `backup TO`.
+
 The replays of real matches in `replays/` are part of the tests: they must always be played
 the same way. To check replay files by hand:
 

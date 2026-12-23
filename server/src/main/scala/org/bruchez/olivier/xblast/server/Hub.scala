@@ -55,6 +55,8 @@ final class Hub(
     var room: Option[Room] = None
     var age = 0
     var budget = Burst
+    // what is left for questions about the rankings: they are work for the accounts
+    var asks = AskBurst * AskTicks
     var failures = 0
     // the frames since the connection was lost
     var away = 0
@@ -267,10 +269,13 @@ final class Hub(
         refuse(session, "a message at the wrong time")
       case (Ping(time), _)   => send(session, Pong(time))
       case (AskStandings, _) =>
-        accounts match
-          case None          => fail(session, "this server has no accounts")
-          case Some(service) =>
-            service.standings(Protocol.MaxStandings)(list => send(session, Standings(list)))
+        asking(session) { service =>
+          service.standings(Protocol.MaxStandings)(list => send(session, Standings(list)))
+        }
+      case (AskGames(name), _) =>
+        asking(session) { service =>
+          service.games(name, Protocol.MaxGames)(games => send(session, Games(name, games)))
+        }
       case (Input(action), _) =>
         for
           room <- session.room
@@ -322,6 +327,16 @@ final class Hub(
       case (Start, _) => owned(session).foreach(start)
 
   private def fail(session: Session, reason: String): Unit = send(session, Failed(reason))
+
+  /** A question about the rankings: a few at once, then one per second. */
+  private def asking(session: Session)(ask: Accounts => Unit): Unit =
+    accounts match
+      case None          => fail(session, "this server has no accounts")
+      case Some(service) =>
+        if session.asks < AskTicks then fail(session, "too many questions: wait a moment")
+        else
+          session.asks -= AskTicks
+          ask(service)
 
   private def taken(name: String): Boolean =
     val lower = name.toLowerCase
@@ -418,6 +433,7 @@ final class Hub(
     for session <- sessions.values.toVector do
       session.age += 1
       session.budget = math.min(Burst, session.budget + PerTick)
+      session.asks = math.min(AskBurst * AskTicks, session.asks + 1)
       if session.name.isEmpty && session.age > HelloTicks then refuse(session, "no name was given")
     // the people whose connection does not come back lose their place
     for session <- named.values.toVector if session.connection.isEmpty do
@@ -507,6 +523,12 @@ object Hub:
     */
   val Burst = 60
   val PerTick = 2
+
+  /** the questions about the rankings that a client can ask at once, and the frames for one more:
+    * one per second
+    */
+  val AskBurst = 5
+  val AskTicks = 20
 
   /** a client that does not give its name in 5 seconds is closed */
   val HelloTicks = 100

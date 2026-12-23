@@ -127,4 +127,4 @@ final class MatchView(levels: String => Option[LevelFile]):
         case Refused(reason) => stop(s"refused: $reason")
         // not about the match
         case _: Welcome | _: Failed | _: LobbyState | _: RoomState | _: ReplaySaved => ()
-        case _: Signed | _: Standings | _: Ranked                                   => ()
+        case _: Signed | _: Standings | _: Ranked | _: Games                        => ()

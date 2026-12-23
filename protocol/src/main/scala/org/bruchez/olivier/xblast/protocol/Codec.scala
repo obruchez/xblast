@@ -106,6 +106,9 @@ object Codec:
         w.u8(if create then 1 else 0)
       case ClientMessage.AskStandings =>
         w.u8(11)
+      case ClientMessage.AskGames(name) =>
+        w.u8(12)
+        w.string(name)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
@@ -123,6 +126,7 @@ object Codec:
         case 10 =>
           ClientMessage.Login(r.i32(), r.i32(), name(r), r.string(Protocol.MaxPassword), flag(r))
         case 11 => ClientMessage.AskStandings
+        case 12 => ClientMessage.AskGames(name(r))
         case _  => bad("unknown message")
     }
 
@@ -259,6 +263,17 @@ object Codec:
         w.u8(16)
         w.u8(list.length)
         list.foreach(writeStanding(w, _))
+      case ServerMessage.Games(name, games) =>
+        require(games.length <= Protocol.MaxGames, "too many games for a message")
+        w.u8(18)
+        w.string(name)
+        w.u8(games.length)
+        for game <- games do
+          w.i64(game.ended)
+          w.string(game.replay.getOrElse(""))
+          w.u8(game.wins)
+          w.i32(game.score)
+          w.i32(game.after)
       case ServerMessage.Ranked(changes) =>
         require(changes.length <= Protocol.MaxPlayers, "too many players for a message")
         w.u8(17)
@@ -323,6 +338,20 @@ object Codec:
           val lines = r.u8()
           if lines > Protocol.MaxStandings then bad("too many lines")
           ServerMessage.Standings(Vector.fill(lines)(readStanding(r)))
+        case 18 =>
+          val player = name(r)
+          val games = r.u8()
+          if games > Protocol.MaxGames then bad("too many games")
+          ServerMessage.Games(
+            player,
+            Vector.fill(games) {
+              val ended = r.i64()
+              if ended < 0 then bad("wrong time")
+              val replay = r.string(Protocol.ReplayIdLength)
+              if replay.nonEmpty && !Protocol.validReplayId(replay) then bad("wrong replay")
+              PlayedGame(ended, Option.when(replay.nonEmpty)(replay), r.u8(), count(r), count(r))
+            }
+          )
         case 17 =>
           val players = r.u8()
           if players > Protocol.MaxPlayers then bad("too many players")

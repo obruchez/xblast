@@ -28,6 +28,7 @@ class CodecSuite extends munit.FunSuite:
     ClientMessage.Login(-1, 7, "\u00c9" * 16, "\u5bc6" * 64, false),
     ClientMessage.Login(1, 1, "a", "", false),
     ClientMessage.AskStandings,
+    ClientMessage.AskGames("Ann"),
     ClientMessage.Create,
     ClientMessage.Enter("ABC234"),
     ClientMessage.Leave,
@@ -67,6 +68,15 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.Standings(Vector.tabulate(50)(i => Standing(s"p$i", 2000 - i, i))),
     ServerMessage.Ranked(Vector(RankChange("Ann", 1000, 1024), RankChange("Bob", 1000, 976))),
     ServerMessage.Ranked(Vector.empty),
+    ServerMessage.Games("Ann", Vector.empty),
+    ServerMessage.Games(
+      "Ann",
+      Vector(
+        PlayedGame(1798000000L, Some("ABCDEFGH23"), 3, 2000, 1098),
+        PlayedGame(0, None, 0, 0, 903)
+      )
+    ),
+    ServerMessage.Games("Ann", Vector.fill(20)(PlayedGame(5, None, 255, Int.MaxValue, 1))),
     ServerMessage.LobbyState(Vector.empty, Vector.empty),
     ServerMessage.LobbyState(
       Vector("Ann", "Bj\u00f6rn"),
@@ -188,6 +198,12 @@ class CodecSuite extends munit.FunSuite:
     assertEquals(server(15, 1, 65, 255, 255, 255, 255, 0, 0, 0, 0), Left("wrong number"))
     assertEquals(server(15, 1, 60, 0, 0, 0, 1, 0, 0, 0, 0), Left("wrong name"))
     assertEquals(server(17, 7), Left("too many players"))
+    // the games of a player: too many, and a replay whose name could be a path
+    assertEquals(server(18, 1, 65, 21), Left("too many games"))
+    assertEquals(
+      server((Seq(18, 1, 65, 1) ++ Seq.fill(8)(0) ++ Seq(3, 46, 46, 47))*),
+      Left("wrong replay")
+    )
     // a replay whose name could be a path
     assertEquals(server((Seq(14, 10) ++ "../../etc/".map(_.toInt))*), Left("wrong replay"))
     // a room with seven players
@@ -216,7 +232,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(17)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(18)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)

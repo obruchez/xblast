@@ -5,24 +5,11 @@ import java.sql.{Connection, DriverManager, PreparedStatement, ResultSet}
 import java.util.Locale
 import scala.collection.mutable
 
-import org.bruchez.olivier.xblast.protocol.{Protocol, RankChange, Standing}
+import org.bruchez.olivier.xblast.protocol.{PlayedGame, Protocol, RankChange, Standing}
 import org.bruchez.olivier.xblast.sim.GameSetup
 
 /** An account: a name, and what its ranking is made of. */
 final case class Account(id: Long, name: String, record: Atp.Record)
-
-/** A game in the history of a player.
-  *
-  * @param ended
-  *   seconds since 1970
-  * @param replay
-  *   the name of the replay of the game, if the server kept one
-  * @param score
-  *   the points that the player got from the game
-  * @param after
-  *   the ranking after the game, in points
-  */
-final case class PlayedGame(ended: Long, replay: Option[String], wins: Int, score: Int, after: Int)
 
 /** The accounts, in a database file: the names, the hashes of the passwords, the rankings and the
   * games that counted. No email address, nothing else about a person.

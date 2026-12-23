@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 import org.slf4j.LoggerFactory
 
-import org.bruchez.olivier.xblast.protocol.{RankChange, Standing}
+import org.bruchez.olivier.xblast.protocol.{PlayedGame, RankChange, Standing}
 
 /** The accounts, as the hub uses them. The work is slow (the disk, the hash of a password), so it
   * is done somewhere else: each answer comes later, in the thread of the hub.
@@ -32,6 +32,9 @@ trait Accounts:
   /** The ranking list. */
   def standings(limit: Int)(answer: Vector[Standing] => Unit): Unit
 
+  /** The last games of a player, the latest first. */
+  def games(name: String, limit: Int)(answer: Vector[PlayedGame] => Unit): Unit
+
 /** The accounts of a store, with a thread of their own.
   *
   * @param inHub
@@ -54,7 +57,8 @@ final class AccountService(store: AccountStore, inHub: Runnable => Unit)
   private val names = ConcurrentHashMap.newKeySet[String]()
   store.names.foreach(names.add)
 
-  // the logins that wait for the worker: each one is some work, so there is a limit
+  // the logins and the questions that wait for the worker: each one is some work, so there is
+  // a limit
   private val waiting = new AtomicInteger
 
   // the ranking list, until something changes it
@@ -110,6 +114,16 @@ final class AccountService(store: AccountStore, inHub: Runnable => Unit)
           all
         }(all => answer(all.take(limit)))
 
+  def games(name: String, limit: Int)(answer: Vector[PlayedGame] => Unit): Unit =
+    if waiting.incrementAndGet() > MaxWaiting then
+      waiting.decrementAndGet()
+      answer(Vector.empty)
+    else
+      later(Vector.empty[PlayedGame]) {
+        try store.games(name, limit)
+        finally waiting.decrementAndGet()
+      }(answer)
+
   /** Waits for the work that was asked for, then closes the store. */
   override def close(): Unit =
     worker.shutdown()
@@ -118,7 +132,7 @@ final class AccountService(store: AccountStore, inHub: Runnable => Unit)
 
 object AccountService:
 
-  /** the logins that can wait at the same time */
+  /** the logins and the questions that can wait at the same time */
   val MaxWaiting = 20
 
   /** the lines of the ranking list that are kept ready */

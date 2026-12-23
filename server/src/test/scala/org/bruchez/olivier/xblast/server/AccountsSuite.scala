@@ -40,6 +40,9 @@ class AccountsSuite extends munit.FunSuite:
     def standings(limit: Int)(answer: Vector[Standing] => Unit): Unit =
       val list = store.standings(limit)
       later(() => answer(list))
+    def games(name: String, limit: Int)(answer: Vector[PlayedGame] => Unit): Unit =
+      val list = store.games(name, limit)
+      later(() => answer(list))
 
   private final class Fixture(seed: Int = 1):
     val accounts = new TestAccounts
@@ -237,6 +240,23 @@ class AccountsSuite extends munit.FunSuite:
     assertEquals(list.map(_.games), Vector(1, 1))
     assertEquals(list.map(_.points), changes.map(_.after).sorted.reverse)
     assertEquals(list.map(_.name).toSet, Set("Ann", "Bob"))
+    // the games of a player, for anybody who asks
+    cid.say(AskGames("ann"))
+    cid.news() match
+      case Vector(Games("ann", Vector(PlayedGame(1000000L, None, wins, _, after)))) =>
+        assertEquals(wins, ann.wins)
+        assertEquals(after, changes(0).after)
+      case other => fail(other.toString)
+    cid.say(AskGames("Nobody"))
+    assertEquals(cid.news(), Vector[ServerMessage](Games("Nobody", Vector.empty)))
+    // a few questions at once, then one per second
+    for _ <- 0 until 2 do cid.say(AskStandings)
+    assertEquals(cid.news().count(_.isInstanceOf[Standings]), 2)
+    cid.say(AskStandings)
+    assertEquals(cid.news(), Vector[ServerMessage](Failed("too many questions: wait a moment")))
+    for _ <- 0 until Hub.AskTicks do f.hub.tick()
+    cid.say(AskGames("Bob"))
+    assert(cid.news().exists(_.isInstanceOf[Games]))
   }
 
   test("a match with one account, or that is stopped, does not count") {

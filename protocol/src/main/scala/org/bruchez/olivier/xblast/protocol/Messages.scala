@@ -45,6 +45,9 @@ object Protocol:
   /** the lines of a ranking list in one message */
   val MaxStandings = 50
 
+  /** the games of the history of a player in one message */
+  val MaxGames = 20
+
   /** the games before a ranking is official */
   val OfficialGames = 10
 
@@ -102,6 +105,21 @@ object RoomSettings:
   */
 final case class Standing(name: String, points: Int, games: Int):
   def official: Boolean = games >= Protocol.OfficialGames
+
+/** A game in the history of a player.
+  *
+  * @param ended
+  *   seconds since 1970
+  * @param replay
+  *   the name of the replay of the game, if the server kept one
+  * @param wins
+  *   the levels that the player won
+  * @param score
+  *   the points that the player got from the game
+  * @param after
+  *   the ranking after the game, in points
+  */
+final case class PlayedGame(ended: Long, replay: Option[String], wins: Int, score: Int, after: Int)
 
 /** The ranking of a player before and after a game, in points. */
 final case class RankChange(name: String, before: Int, after: Int)
@@ -161,6 +179,9 @@ enum ClientMessage:
   /** asks for the ranking list: `Standings` */
   case AskStandings
 
+  /** asks for the last games of a player with an account: `Games` */
+  case AskGames(name: String)
+
   /** the client lost its way in the match: the server sends the match again */
   case Resync
 
@@ -199,6 +220,9 @@ enum ServerMessage:
 
   /** the ranking list: the official rankings first, the best first */
   case Standings(list: Vector[Standing])
+
+  /** the last games of a player that counted for the ranking, the latest first */
+  case Games(name: String, games: Vector[PlayedGame])
 
   /** the match that just ended counted for the ranking of these players */
   case Ranked(changes: Vector[RankChange])
