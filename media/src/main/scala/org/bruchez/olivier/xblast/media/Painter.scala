@@ -69,7 +69,20 @@ final class Frame(val width: Int, val height: Int):
 
   /** Draws a picture once, its corner at (`x`, `y`), cut to `w` by `h` pixels. */
   def draw(pic: Pixels, x: Int, y: Int, w: Int, h: Int): Unit =
-    fill(pic, x, y, math.min(w, pic.width), math.min(h, pic.height), x, y)
+    val x0 = math.max(x, 0)
+    val x1 = math.min(x + math.min(w, pic.width), width)
+    var py = math.max(y, 0)
+    val y1 = math.min(y + math.min(h, pic.height), height)
+    while py < y1 do
+      var src = (py - y) * pic.width + (x0 - x)
+      var dst = py * width + x0
+      val end = py * width + x1
+      while dst < end do
+        val v = pic.data(src)
+        if v != 0 then data(dst) = v
+        src += 1
+        dst += 1
+      py += 1
 
   /** FNV-1a 64 of the pixels. */
   def hash: Long =
