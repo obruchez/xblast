@@ -3,7 +3,7 @@ package org.bruchez.olivier.xblast.protocol
 import scala.collection.mutable
 import scala.util.Random
 
-import org.bruchez.olivier.xblast.sim.ReferenceData
+import org.bruchez.olivier.xblast.sim.{ReferenceData, ScoreBoard}
 
 /** A match on the server and on its clients, without a network: the messages go from one to the
   * others by hand, on time or late.
@@ -278,6 +278,77 @@ class MatchSuite extends munit.FunSuite:
     val early = new MatchView(files.get)
     early.receive(live.head)
     assertEquals(early.problem, Some("a level before the match"))
+  }
+
+  test("what the screens show between the levels does not change the match") {
+    val s = setup(humans = 2, bots = 2, wins = 3)
+    val h = host(s, 11)
+    val random = new Random(8)
+    // one screen with the clock of the server, one whose clock is slow and that gets its
+    // messages late, one that never animates anything, one that comes in the middle
+    val onTime = new MatchScreen(files.get, 1)
+    val slow = new MatchScreen(files.get, 2)
+    val still = new MatchScreen(files.get, 3)
+    var late: Option[MatchScreen] = None
+    val screens = Vector(onTime, slow, still)
+    val waiting = mutable.Queue.empty[(Int, ServerMessage)]
+    val stages = mutable.LinkedHashSet.empty[MatchScreen.Stage]
+    val events = mutable.ArrayBuffer.empty[ScreenEvent]
+    var boards = 0
+    var tick = 0
+    def deliver(messages: Vector[ServerMessage]): Unit =
+      for m <- messages do
+        events ++= onTime.receive(m)
+        still.receive(m)
+        late.foreach(_.receive(m))
+        waiting.enqueue((tick + 30, m))
+    screens.foreach(_.receive(MatchStart(s, 0)))
+    deliver(h.start())
+    while h.phase != MatchPhase.Over && tick < 300000 do
+      tick += 1
+      for p <- 0 until 2 do if random.nextInt(3) == 0 then h.input(p, randomKey(random))
+      deliver(h.tick())
+      events ++= onTime.tick()
+      late.foreach(_.tick())
+      if tick % 3 != 0 then slow.tick()
+      while waiting.headOption.exists(_._1 <= tick) do slow.receive(waiting.dequeue()._2)
+      stages += onTime.stage
+      if onTime.stage == MatchScreen.Stage.Scores then boards += 1
+      if tick == 700 then
+        val screen = new MatchScreen(files.get, 4)
+        screen.receive(MatchStart(s, -1))
+        h.history.foreach(screen.receive)
+        late = Some(screen)
+      for screen <- Vector(onTime, still) ++ late do assertEquals(screen.view.problem, None)
+    waiting.foreach((_, m) => slow.receive(m))
+    assert(h.levelIndex >= 2, h.levelIndex)
+    for screen <- screens ++ late do
+      assertEquals(screen.view.problem, None)
+      assertEquals(screen.view.phase, MatchPhase.Over)
+      // (the state itself differs at the very end: the screen of the winner takes the last
+      // explosions away, the server does not; every level before was checked each second)
+      assertEquals(screen.view.game.get.gameTime, h.game.get.gameTime)
+      assertEquals(
+        screen.view.game.get.players.map(p => (p.victories, p.lives)).toVector,
+        h.game.get.players.map(p => (p.victories, p.lives)).toVector
+      )
+      assertEquals(screen.stage, MatchScreen.Stage.Winner)
+      // the winner goes on being shown
+      screen.tick()
+    // the screen with the clock of the server saw everything, in this order
+    import MatchScreen.Stage.*
+    assertEquals(stages.toVector, Vector(Intro, Playing, Jump, Scores, Winner))
+    // the score board was there for 6 seconds after each level, the last one too
+    val levels = h.levelIndex + 1
+    assertEquals(boards, levels * (MatchHost.ScoreFrames + 1))
+    // the pictures of each level, of the score board after it, and of the winner at the end
+    val pictures = events.collect { case ScreenEvent.Blocks(p) => p == ScoreBoard.Pictures }
+    assertEquals(pictures.toVector, Vector.fill(levels)(Vector(false, true)).flatten :+ true)
+    assert(events.count(_ == ScreenEvent.Sounds) > 100)
+    // the winner of the match is on the display, with its name
+    val texts = onTime.display.get.sprites.filter(_.mode != 0).map(_.text).filter(_.nonEmpty)
+    val winner = h.game.get.players.maxBy(_.victories).index
+    assertEquals(texts.toVector, Vector(s"Player ${winner + 1}"))
   }
 
   test("the answer to a ping is given once") {
