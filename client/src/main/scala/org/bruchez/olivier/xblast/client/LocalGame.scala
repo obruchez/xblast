@@ -21,8 +21,11 @@ final class Stage(
 
 /** A local game: the player at the keyboard against bots of the original, one level after the
   * other, at 20 frames per second like the original.
+  *
+  * @param only
+  *   a level to play again and again, for the level editor; or none: levels chosen at random
   */
-final class LocalGame(stage: Stage, settings: Settings):
+final class LocalGame(stage: Stage, settings: Settings, only: Option[LevelConfig] = None):
   import LocalGame.*
   import stage.{audio, frame, keys, painter, screen, status}
 
@@ -62,7 +65,11 @@ final class LocalGame(stage: Stage, settings: Settings):
     def forUs(level: LevelConfig): Boolean =
       (level.gameMode & (1 << (players - 1))) != 0 && (level.gameMode & SingleMode) != 0
     // if no level says that it is for this number of players, any level
-    pick(forUs, 400).orElse(pick(_ => true, 400)).getOrElse(sys.error("no level can be read"))
+    only
+      .map("your level" -> _)
+      .orElse(pick(forUs, 400))
+      .orElse(pick(_ => true, 400))
+      .getOrElse(sys.error("no level can be read"))
 
   private def nextGame(previous: Option[Game]): Game =
     val (name, level) = randomLevel()

@@ -9,6 +9,7 @@ import scala.util.{Failure, Success}
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.media.{Pack, Painter}
+import org.bruchez.olivier.xblast.sim.LevelConfig
 
 object Main:
 
@@ -33,21 +34,42 @@ object Main:
       new Stage(levels, painter, new Screen(canvas, painter.textTexture), audio, keys, status)
     var game: Option[LocalGame] = None
     var online: Option[Online] = None
+    var editor: Option[Editor] = None
     def stopLocal(): Unit =
       game.foreach(_.stop())
       game = None
-    def play(settings: Settings): Unit =
+    def play(settings: Settings, only: Option[LevelConfig]): Unit =
       stopLocal()
       online.foreach(_.toLocal())
-      val next = new LocalGame(stage, settings)
+      editor.foreach(_.leave())
+      val next = new LocalGame(stage, settings, only)
       game = Some(next)
       next.start()
-    val panel = new SettingsPanel(keys, play, () => canvas.focus())
+      canvas.focus()
+    val panel = new SettingsPanel(keys, play(_, None), () => canvas.focus())
     online = Some(
-      new Online(stage, () => panel.current.name, () => stopLocal(), () => canvas.focus())
+      new Online(
+        stage,
+        () => panel.current.name,
+        () =>
+          stopLocal()
+          editor.foreach(_.leave())
+        ,
+        () => canvas.focus()
+      )
+    )
+    editor = Some(
+      new Editor(
+        stage,
+        () =>
+          stopLocal()
+          online.foreach(_.toLocal())
+        ,
+        level => play(panel.current, Some(level))
+      )
     )
     canvas.focus()
-    play(panel.current)
+    play(panel.current, None)
 
   def main(args: Array[String]): Unit =
     val loaded =

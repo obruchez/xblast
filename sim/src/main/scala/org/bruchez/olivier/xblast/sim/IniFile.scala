@@ -95,6 +95,9 @@ final class ConvTable(entries: (String, Int)*):
       i += 1
     false
 
+  /** The names of the table, in its order. */
+  def words: Vector[String] = names.toVector
+
   /** The position of the first name with this value, or -1. */
   def indexOfValue(value: Int): Int = values.indexOf(value)
 

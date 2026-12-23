@@ -40,6 +40,21 @@ final class Screen(canvas: dom.html.Canvas, texture: Pixels | Null):
     if texture == null then "#ffd700"
     else ctx.createPattern(canvasOf(texture), "repeat").asInstanceOf[js.Any]
 
+  /** Small words over the picture, for the level editor.
+    *
+    * @param marks
+    *   where the word starts, and the word
+    */
+  def labels(marks: Seq[(Int, Int, String)]): Unit =
+    ctx.textAlign = "left"
+    ctx.textBaseline = "top"
+    ctx.font = "bold 14px Helvetica, Arial, sans-serif"
+    for (x, y, word) <- marks do
+      ctx.fillStyle = "rgba(0, 0, 0, 0.75)"
+      ctx.fillRect(x, y, ctx.measureText(word).width + 8, 19)
+      ctx.fillStyle = "#ffd700"
+      ctx.fillText(word, x + 4, y + 3)
+
   /** @param banner
     *   lines of text over the middle of the map, the first one bigger; or none
     * @param columns
