@@ -343,6 +343,36 @@ three, and the Scala code does something simple in their place:
   starts with the choice of the bomb type, after a test level with another default bomb. 1796 results and one crash
   (the display code again, in the third level of a game).
 
+## The image files
+
+The oracle has no display, but it can read the image files with the code of the original
+(`util.c`) and give them colours (`color.c`). A line `media KIND DIR NAME` on its standard
+input makes it read one file and print one line (see `src/media.c`):
+
+```
+ppm DIR NAME WIDTH HEIGHT PIXELS RECOLOURED1 RECOLOURED2
+pbm DIR NAME WIDTH HEIGHT BITS
+epm DIR NAME WIDTH HEIGHT DEPTH LAYERS COLOURED1 COLOURED2
+```
+
+The last fields are hashes (FNV-1a 64 of the bytes): of the pixels as they are in the
+file, then of the pixels with two fixed sets of colours, through `CchToPpm` (blocks, status
+bar) and `EpmToPpm` (players). `KIND DIR NAME FAIL` means that the original cannot read
+the file.
+
+```sh
+oracle/media.sh /tmp/media            # all the files of assets/image, compared with media.sums
+oracle/media.sh /tmp/media --update   # write media.sums again
+```
+
+`media.sums` has 1595 lines: 270 `.ppm`, 700 `.pbm` and 625 `.epm` files. One file fails:
+`block/unknown-file.pbm` is not a mask but a copy of a `.ppm` file with a comment in its
+header, which the original cannot read. The Scala code of `media/` must give the same
+lines (`MediaFilesSuite`).
+
+Not checked here: how the X11 code of the original turns the pixels into the colours of
+the screen. On a screen with 8 bits per channel, the pixels go to the screen as they are.
+
 ## Limits
 
 - A player only leaves a game between two levels, before the next level is set up. The

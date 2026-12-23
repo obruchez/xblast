@@ -143,6 +143,16 @@ def golden():
               f"lives=2 input=bots inputseed={seed(name, 'gbi')}")
 
 
+def media():
+    """One line per image file of assets/image."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "image")
+    for directory in sorted(os.listdir(root)):
+        for name in sorted(os.listdir(os.path.join(root, directory))):
+            stem, ext = os.path.splitext(name)
+            if ext in (".ppm", ".pbm", ".epm"):
+                print(f"media {ext[1:]} image/{directory} {stem}")
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "sweep":
         sweep("--full" in sys.argv)
@@ -152,6 +162,8 @@ if __name__ == "__main__":
         series(300, 6, False, "Series")
     elif len(sys.argv) == 2 and sys.argv[1] == "golden-series":
         series(3, 4, True, "Golden")
+    elif len(sys.argv) == 2 and sys.argv[1] == "media":
+        media()
     elif len(sys.argv) == 4 and sys.argv[1] == "sums":
         sums(sys.argv[2], sys.argv[3])
     else:

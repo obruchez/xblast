@@ -33,6 +33,7 @@ extern void Oracle_DumpScene (void);
 extern void Oracle_DumpSprites (void);
 extern void Oracle_ClearSounds (void);
 extern int Oracle_MapPicture (int x, int y);
+extern void Oracle_Media (const char *line);
 extern long Oracle_StaleSquares (void);
 
 /* configuration of the level: what ConfigLevel computed from the level file */

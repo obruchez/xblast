@@ -746,6 +746,12 @@ main (int argc, char *argv[])
 		if (line[0] == '#' || line[0] == '\n') {
 			continue;
 		}
+		if (0 == strncmp (line, "media ", 6)) {
+			/* not a game: one image file, as the original reads it (see media.c) */
+			Oracle_Media (line);
+			fflush (stdout);
+			continue;
+		}
 		ParseJob (line, &job);
 		/* one process per job: every job starts from the same state, whatever ran
 		   before it, and a crash of the original stops this job only */

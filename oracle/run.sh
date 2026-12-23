@@ -27,9 +27,11 @@ fi
 
 # The game writes its configuration to $HOME: a directory that dies with the container.
 # It reads all its levels from one directory: the original levels and the test levels.
+# The images are only read by the "media" lines (see media.c).
 docker run --rm -i -e HOME=/tmp/home \
   -v "$BUILD:/build:ro" -v "$REPO/assets/levels:/levels/original:ro" \
-  -v "$REPO/oracle/levels:/levels/test:ro" -v "$OUTDIR:/out" \
+  -v "$REPO/oracle/levels:/levels/test:ro" -v "$REPO/assets/image:/data/image:ro" \
+  -v "$OUTDIR:/out" \
   "$IMAGE" sh -c 'mkdir -p /tmp/home /data/level \
     && cp /levels/original/*.xal /levels/test/*.xal /data/level/ \
     && /build/xblast-oracle 2>/out/oracle.log'

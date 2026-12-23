@@ -1,0 +1,1595 @@
+ppm image/block EPFL_stop 64 48 ad5dda84f2de923b 4798d3e5236ce84d 42757a53f3a14979
+ppm image/block air_pump 64 48 83f9e01b95af3c13 e3f277f85103f1d6 db2d25461140fa70
+ppm image/block bomb 64 48 0bee356e90b81744 d787b790fcaf9835 e61550fd25783a61
+ppm image/block bomb_floor 64 48 e62895f38cd3335b e26e1a95e9dcad58 954b467d7bb9a8d2
+ppm image/block bomb_floor_X 64 48 e62895f38cd3335b e26e1a95e9dcad58 954b467d7bb9a8d2
+ppm image/block bomb_floor_black 64 48 76c3c53e5dcc6d36 e277974a5ec72e15 b82380012d0db457
+ppm image/block bomb_floor_black_X 64 48 76c3c53e5dcc6d36 e277974a5ec72e15 b82380012d0db457
+ppm image/block book_shelf 64 48 67558ffe89550b45 df29f5ed0bbc7cd4 6f9a70c0538c3850
+ppm image/block box 64 48 d750e82b9f30997c 0f1c0f7f677c7895 02f8c34d97699111
+ppm image/block brick_O 64 48 9667aa04f8540f5c fdde39ec69f07a44 08d38ad364862cfe
+ppm image/block bricks 64 48 b2d73c068355c5b2 1619f8111acdfaeb efddd6987a765c0b
+ppm image/block button_floor 64 48 9d76b60e344cb6a5 2ca799df8b6ba9dc 74027666ac982a4a
+ppm image/block button_floor_S 64 48 9d76b60e344cb6a5 2ca799df8b6ba9dc 74027666ac982a4a
+ppm image/block button_floor_X 64 48 4e52c095a5e9a0fd b54975b15f548c40 78a243d8766b1d2c
+ppm image/block check 64 48 7601910fc1e7d7af 2324a8bc41783261 750c43c59da23e2d
+ppm image/block check_X 64 48 7601910fc1e7d7af 2324a8bc41783261 750c43c59da23e2d
+ppm image/block cheese 64 48 b5c1845fb6eda457 596c8de1b0c6155f 7c5295c9dbf0cc76
+ppm image/block chess_floor 64 48 18cc6a8ed3ae7dee a9aaa03d8311bc3f d0f9acafa4c15d46
+ppm image/block chess_floor_S 64 48 18cc6a8ed3ae7dee a9aaa03d8311bc3f d0f9acafa4c15d46
+ppm image/block chess_floor_X 64 48 18cc6a8ed3ae7dee a9aaa03d8311bc3f d0f9acafa4c15d46
+ppm image/block chess_sphere 64 48 7741af2d7fa4e6d9 c4dd449e3dc590d6 24ecbf6607ccad46
+ppm image/block chess_sphere_O 64 48 da731ea471dbb0cb 665a3a9adf8fbfc4 8620f6aa950e670e
+ppm image/block chest 64 48 da6e7580ad2fea29 c43c35e032b45447 88d26616feddf943
+ppm image/block chest_O 64 48 83d10a7e12f668cd bfaf85576385764a 2939ce3dbeafbe85
+ppm image/block city_free 64 48 3d63daa62bd416c1 d3a3636bdd9a8d6d ad99480c9540c93f
+ppm image/block city_free_S 64 48 3d63daa62bd416c1 d3a3636bdd9a8d6d ad99480c9540c93f
+ppm image/block city_free_X 64 48 db3999179c9ec500 5b86dc0fd6ec7da0 695b62b99faf8485
+ppm image/block city_rip 64 48 b91fea8c35ef0c14 89dce6c78aefa136 ef43961b3bad767a
+ppm image/block city_rip_R 64 48 8b7ae98099fb83c4 95ba294d1763307d c938d213459a0861
+ppm image/block cloak 64 48 fc046d31c5a39a0c 01ed0f8b4c101471 b6d9c1621a6890dc
+ppm image/block construction 64 48 4b647ebcfca40735 b372fe0060e80d34 e125f14af4724055
+ppm image/block control_alpha 64 48 7e711cfd6219ee4f 20ee8037558d8be5 540774d83da242d5
+ppm image/block control_num 64 48 22cbdae11e31c68d 3422edfcd121a391 9d891ebda4d85cb5
+ppm image/block d_world 64 48 88e6d873f48cb5b1 0748b81c8a0d2be1 3d43d065e01b62e5
+ppm image/block d_world_extra 64 48 6d53fc326c241931 fbac5a8eabf542c1 22e003006febd425
+ppm image/block daleif 64 48 3eb5e8cfe7e45bfb eb7285f4595bd31b 204c336365b3a371
+ppm image/block dark_block 64 48 e230b70500a8aed2 1cc2566eba7a1ec8 988f1c34517fe20f
+ppm image/block dark_block_R 64 48 d3994c45bc1ed153 74fcd7be5d53b8c2 bb121d5050ee2f0f
+ppm image/block dark_block_X 64 48 e230b70500a8aed2 1cc2566eba7a1ec8 988f1c34517fe20f
+ppm image/block dark_house 64 48 dfd2113414a6589f ccb605a24ad77d5c dcb200c49a91ed8a
+ppm image/block dark_house_R 64 48 6b95f59ebdbee791 027319e62e0a498f b1b8adfde9c32e55
+ppm image/block dark_way 64 48 cf315df1e8e01ef9 85c13ea0835b183f 2084dbd8bebd9fc4
+ppm image/block dark_way_S 64 48 cf315df1e8e01ef9 85c13ea0835b183f 2084dbd8bebd9fc4
+ppm image/block dark_way_X 64 48 f3d52bd7e1ffa7ab d7f154550ae882eb 247c31da95f525c8
+ppm image/block display 64 48 b1c90373fcaa90ac 7138629c7d142b5f 585152828f41e985
+ppm image/block doom 64 48 a9061a05de74dbad 8ea4845657fcca19 11557eec0a1d4280
+ppm image/block double_bomb 64 48 97db147de1a1c957 d05729c23694bf67 166e907fbdf2c3f8
+ppm image/block downarrow 64 48 2ec7530509e6d9d6 8dddc19dcd938f3e 45d8158933c4633d
+ppm image/block electrify 64 48 a19fa6e435736c94 7f7e650bbfd98815 a8e508d44fbd79b6
+ppm image/block evilgrail 64 48 f4126eb51fbcdea5 bf9905dcdd0d3f08 e4b8469837f4712d
+ppm image/block expl0f 64 48 d2224eb1f1e10472 a79dd55f4c88cb85 6a2284876655abf5
+ppm image/block extra 64 48 1e60dfb97bdcc269 96320dd894915973 56bf62c3ec3a4991
+ppm image/block extra_O 64 48 9c9582bb2051cbe0 3dc3d187028e5002 1f469948495e69cd
+ppm image/block extraelectrify 64 48 a19fa6e435736c94 7f7e650bbfd98815 a8e508d44fbd79b6
+ppm image/block extraghost 64 48 64b8ae33fd449dc9 19bdd689452081f6 a35ec90d85e76867
+ppm image/block extrathrough 64 48 1088caa82a09438f 61f0dcd14c1e7431 aa7bb9ab8a18c71b
+ppm image/block fart 64 48 8eed335c2500c687 4b6c80591ae7ddca 1fde6bd1bea1a1b1
+ppm image/block firecracker 64 48 faa96143d70dd0fc ab8da83b34f87b1d e77c09fb3cbaf9c2
+ppm image/block flowers 64 48 49359a2b264f94bd 6553d0d488dfb26d 6280061a5e047c05
+ppm image/block frogger 64 48 84f15e1dcab2f653 329e6bc2ca684bea 09e619f42bafd8f5
+ppm image/block ghost 64 48 80a028d712c4a999 d02fa5a316120d2f fe02070d42d1517e
+ppm image/block ghost_X 64 48 80a028d712c4a999 d02fa5a316120d2f fe02070d42d1517e
+ppm image/block ghost_ci 64 48 bbedd9e7fece9877 7032fe260e38d8e2 29f969efd0ce7f41
+ppm image/block ghost_ci_R 64 48 850957abb3002841 0b15a4b5a57683d2 b58bd1fc4d5fa996
+ppm image/block ghost_sq 64 48 9f59ce0c72061cc2 e0401c3843173a3d 42cd251752ae3ad9
+ppm image/block ghost_sq_R 64 48 9533525187609f7d 3fa150f4342a6700 6e610b95716ae609
+ppm image/block hex 64 48 04fe8066f3f9f5e2 63b462416fec4ad7 19de2a44f059f6ae
+ppm image/block hex_X 64 48 43b6c18eb1d880cf 5aea5df4ec1adb2f 4212af7a4008d035
+ppm image/block hex_extra 64 48 cbcca49c30d5c0ce 68e9f503919661bf 620f455202115b7b
+ppm image/block hex_extra_O 64 48 f643290b364b2701 00886edf2f740f9a c6d5876603e701de
+ppm image/block hex_wall 64 48 20527f191d400bbe 162702e46ca16331 897a44d32485dc71
+ppm image/block hole_floor 64 48 c363d91f12798ee3 acbc9f1acec097ad 1b53f410fa8ec115
+ppm image/block hole_floor_X 64 48 c363d91f12798ee3 acbc9f1acec097ad 1b53f410fa8ec115
+ppm image/block holygrail 64 48 37a5e2eb7fffa30c 3244c25eeb596dc4 db8bdbbbb1b88752
+ppm image/block ignite 64 48 5bc333e603fd4abb 00089d05c821824a b1506c8a27714440
+ppm image/block invincible 64 48 19f585ce05909fda ac57b7607813814f e71b5d044d1632cb
+ppm image/block iron_floor 64 48 f8319017b98ba2d2 34714461b6acc390 2007a7e1b610f072
+ppm image/block iron_floor_S 64 48 f8319017b98ba2d2 34714461b6acc390 2007a7e1b610f072
+ppm image/block iron_floor_X 64 48 afa72cd5ac2d2253 1ec910c939ef2f2c d750512f41631ac9
+ppm image/block jizz 64 48 6426bcf619864fae dfc95d0926fd1ac0 1b84c8dd2b2d8f04
+ppm image/block jizz_extra 64 48 63d3773465d3c071 ca821fce9e4bb824 20882f1523a11c0e
+ppm image/block jizz_extra_O 64 48 1ae7495e1a85b186 fd9cc3990f88f177 6789d91d87dce55f
+ppm image/block jump 64 48 207f52b06988d77f 9863c65542a01974 fa91132455d03c7d
+ppm image/block karo_dark 64 48 96cc0caaeef1aeb8 f703a8e5de50280d c37e707f92c02468
+ppm image/block karo_dark_S 64 48 96cc0caaeef1aeb8 f703a8e5de50280d c37e707f92c02468
+ppm image/block karo_dark_X 64 48 00cd7140c48bea25 60f459072367bc19 2b8942c64e2451c8
+ppm image/block karo_light 64 48 614cbcf4c83bc688 b96bc10b84e77ca1 841ee03818b81655
+ppm image/block karo_light_S 64 48 614cbcf4c83bc688 b96bc10b84e77ca1 841ee03818b81655
+ppm image/block karo_light_X 64 48 86b9c2a7eb628c04 951c622e8a63a30f 5d16ab4ba3853545
+ppm image/block kick_bomb 64 48 e6087ffa7e7a4a2b 47cf55dc41bb13a7 8c4c59fc46f83cdb
+ppm image/block lego_black 64 48 3d9ad7f92c45c412 451fdf451b6ac43c 9984688d8ebe74d8
+ppm image/block lego_black_O 64 48 fc58814a5e585f70 af7cbf3752ea0e86 142972ff12292e4a
+ppm image/block lego_floor 64 48 ef70b018fa7396df f68961073477fc6d 5ff4c3752bb625d6
+ppm image/block lego_floor_S 64 48 ef70b018fa7396df f68961073477fc6d 5ff4c3752bb625d6
+ppm image/block lego_floor_X 64 48 ef70b018fa7396df f68961073477fc6d 5ff4c3752bb625d6
+ppm image/block lego_white 64 48 b82dadeef995fe96 021310736c44b528 d5cacb27e9027ebf
+ppm image/block life 64 48 f9a95dbc5e69c9c7 e0c04518390e2c65 b9d7ba4e07f56778
+ppm image/block light_house 64 48 908b5986524b211f e8647322713668f6 fb372b913543c467
+ppm image/block light_house_O 64 48 755eca752f536283 b91a1d6083ebd1f9 fd2bd6b52065d088
+ppm image/block mayhem 64 48 6b4fb0d0164aabfa f4f372ab11d810e3 1378e75bc5a24d31
+ppm image/block menu_bottom 64 48 89e19c9f41a5d912 10860be472215dad e13c1dd534964179
+ppm image/block menu_center 64 48 15e1f63595e45e67 0e19db85c7fe7537 1b587b3e847d7a5e
+ppm image/block menu_join 64 48 53627d2328d9901f a82ab6cf88fb455f 40211c54b7f3b4ef
+ppm image/block menu_left 64 48 04cb17fb240d3105 41fbffb154cb8896 0e436c42ac4c9e27
+ppm image/block menu_left_down 64 48 9cf959ecf81e2a56 b8f7054aca8dcbab 1afa6a3c495da1ec
+ppm image/block menu_left_up 64 48 0a1ba9fd5bdfe6a4 cb89a2b7f471a515 f989498b12ad56e7
+ppm image/block menu_list_center 64 48 b084a9fcfc131744 1ef0b41726d347c9 da702e750fefc62c
+ppm image/block menu_list_join 64 48 2b896fcb9de36ba5 5ddf62ffb7f708c5 2bea5183f8fe02d7
+ppm image/block menu_list_left 64 48 29eb60db48b75a80 990c3503a85a657a b80e4b031bae5f35
+ppm image/block menu_list_right 64 48 2b2d1e1ec103daf3 8b6bc013f849980c 49d95af403864282
+ppm image/block menu_podest 64 48 366c1bde0f61fcb3 41f20685f9e111b2 5e21d41a4b03f9d8
+ppm image/block menu_right 64 48 9b571fd7ed093a1d a56714ec4cf66e4d 1e192a8c61916657
+ppm image/block menu_right_down 64 48 728190bf66d484b8 9b2136c287199850 b7bec78a56817493
+ppm image/block menu_right_up 64 48 ecdb0c863907d5f9 a712c674718c5b30 15fe2d3686fa8b17
+ppm image/block menu_top 64 48 0415bce6117ff514 994e2e3220e41f62 90f39b073bbf53fc
+ppm image/block menu_vertical 64 48 244f4d97e4421101 f8a65056c23f3240 85575d83079eff98
+ppm image/block mines 64 48 5d64dce3fd98c965 93dd047a541f9ecd d2a8a2b903a419e9
+ppm image/block mines_b 64 48 6e506638ba89e813 9e968fe28a9a83d0 5b21e343208984af
+ppm image/block morph 64 48 29d07a070c47b1ff 552a801dc45eddbf d0963673e56a290d
+ppm image/block mr_beam_bear 64 48 ed0553bc24bf16dd bb1432e0c0996d40 530180a393105380
+ppm image/block mr_beam_bear_O 64 48 02ed36847f017c8b 4a6badd57fb6100a 943c262c0ae09005
+ppm image/block mr_beam_free 64 48 f38f6ac166a23b4c 0fe2b980eb90ba8e 92a9e471441fa1f1
+ppm image/block mr_beam_free_X 64 48 71f066edd51a1c12 05902b0006205407 194afe773ea02dae
+ppm image/block mr_beam_tv 64 48 01bb4da2cefc887b 89ee798116277e9a 9f01a1c0906c8b6f
+ppm image/block multiple 64 48 aef2f0ffdde19c06 936ad4cd7fdd0f92 e3ac5e1060195339
+ppm image/block napalm 64 48 fa2937f291b34cf3 e5b28d7aa8fef7fd 1febcd7de435e4a1
+ppm image/block nin_1 64 48 b46d2e0d877aa876 9e84696aab4880be 60ad4cbd58daa21d
+ppm image/block nin_2 64 48 93a0d21f60edf02e ce2bd21139ebd976 0948a294ac30161d
+ppm image/block peace 64 48 6892696c5b96945a af34ff885971cfc2 ce9b2a809355888d
+ppm image/block phantom 64 48 5ca076753fd4a01a 9e94fc4f5321a638 edf5e02c6de52899
+ppm image/block phoenix 64 48 6e554fd8ac443dbc 7f35d9fb4f0d2933 603814ff9613c288
+ppm image/block poison 64 48 679b2ef4682d4fc2 dc1907bc59eec07b f418d05fa2ff40ec
+ppm image/block pow 64 48 b3681c6338458127 7632df0ff0bcb328 77287117a2d34e67
+ppm image/block pumpkin 64 48 afac4fb202b4e9b6 2d77e12a13b35197 112470cc0dd3e909
+ppm image/block pumpkin_O 64 48 9a1e897cd9237ef9 a68860960da9eb76 bfbbb0bf8c5122d5
+ppm image/block pyramid 64 48 83aa36e377db3de7 7f99486100eb10e7 218a4896c4c33e56
+ppm image/block pyramid_R 64 48 761ce98b3c122083 b291cbc5d3db1c95 e795d459eabd34bf
+ppm image/block q3a_beam 64 48 9b00303bfc9c2898 5a1624bc02d8e7db f22ebe71ca8b6790
+ppm image/block r_i_p 64 48 7e33c8294b316d98 b3c08c5a1b7ef004 31c9b026659bd714
+ppm image/block r_i_p_R 64 48 e2aeeb6f069d55d0 04ab52711292caf9 9e7c36fded57ff9d
+ppm image/block radio_active 64 48 27a3a9e0133f4415 cc0fc6bad783fd55 6457fd143a669435
+ppm image/block range 64 48 763a5326b20f8268 6e61a7999a47290e a1afebb67fd27970
+ppm image/block remote_control 64 48 4de8b1eba4f05c83 bfd2703b6718387d 055ab2fa68c91df5
+ppm image/block rock_floor 64 48 608e79d827dd38c1 e29385aa2d94af2a 66d70727adbfc89b
+ppm image/block rock_floor_S 64 48 608e79d827dd38c1 e29385aa2d94af2a 66d70727adbfc89b
+ppm image/block rock_floor_X 64 48 c7ae3ab5c824f4df 9581896462dc3736 198a1077169d4828
+ppm image/block score_drop 64 48 22282b7d0623dfe4 7722718692bf0aae 755cf3522f387cce
+ppm image/block score_floor 64 48 f9e38eaed5d4993f ee9699f70b7fb825 579c21c7d036de3b
+ppm image/block score_left_down 64 48 d9590adfc2f562d6 01cc2da0de829e8c 3f16edb1209116c8
+ppm image/block score_left_up 64 48 7e894257df572767 d5defc7bc6040e32 c27502bc5e714727
+ppm image/block score_mid_down 64 48 78800eb5bcf034de 89e2c746ca42180c eba3de8e3a16a60d
+ppm image/block score_mid_up 64 48 7b75702656867f67 51656d68a1670a23 82f784967635b518
+ppm image/block score_pipe_begin 64 48 5c0c58d167fdeeb2 cb1de3dbcc4121f0 0036f23f33631258
+ppm image/block score_pipe_end 64 48 1770a12d724f65ee 1f8961356c62fa13 099f2ddcc263d24b
+ppm image/block score_pipe_floor 64 48 2ec56b1974c415c5 15a486c4c2b75848 4ec1015faebb5659
+ppm image/block score_pipe_mid 64 48 8885df0b7ef34be7 428216ef79484ce7 691d53c0653d870d
+ppm image/block score_right_down 64 48 1679117fbf5a1457 7f89ba01f3d5a5b5 a0fec6ffec19e1a6
+ppm image/block score_right_up 64 48 875aeb2871904f2a 491acc65ff69b539 9c61ef146b256235
+ppm image/block score_step 64 48 3609240d07d4fd7e 09c45cde104425f5 b1f8c9805d647ca0
+ppm image/block search 64 48 867057fcc75a0d64 16e529bac085e621 e4b2a9c3ddb53df8
+ppm image/block slow 64 48 882d4dcf62a32fb3 52edaa94ef87c92f 0366ed50aafaea68
+ppm image/block smiley 64 48 1b367e0fb2460552 39fb1e5bf19617aa fecf7e6f216ae1bd
+ppm image/block smiley_O 64 48 1b1acaa12e27082c 636c093ff75f66b4 48dc9ec04047008d
+ppm image/block snipe 64 48 2a785d3fe3e06b3c 8f66cbafa2272ee2 14b1842b3e7a871c
+ppm image/block speed 64 48 425bd994a76a4cb1 e525da41d8642e4e a79a7173fc434151
+ppm image/block sphere_dark 64 48 bd4f1846882d3a59 83df12bc985a673b 86b33741ba10b2a2
+ppm image/block sphere_half 64 48 683c8d89005a5e14 e3834c148d68c8c1 5d3b58fc31baeb91
+ppm image/block sphere_half_S 64 48 683c8d89005a5e14 e3834c148d68c8c1 5d3b58fc31baeb91
+ppm image/block sphere_half_X 64 48 6cff08491a011bd4 db72bf214f86a8d4 45f22cf091ea8362
+ppm image/block sphere_light 64 48 81af585455755a14 0d666567ee4fddd2 95899f2b3fb29197
+ppm image/block sphere_light_O 64 48 d0fd29d4c76e61e5 ce9d54b139650d5e 8ed970c41bb62a22
+ppm image/block stars 64 48 c887e9f86ed4e285 e3b5ec9e1fbd0235 9bf89fc46488d7f5
+ppm image/block steal 64 48 792ef8d9c4b1230e 7be000d1aeddd780 69e66960df1c302d
+ppm image/block swapcolor 64 48 3594ca28df4634a4 ffbe16862d08bc50 b538f5965bda1cda
+ppm image/block swapposition 64 48 02e6cf9ae05e6e5b 6f0909577ffadcd9 8b09682f3b15b70c
+ppm image/block swastika 64 48 ad209353a5d9266b b9172215aa1c741b 7f3d1713b3430855
+ppm image/block swastika_O 64 48 8b5c0688fda52574 76b6558d88a16afc 853494ad726aabdd
+ppm image/block syringe 64 48 9c217107ca399dc5 e61a54152e78606b dae82246c8f9275c
+ppm image/block temple 64 48 45725498d1e6b651 707d37d7edf19e1b 48c661d7a224d07a
+ppm image/block three_bomb 64 48 8019cff056c99151 745a6231164f2d3b afc6eb8f9b09c0b8
+ppm image/block trap 64 48 e284228f7abcc605 cd49299be8f1631e 6816c86639c64943
+ppm image/block triangle_bomb 64 48 24c1cdffba09570d fb646bd3352e1a14 d4466afbac3a635b
+pbm image/block unknown-file FAIL
+ppm image/block unknown-file 64 48 f2958883b8ef0735 015b8763ba2035fa 11fcb251f68b0360
+ppm image/block uparrow 64 48 48a331b23bd9d27e a3069251a4b8fd5a 9a6a7db59f966418
+ppm image/block wall 64 48 1f985429ec09bf40 e811a0e8340c76b2 8847b6b9ba63c00a
+ppm image/block wall_R 64 48 58ee73c392d7b5ee 7f483c85577ec7d5 4431b5d1774c6d16
+ppm image/block weight 64 48 b5aa3539505e6612 c582c71de36cfdce d9848534248ac2bc
+ppm image/block weight_R 64 48 ede499690bb0e2ea 70b6e0f8614dab31 76b65deb2341c50e
+ppm image/block win_95_logo 64 48 8538bd9d74ea0fee e9a9c8bd55bcae16 4c5770d87d35864d
+ppm image/block x_files 64 48 2b13e86e2badb3b1 2b12b9c0da197151 fd8db398bbaa98b5
+ppm image/block x_files_R 64 48 3e1126ec339dd8b1 a347c829a9e3da91 95f5921f43c3e175
+ppm image/block xmas_b 64 48 780d707bd700595e d35c3563d166f8d1 f855e8e7bbc11da5
+ppm image/block xmas_r 64 48 4e18df8c20d060c4 9e013a47d2c23f32 835067b68b9bfe91
+ppm image/block xmas_s 64 48 6c182fa905577dbd 8d0e508b53dccf89 97be766d6d2b874a
+ppm image/block xmas_t 64 48 ed2e12c052b50764 a05da3b90fc5f365 49a7f3ca24d23585
+ppm image/block zoso_extra 64 48 44d3fb9ad430b1ef 224acad321f7016f b70273272ec8b565
+ppm image/block zoso_extra_O 64 48 c9977f4c4bad156b 09e0a943c6cdc5ab ae33cce33f5c9245
+pbm image/explosion bomb_0 64 48 79e91dbc3006ff20
+ppm image/explosion bomb_0 64 48 49ac274198efab30 9c284d0f441b9712 bb9348f4750f1ef1
+pbm image/explosion bomb_1 64 48 386d0858668d7526
+ppm image/explosion bomb_1 64 48 5fa205ae8894c730 dbc654367bc6c687 5be241d7790e45a3
+pbm image/explosion bomb_10 64 48 9e37484ff8db3e5c
+ppm image/explosion bomb_10 64 48 f9a63fb18f4e6317 b620718ac4aa0961 f1118637ad908934
+pbm image/explosion bomb_11 64 48 7f887610fc0e5acd
+ppm image/explosion bomb_11 64 48 0c58b3f6cd63d2cd a48ce59439e8d416 223f9231c0ec7fec
+pbm image/explosion bomb_12 64 48 703e0cd8a1863b64
+ppm image/explosion bomb_12 64 48 0a67826a0361cd54 6b861b6b428c273a 2093b4678cf26483
+pbm image/explosion bomb_13 64 48 2a3a42e72673f938
+ppm image/explosion bomb_13 64 48 977b65d21edee49b 4171f4627f666738 f4c3a7b4fa10f233
+pbm image/explosion bomb_14 64 48 84669aa847fa5a74
+ppm image/explosion bomb_14 64 48 e44c80face79c6cf 2a15dbbbc2c14a1e 1c2c56039cf5a2c8
+pbm image/explosion bomb_15 64 48 9fbdf17e95c09019
+ppm image/explosion bomb_15 64 48 b91b8c634e9bc466 cce86544f01f7806 4e57fedca7e041d0
+pbm image/explosion bomb_2 64 48 8d6fcc647d8989c1
+ppm image/explosion bomb_2 64 48 b7c222a12f8c0966 0393da3ae25c24d4 e1053f41dd0343b1
+pbm image/explosion bomb_3 64 48 1fb8bafa1d958630
+ppm image/explosion bomb_3 64 48 69c71e2e739bf54d 678f547e3a1ec55f d568881229be3300
+pbm image/explosion bomb_4 64 48 64cdc5fe77895ebf
+ppm image/explosion bomb_4 64 48 86b175764650be6c 3387f7ac6b32ee21 190967ee3aa30226
+pbm image/explosion bomb_5 64 48 6817bfd5944baf0c
+ppm image/explosion bomb_5 64 48 6175aaea5a80db29 d61ff7d41d88b73b 9873ab3355ebff80
+pbm image/explosion bomb_6 64 48 f58e619d836199b2
+ppm image/explosion bomb_6 64 48 bef50e6964659686 0731c66ab282bd68 b6668d55700907c6
+pbm image/explosion bomb_7 64 48 65b3f80ab5d7df2c
+ppm image/explosion bomb_7 64 48 68c7c8acddd67a1c 898ae9880377449c d0ad0699cb7208a1
+pbm image/explosion bomb_8 64 48 e47727d228db68d3
+ppm image/explosion bomb_8 64 48 43ee1a97b6d2555e 6f1e7b678494a7a1 ad901feceb1b3c2e
+pbm image/explosion bomb_9 64 48 708f1869a9b295b9
+ppm image/explosion bomb_9 64 48 abd1df735d86f1a6 1fbb6552a103f082 0093e00aa731cc9e
+pbm image/explosion bomb_x 64 48 dc3166e1bcb69d82
+ppm image/explosion bomb_x 64 48 7078b6087c710755 fab68314dce78bf3 8ab67fc76dd00d83
+pbm image/explosion expl 256 192 13b14e5ca49a5405
+ppm image/explosion expl 256 192 8c2ad71a73217f55 acb5d9161a26c9d7 5f6496898821ebbd
+pbm image/explosion expl00 64 48 090fc492ace57be4
+ppm image/explosion expl00 64 48 610a5b12e919d291 d3762e446942245d fc75fb27cf2711e7
+pbm image/explosion expl00_mask 64 48 090fc492ace57be4
+pbm image/explosion expl01 64 48 e0d77741249af7ba
+ppm image/explosion expl01 64 48 6242bfb45b7715aa f83f766a969381af 1fa723a8e99f8766
+pbm image/explosion expl01_mask 64 48 e0d77741249af7ba
+pbm image/explosion expl02 64 48 13af80cac1f1eb4d
+ppm image/explosion expl02 64 48 9c59d8cfb3ee8188 53a7703be83f14ab 989348cb3bf83af1
+pbm image/explosion expl02_mask 64 48 13af80cac1f1eb4d
+pbm image/explosion expl03 64 48 79773da70f315508
+ppm image/explosion expl03 64 48 842cc3e30b4cc2fd c22613eb09333144 c4f44d4567c68369
+pbm image/explosion expl03_mask 64 48 79773da70f315508
+pbm image/explosion expl04 64 48 8a30f5f3fe9a1d76
+ppm image/explosion expl04 64 48 ef6b740933f11b64 154f869a14ceb0ba 3c8afa655105b877
+pbm image/explosion expl04_mask 64 48 8a30f5f3fe9a1d76
+pbm image/explosion expl05 64 48 6cb834b44feaf1d5
+ppm image/explosion expl05 64 48 1ea5d95e83d9881b f20dec1c5aaafaae 4e2c7a758215db02
+pbm image/explosion expl05_mask 64 48 6cb834b44feaf1d5
+pbm image/explosion expl06 64 48 69730bf56d53d530
+ppm image/explosion expl06 64 48 927458dcb42e0d6d 59d6b725b0c52a2c 6ce8fb7dca0c628c
+pbm image/explosion expl06_mask 64 48 69730bf56d53d530
+pbm image/explosion expl07 64 48 a4cea05d614d0e50
+ppm image/explosion expl07 64 48 9d1d7d21dd21dca1 5ebea7886e12cb7c 6dbb0ce851304518
+pbm image/explosion expl07_mask 64 48 a4cea05d614d0e50
+pbm image/explosion expl08 64 48 d4546eb663c6457d
+ppm image/explosion expl08 64 48 8f582e5257fd5e26 09e009d8416fa1e7 0658f8f6caf5fb19
+pbm image/explosion expl08_mask 64 48 d4546eb663c6457d
+pbm image/explosion expl09 64 48 8eb3c6d6ac3c7233
+ppm image/explosion expl09 64 48 99145be5ddf70966 9a99662e96930fa1 289530026a06d688
+pbm image/explosion expl09_mask 64 48 8eb3c6d6ac3c7233
+pbm image/explosion expl0a 64 48 a2cf1af2b6763367
+ppm image/explosion expl0a 64 48 ab444234ed481487 f59346a3d41181e6 8d932ddbc4eb685d
+pbm image/explosion expl0a_mask 64 48 a2cf1af2b6763367
+pbm image/explosion expl0b 64 48 32367a1642a844a0
+ppm image/explosion expl0b 64 48 3303cee3006d4047 22b7456056395530 e4adc2f8a63bdea1
+pbm image/explosion expl0b_mask 64 48 32367a1642a844a0
+pbm image/explosion expl0c 64 48 42ba87f46761a5ab
+ppm image/explosion expl0c 64 48 b321ac8f8f68e7e1 f0a35fae2c5b90d5 1c0ca323fbe66d41
+pbm image/explosion expl0c_mask 64 48 42ba87f46761a5ab
+pbm image/explosion expl0d 64 48 96deec0974c60f2b
+ppm image/explosion expl0d 64 48 c59fbe70eff036e1 4b9d2ef91018ddfd 213f2da9fbfab923
+pbm image/explosion expl0d_mask 64 48 96deec0974c60f2b
+pbm image/explosion expl0e 64 48 d247c9f13f993f9f
+ppm image/explosion expl0e 64 48 72d51d3a679c9643 9867d8531739a6da 3a585d15a08b3b36
+pbm image/explosion expl0e_mask 64 48 d247c9f13f993f9f
+pbm image/explosion expl0f 64 48 7ecc4447b8ec1a26
+ppm image/explosion expl0f 64 48 d2224eb1f1e10472 a79dd55f4c88cb85 6a2284876655abf5
+pbm image/explosion expl0f_mask 64 48 7ecc4447b8ec1a26
+pbm image/explosion expl10 64 48 a3a607ab2067946a
+ppm image/explosion expl10 64 48 54cd5cada6606b52 8e06bc96cf1a8d9f 12461c184f066d6a
+pbm image/explosion mini_0 64 48 7334f845ec537d4d
+ppm image/explosion mini_0 64 48 44c33a5d2a27814f 2e16cd8793cee1ad 6147cb6524be77b3
+pbm image/explosion mini_1 64 48 70b56de1f30d1752
+ppm image/explosion mini_1 64 48 93194f2b33c81ec6 05bbb33e0ddc2039 bb861e777b93026e
+pbm image/explosion mini_10 64 48 8de65394bf01791d
+ppm image/explosion mini_10 64 48 426d8187c2d797fd d22af5df4e44a50e e00c4dcf142bc419
+pbm image/explosion mini_11 64 48 98aa3afac10d6d0f
+ppm image/explosion mini_11 64 48 685d72686611325e 4cce97147213c271 5cdbd2584b3a3bbf
+pbm image/explosion mini_12 64 48 feeedeef90900ec2
+ppm image/explosion mini_12 64 48 675e36392c78b13d 8b4db6766d04ee26 036ee8d229411f39
+pbm image/explosion mini_13 64 48 bd697998869513e2
+ppm image/explosion mini_13 64 48 2fe4b175a3c6f94f 5f2d18ffd88a0ef0 ca13a565a72628d1
+pbm image/explosion mini_14 64 48 9fba8bb510c326df
+ppm image/explosion mini_14 64 48 56d78e0b16fc7556 62621328d950b6f6 f2d13949839c3114
+pbm image/explosion mini_15 64 48 c2ff588588522552
+ppm image/explosion mini_15 64 48 1642b8be6e136d81 f4006d4cbabcfb7f 26a41798b3741978
+pbm image/explosion mini_2 64 48 fcd8931fc92c6edf
+ppm image/explosion mini_2 64 48 cc9fb5d235b36380 548f23afe39552be 47602f236c4a5648
+pbm image/explosion mini_3 64 48 d5c6df2a55713c19
+ppm image/explosion mini_3 64 48 149bd3fc57af7aca 4ce193ab87bd9c2f 15c23de1314952e6
+pbm image/explosion mini_4 64 48 b5edd7d1870d9a2c
+ppm image/explosion mini_4 64 48 88a571056f10d318 a647991e917ba81e 55c469d1970f0309
+pbm image/explosion mini_5 64 48 1ffa752f5049040c
+ppm image/explosion mini_5 64 48 d8b82805c1c6b004 67473f52c65596f0 a529d01d5599543e
+pbm image/explosion mini_6 64 48 be8a6d9fe9a48a18
+ppm image/explosion mini_6 64 48 654b0ad9299d194f 66ccdd84eb0428b6 d418fc1cbfb6c134
+pbm image/explosion mini_7 64 48 1901d4fc7105193b
+ppm image/explosion mini_7 64 48 105e2a950cda12d2 c54df74b9aeb9aad 04e9a3a408cf4003
+pbm image/explosion mini_8 64 48 49e19605da1c1ded
+ppm image/explosion mini_8 64 48 981a58f8fe39d76b d6becadb0c8dfa72 588cd21ab057e196
+pbm image/explosion mini_9 64 48 8bec64c1280af32a
+ppm image/explosion mini_9 64 48 6941cb915495fc96 e89d03b231d9fc5f d4f8812dfb9ec9cf
+pbm image/explosion mini_x 64 48 9453f2b8f3bc9d90
+ppm image/explosion mini_x 64 48 b785a5c4e2fad93e 072a16ffc542aee7 0052a54ba1cf672e
+ppm image/misc color 48 36 be25d4864f444940 99dce1acfb8ba6bf c4128a602f054007
+pbm image/misc icon_abort 48 30 bc9b2aac1b224cb0
+ppm image/misc icon_abort 48 30 a0301f6044c35a3d b38a47adc62e2fd7 e6394a844e635fd9
+pbm image/misc icon_color 48 36 7121093ffa03e3b4
+ppm image/misc icon_color 48 36 0ea38f5cc309d1c3 f3a92a5133586298 4cae569852c291ea
+pbm image/misc icon_default 48 30 d09bb346e5883aba
+ppm image/misc icon_default 48 30 0a7c559061f0c5c6 2196dbe24db7a2a0 20352a6bfd6cb330
+pbm image/misc icon_led_off 24 18 cff2719837a9dd3f
+ppm image/misc icon_led_off 24 18 8025121e7af16bc4 197dbd76509ac7b9 a14c6cf087d399ba
+pbm image/misc icon_led_on 24 18 652682c710161b66
+ppm image/misc icon_led_on 24 18 84399cbfe568418c 4750f22e97a3b5dd a6c627314327b18a
+ppm image/misc text_bg 64 96 05a13b2fc0529339 26b8995c6edd3093 05d399fba5257621
+ppm image/misc text_fg 64 96 45dff07d51d7f125 54cfe45c83b33165 7090c7c854d8c9a5
+ppm image/misc title 192 144 a7139ad187735394 325630a89bf0ba30 f0efd024efbffe7e
+ppm image/score led_off 16 16 8cf481e5998a62a1 06a7c86a57a3c133 b4b66d86b057a213
+ppm image/score led_on 16 16 7d35251bb1611b68 9254878460668a89 b08bcecb55703bdc
+epm image/score player 48 48 7 2552bb5f2d5025db 43911b241e17bb22 d56e1526e9903c4b
+epm image/score player_abort 48 48 7 c5d60ace34b8aaf1 c3b19cbf4bd4cba6 bb3de27c63ff48e0
+epm image/score player_dead 48 48 7 718ecd86e2ae0b23 aaeceeba82f52383 94a643ad1ee3a285
+epm image/score player_sick 48 48 7 471e575c2078cd0e 732a51827bbe8e3f 056965eccd58c7d6
+epm image/score player_sick_abort 48 48 7 8910effb42e18992 dff0fa73a0aceff8 86b920caef889360
+ppm image/score text_left 48 48 00a35633a8b73128 8bcbc6204842b3a7 36664e909ba0032d
+ppm image/score text_middle 48 48 165453cf90415488 03ac1ccd914e93e8 e34073cbe9ecf997
+ppm image/score text_right 48 48 6de1674b8cfc2fc7 5742f0025b561592 3e26c457b14d88d6
+ppm image/score tile_void 48 48 33fb0481139ddf17 739b9360bd1861b5 5bba018d36e08260
+epm image/sprite cowboy_B 128 152 7 7a2629a8e5c6d746 05b891c7357f29f3 021dc835c97b1e24
+pbm image/sprite cowboy_B 128 152 ec9f6d5fc28b5b0b
+epm image/sprite cowboy_DD 64 72 7 c850ecdd61ffa261 1e7725c0d57f1d52 921ad1e82a19929f
+pbm image/sprite cowboy_DD 64 72 b9b3147e5e9e9cc5
+epm image/sprite cowboy_DL 64 60 7 9a0131469c89e6d2 20503d0c7a0bb6a2 6c9d7c848329788c
+pbm image/sprite cowboy_DL 64 60 0efc56786eb2a45b
+epm image/sprite cowboy_DR 64 60 7 b187baf969771de9 798b7dee3dc82171 f197f715f72ed225
+pbm image/sprite cowboy_DR 64 60 9cbe42a025397526
+epm image/sprite cowboy_DU 64 48 7 d88deee179793355 621f37c49e73977b 466c33d5008d6373
+pbm image/sprite cowboy_DU 64 48 84b0becce5c4e8f9
+epm image/sprite cowboy_D_0 64 78 7 33772ee0bb6b681f 6d3cae449f6a1f4c 9f1087f10b46b779
+pbm image/sprite cowboy_D_0 64 78 3c7569e8167ed876
+epm image/sprite cowboy_D_1 64 78 7 7520daca6603fa64 7b762235385d241b 51f3b48f35f91efa
+pbm image/sprite cowboy_D_1 64 78 f1bda351b4d1d7c4
+epm image/sprite cowboy_D_2 64 78 7 fea3b30502109abc 52e2327dfd5a3b0a 5411f9b0d58d78a8
+pbm image/sprite cowboy_D_2 64 78 c821378b4727b00a
+epm image/sprite cowboy_D_3 64 78 7 a03364b71edfe318 8d5b91fbfdc37cfb 3315cfa40ee461fa
+pbm image/sprite cowboy_D_3 64 78 1d186659c413b53b
+epm image/sprite cowboy_D_S 64 78 7 b39a4ad3b5b5b38d 07480e6f5166383d faf258f2299a0f0d
+pbm image/sprite cowboy_D_S 64 78 43e84a3337b91bb7
+epm image/sprite cowboy_L 64 66 7 3360b825891f753c d7ac1c093e125489 32cd116720ce3a87
+pbm image/sprite cowboy_L 64 66 980f227379fa7b80
+epm image/sprite cowboy_L1 64 66 7 7bb55f6e263c54b0 2274d6fe0f9b551a ae103b57b6ec1fd2
+pbm image/sprite cowboy_L1 64 66 2376257e347f10c4
+epm image/sprite cowboy_L2 64 66 7 26701b5d2f57b0cb 6ee55f7bfe1ebb41 138e22b09a528248
+pbm image/sprite cowboy_L2 64 66 b7f5b7022d48942b
+epm image/sprite cowboy_L_0 64 72 7 dab135426affdfb3 9478f1636e83c2cc 36747b3c70ba77b5
+pbm image/sprite cowboy_L_0 64 72 188fbabc6a6370c8
+epm image/sprite cowboy_L_1 64 72 7 1a308d13d74d66ea 2a2b4f9992294b46 6bea8c5ea1b71d50
+pbm image/sprite cowboy_L_1 64 72 cc3340d39b633ea5
+epm image/sprite cowboy_L_2 64 72 7 6d658425a45fcffe 0b52e178fbffc985 a0ffcd87f3641fb5
+pbm image/sprite cowboy_L_2 64 72 8e7605366657cac8
+epm image/sprite cowboy_L_3 64 72 7 48cee3727def1b68 36a0575ce443b209 cff3675f41d31d44
+pbm image/sprite cowboy_L_3 64 72 d5e28a59bc54a4b7
+epm image/sprite cowboy_L_S 64 72 7 dc3edbf6d69dad6d bf24ec1227c007d7 9890551d08402e6c
+pbm image/sprite cowboy_L_S 64 72 15c97d5fc7db15ba
+epm image/sprite cowboy_R_0 64 66 7 8965b613b385d976 be4a7abf1111c5e9 443401a728a7d805
+pbm image/sprite cowboy_R_0 64 66 2b8642445d60d34c
+epm image/sprite cowboy_R_1 64 66 7 0fb93ddb4a0aeb08 96b32cdef3f3eedd 4443a64d2d6a52a1
+pbm image/sprite cowboy_R_1 64 66 1e74a4528439a620
+epm image/sprite cowboy_R_2 64 66 7 ebbeb2308086abcb d302d33e40bb3773 f127ba12429a6587
+pbm image/sprite cowboy_R_2 64 66 1f51a53f5d5a6212
+epm image/sprite cowboy_R_3 64 66 7 200da589e1ae3469 ff0daaee008f57af 7587994278005ec8
+pbm image/sprite cowboy_R_3 64 66 cacbf6d7cc5e75d7
+epm image/sprite cowboy_R_S 64 66 7 dfd633ee3dd0835e 59ccf46aff4b5d24 e03a364ed35beda1
+pbm image/sprite cowboy_R_S 64 66 7f970446d267800f
+epm image/sprite cowboy_U_0 64 66 7 01ab4e0587c0f790 ade2a350d46e22af 80e3e0af7209d35b
+pbm image/sprite cowboy_U_0 64 66 0e082ec4a8af7d5b
+epm image/sprite cowboy_U_1 64 66 7 b31739569300940b 7f2be1980771502c 8a9716ba94d67d41
+pbm image/sprite cowboy_U_1 64 66 6cd735bbf1cf2095
+epm image/sprite cowboy_U_2 64 66 7 03ecc3121b43c3d7 d93b700ffb284431 7794f7d1c045fcb4
+pbm image/sprite cowboy_U_2 64 66 5cd4b0cf463255aa
+epm image/sprite cowboy_U_3 64 66 7 f1c8f0e1af24bac5 93bed7a6d6366514 ac67cb7b8875e6a5
+pbm image/sprite cowboy_U_3 64 66 4f0c31fef5135864
+epm image/sprite cowboy_U_S 64 66 7 17ff88198f46444a 3aaa293e273e86b2 729a1b2514e9a214
+pbm image/sprite cowboy_U_S 64 66 bd1b7e3f2a195ea0
+epm image/sprite cowboy_W 64 78 7 b119c89d4fa4342e b497c1cf4b4e2bdf bc4f02f143439060
+pbm image/sprite cowboy_W 64 78 4ba37c89fefb580f
+epm image/sprite cowboy_W2 64 78 7 a88fd4e65162b4ac 53b4c154af080815 0ac2a92397db70e8
+pbm image/sprite cowboy_W2 64 78 42189bfa9619fb6f
+epm image/sprite cowboy_W3 64 72 7 e8a00de13c932ac9 076cc17ce7907f2b c59576e08e45a670
+pbm image/sprite cowboy_W3 64 72 f95fad56bdddcbdd
+epm image/sprite fat_B 128 152 7 c036530a2944d6f7 76fdb32b28b6c52d 326c9366224c6ff2
+pbm image/sprite fat_B 128 152 52013b6705d7f5ce
+epm image/sprite fat_DD 64 72 7 4544b6fa35709e55 a2c7e638f08b4f5f a68f362b59e44380
+pbm image/sprite fat_DD 64 72 b0e8c1e5ea2a457c
+epm image/sprite fat_DL 64 60 7 33b95e5e3427dabb b574274f04445417 11b1bc8dff80af0f
+pbm image/sprite fat_DL 64 60 2f5fbbf8e043e003
+epm image/sprite fat_DR 64 60 7 11072bcc2d480c91 817ebd8d8ef3bf30 5d177560f676e3f2
+pbm image/sprite fat_DR 64 60 7bfde44fc73d3d8b
+epm image/sprite fat_DU 64 48 7 c6483c4b2fb420a7 fc3f94ae739c5974 1d540a464e582bce
+pbm image/sprite fat_DU 64 48 80c1819cbcb90604
+epm image/sprite fat_D_0 64 78 7 dd22ef415d5cbb91 c944b3bf19f44b43 a293da83ad48b762
+pbm image/sprite fat_D_0 64 78 877f76fb4d9def30
+epm image/sprite fat_D_1 64 78 7 b56702b2ecd14a01 2df96c83a4e05a0f a44118d66f1c3db9
+pbm image/sprite fat_D_1 64 78 367e9e1020cc44c8
+epm image/sprite fat_D_2 64 78 7 104afe1984fd3ea0 1958a4acc723b288 4c87f1b235e2b11e
+pbm image/sprite fat_D_2 64 78 422689402f8c74c9
+epm image/sprite fat_D_3 64 78 7 edfc375518723e43 9d9afb62fef1bd65 7f3049359ee57fd2
+pbm image/sprite fat_D_3 64 78 1d4488a1869ade79
+epm image/sprite fat_D_S 64 78 7 14cb98e158451cda 357b5b6f0344925d dde94aed20dfb2bb
+pbm image/sprite fat_D_S 64 78 be1acf67fafcb05d
+epm image/sprite fat_L 64 66 7 352e0631552d084b 4e31c9842cfda9e8 b903cc7d403d8bd8
+pbm image/sprite fat_L 64 66 5057904b7694c417
+epm image/sprite fat_L1 64 66 7 f0ad3fcc6bca7941 274224675ec271c9 bdd2cc1b594a1340
+pbm image/sprite fat_L1 64 66 bf528c4e2f418196
+epm image/sprite fat_L2 64 66 7 c595dc25d2d11d94 f4621c6160361925 26122af7e233e4ab
+pbm image/sprite fat_L2 64 66 fafde448a7bc0db8
+epm image/sprite fat_L_0 64 72 7 c311397879dcd89b 412df0fa18e23594 87160e0d71b9fe95
+pbm image/sprite fat_L_0 64 72 66239e1bfe901258
+epm image/sprite fat_L_1 64 72 7 75da585b3f4af2d9 62df941637ce84f9 cda9b3992e5935fe
+pbm image/sprite fat_L_1 64 72 382bd4144c95f71a
+epm image/sprite fat_L_2 64 72 7 0f79bbef2de1856a 65295b1508c14bdd 3f922568cfa8f8fa
+pbm image/sprite fat_L_2 64 72 cbc802f8ef9f25fe
+epm image/sprite fat_L_3 64 72 7 707077fe87d4d2d8 9a67132d99215b11 b08cca884aa2105a
+pbm image/sprite fat_L_3 64 72 7ff7be84e925765d
+epm image/sprite fat_L_S 64 72 7 d7d07386befe88b6 4f073c6c9c8cf0a1 88c6aa92ea76048d
+pbm image/sprite fat_L_S 64 72 383b58b431b1ada6
+epm image/sprite fat_R_0 64 66 7 13118b6ebae75c2f bf462be0a8b086a7 626314a790ae477e
+pbm image/sprite fat_R_0 64 66 a21e64244d03709d
+epm image/sprite fat_R_1 64 66 7 f02fc15ac94a87b4 14b4c5575440f6b0 b7dc824306dede8e
+pbm image/sprite fat_R_1 64 66 79315aef2c1ec646
+epm image/sprite fat_R_2 64 66 7 fbec5009b7821247 82dddf88a8573ad5 f1e58a1b68b8a822
+pbm image/sprite fat_R_2 64 66 363cfd932c2a0d8c
+epm image/sprite fat_R_3 64 66 7 56bda88f043ba09d 8c2d41337d1a090c 5c5bd46c3c04ed09
+pbm image/sprite fat_R_3 64 66 ea4d15ac129bac41
+epm image/sprite fat_R_S 64 66 7 c4f3b3642309263d 7ca5adb9e63d5f01 db9986a03b0158c9
+pbm image/sprite fat_R_S 64 66 558fba6570509a43
+epm image/sprite fat_U_0 64 66 7 7e535e8f28c06fc7 8c89826ea3c066c9 6d8ff2c94aeaead9
+pbm image/sprite fat_U_0 64 66 0e200903d5f816bb
+epm image/sprite fat_U_1 64 66 7 4aee1497eb84fd7c 1bc5b41b00305a58 2354a79c60337afa
+pbm image/sprite fat_U_1 64 66 d3ff9f3078389990
+epm image/sprite fat_U_2 64 66 7 375f72aed81081d5 3bb901bf25c4096a eaaf0aabb43eda5c
+pbm image/sprite fat_U_2 64 66 f164532c1de88ba9
+epm image/sprite fat_U_3 64 66 7 19922a82e66fdccf c5e6678d9c1655a8 bc6a26decc54b365
+pbm image/sprite fat_U_3 64 66 3e5620e504180390
+epm image/sprite fat_U_S 64 66 7 62943d1c0247e537 d1699f3d9bb9a029 0e85e7cb05d5c60d
+pbm image/sprite fat_U_S 64 66 e6c2e9d2d3832559
+epm image/sprite fat_W 64 78 7 95f40eae031d584d 4d06aaf72130f286 d0a23fd46e75b163
+pbm image/sprite fat_W 64 78 3525b6c668a0c322
+epm image/sprite fat_W2 64 78 7 ea185010f6616eb5 b990616ac3efdf22 2076fcdec96ff956
+pbm image/sprite fat_W2 64 78 5956717dc995ff18
+epm image/sprite fat_W3 64 72 7 d9c75b37fb3ff777 006438c731eff331 9b79ec7e4c600343
+pbm image/sprite fat_W3 64 72 76109e4bf077ccd6
+epm image/sprite felix_B 128 152 7 5701700b3d18f19b bf55d35a1c417540 c6eeff15574b7ecc
+pbm image/sprite felix_B 128 152 e0ded6183604d7be
+epm image/sprite felix_DD 64 72 7 eed655e069122b8b 8a817f106deefd51 7c52931374ed23b8
+pbm image/sprite felix_DD 64 72 d30f1c0efa389770
+epm image/sprite felix_DL 64 60 7 9d4ab34afe40789a 09b45ece4521ba43 5fe5b6670b1e79fb
+pbm image/sprite felix_DL 64 60 78db74c2ce3f886b
+epm image/sprite felix_DR 64 60 7 f25d32da838208c4 6c3fac0d280803ea 2cf3f3c5aa4c8a74
+pbm image/sprite felix_DR 64 60 c0780e0d43292f48
+epm image/sprite felix_DU 64 48 7 fbe935f8f6b2a087 dca357aef1fa9173 9c34714657c3b3a2
+pbm image/sprite felix_DU 64 48 3fe6babc6a4ec76a
+epm image/sprite felix_D_0 64 78 7 17e42fb682c6e0e9 7633210dc1ec6e6f 8b108f07e13e8385
+pbm image/sprite felix_D_0 64 78 ce9df57c4f738daa
+epm image/sprite felix_D_1 64 78 7 57fee9e086220859 19a0ecbbb7e28f28 1c70d72fd9a3557f
+pbm image/sprite felix_D_1 64 78 73c9dd62dcbc4a78
+epm image/sprite felix_D_2 64 78 7 f6ba05f5249523cf 81458295a2011106 1c470f14b0eea7a2
+pbm image/sprite felix_D_2 64 78 7a8d5b18725c0b9a
+epm image/sprite felix_D_3 64 78 7 0df68154d892e1fb f19e0d2bc9dc0edc e1828f1090f5ea6e
+pbm image/sprite felix_D_3 64 78 c7c0ed79ae4bbec5
+epm image/sprite felix_D_S 64 78 7 ae415ae1bbf4b1b1 18f0324a59949a21 43ab9bf35de91667
+pbm image/sprite felix_D_S 64 78 1f1916fac325beda
+epm image/sprite felix_L 64 66 7 4ac4b9ecffd82c92 37677753b6b3fb9c 92d5045e65777c01
+pbm image/sprite felix_L 64 66 e8f5e0d57e9ad237
+epm image/sprite felix_L1 64 66 7 9c375859b9adfddb 023be978ba494581 4fb78cf5f3fc3e05
+pbm image/sprite felix_L1 64 66 868fea04bef60220
+epm image/sprite felix_L2 64 66 7 3b442c3d537a39bc c57c0969db7b8be3 5592df7117daee99
+pbm image/sprite felix_L2 64 66 4538f410e86bd6cc
+epm image/sprite felix_L_0 64 72 7 82d4925ac44b13b6 333147211268b48b b09fc9e43ef10f03
+pbm image/sprite felix_L_0 64 72 b0d98351a6ab1980
+epm image/sprite felix_L_1 64 72 7 cb01cbebfdc7b62e 79dd24302a2b0f15 034945d4a1ccbf38
+pbm image/sprite felix_L_1 64 72 865a039f0bf33da6
+epm image/sprite felix_L_2 64 72 7 846b5a0e457f508d 207f591185217f67 8169c0f56ace4c82
+pbm image/sprite felix_L_2 64 72 4374588832cdd95c
+epm image/sprite felix_L_3 64 72 7 c830cf272a94c6b0 f9c0f33bd1d3a525 6b7a492246f76d73
+pbm image/sprite felix_L_3 64 72 f3af6d1c54bbd715
+epm image/sprite felix_L_S 64 72 7 46bae5efabc7c771 28286a16cd312020 e6a4dbcd39d326eb
+pbm image/sprite felix_L_S 64 72 fa2ff644053bba14
+epm image/sprite felix_R_0 64 66 7 8164129d56a60ae8 e4a8ded6d2dc6110 a8476e9227ab4c51
+pbm image/sprite felix_R_0 64 66 588e91d4930b2baf
+epm image/sprite felix_R_1 64 66 7 77c32d6c6d8de71e bd185fe5c4f46f2b 4c99b8ff707f738b
+pbm image/sprite felix_R_1 64 66 543d7eab9a6f563d
+epm image/sprite felix_R_2 64 66 7 cc776a463e9dee00 56610b6ce1cf23c9 ef1357154c456caa
+pbm image/sprite felix_R_2 64 66 99fe56c9ac048c1e
+epm image/sprite felix_R_3 64 66 7 00369ea0e3fa51c2 c6bd863fe16c11e5 aa090f0d36b89da6
+pbm image/sprite felix_R_3 64 66 8710bb51893ee53e
+epm image/sprite felix_R_S 64 66 7 51b2eb733c174012 2b641089a60d3399 f4363aa7acbc5e57
+pbm image/sprite felix_R_S 64 66 c01c89de3e3673ef
+epm image/sprite felix_U_0 64 66 7 484d96efede512c8 600e6a6ed5c8854a fec373c62692032e
+pbm image/sprite felix_U_0 64 66 6eb9d88ddabdfca1
+epm image/sprite felix_U_1 64 66 7 e28de3dda38e6075 d40cb0342d34a224 970ddccdc2f8a2f7
+pbm image/sprite felix_U_1 64 66 8023c6efaee168d6
+epm image/sprite felix_U_2 64 66 7 c15226e2f1927296 655a7d7040f72778 cfab620d0d40719e
+pbm image/sprite felix_U_2 64 66 752700eb834d960e
+epm image/sprite felix_U_3 64 66 7 d4c6b0965a533c59 bf21af7a52f37051 7334feba8e8fe96f
+pbm image/sprite felix_U_3 64 66 97e7a8d358629702
+epm image/sprite felix_U_S 64 66 7 e454690e68a1bc90 438f109fc6ab4c6d 8aed975ee45c3999
+pbm image/sprite felix_U_S 64 66 bdd25bd545734728
+epm image/sprite felix_W 64 78 7 f9dde65585ba9fad 5b28e711deaa8407 f9ff987c5800528b
+pbm image/sprite felix_W 64 78 94fd490c070bedfb
+epm image/sprite felix_W2 64 78 7 a33d1074ebb54b6a 25b4bb294c29b61b 20530a636094b1aa
+pbm image/sprite felix_W2 64 78 16610737328e4fb9
+epm image/sprite felix_W3 64 72 7 90dca23837d01953 8901bc87fc415e47 d20d3890b17a49b2
+pbm image/sprite felix_W3 64 72 784d7393fed73776
+epm image/sprite girl_B 128 152 7 01d7e084ca9e4a8e d40e758cee84843d 8212bbd0efa8923a
+pbm image/sprite girl_B 128 152 5410ce028c856272
+epm image/sprite girl_DD 64 72 7 940c6dfeb57de811 c5445627197628ce 6464a38be63e846a
+pbm image/sprite girl_DD 64 72 c41af88aeff3219e
+epm image/sprite girl_DL 64 60 7 af5e6922ccf00b0c 900a46e37ae3f5d7 3b2f9a1a0581bedd
+pbm image/sprite girl_DL 64 60 b763c6038edf6dfe
+epm image/sprite girl_DR 64 60 7 7a78bec4988838fb eea1f1c2042222c9 2e4756071cf8b6ac
+pbm image/sprite girl_DR 64 60 b017a52d96e84c00
+epm image/sprite girl_DU 64 48 7 34b98b571f3bf950 4e396fb184a12602 c5a14afc596546d6
+pbm image/sprite girl_DU 64 48 2a26b8428efae958
+epm image/sprite girl_D_0 64 78 7 cfb2876e6331eb17 04ad81af6d072fb3 8fd46148b99f2787
+pbm image/sprite girl_D_0 64 78 d357fe1a6941a4b8
+epm image/sprite girl_D_1 64 78 7 d138bb8ddf29cd96 8088ce04df23d45a 28824313366d88df
+pbm image/sprite girl_D_1 64 78 7c81ab28ba94838f
+epm image/sprite girl_D_2 64 78 7 5b94e5e8d742257d 686edb72a6e715c6 b477df500e889087
+pbm image/sprite girl_D_2 64 78 ceda6b1a0f811d86
+epm image/sprite girl_D_3 64 78 7 d0bd91a6b8412831 2c1e0727a66ee86e 6a004fcafbcec926
+pbm image/sprite girl_D_3 64 78 cf2a89230cf743d4
+epm image/sprite girl_D_S 64 78 7 0f764a533bdc56a1 ee813db8007cf7ad 61aaa07339f91b24
+pbm image/sprite girl_D_S 64 78 ef8db903e2202de0
+epm image/sprite girl_L 64 66 7 a713272775786a37 bb212353eecf415b 578333f79eaa14dc
+pbm image/sprite girl_L 64 66 de8184fb92857a1d
+epm image/sprite girl_L1 64 66 7 f60b681a6b0e8861 d017e91fc850fc64 801007a6f58bf54d
+pbm image/sprite girl_L1 64 66 c5e2eb10bef739cf
+epm image/sprite girl_L2 64 66 7 65ba00aca5f3c919 b6d3294fa1075abb 45f75157a52f733e
+pbm image/sprite girl_L2 64 66 f7917894f82f7a94
+epm image/sprite girl_L_0 64 72 7 c1fc3e1cad582789 3c5ef7356a4e43a0 b9898e9961ccac1d
+pbm image/sprite girl_L_0 64 72 decb0d26da76f6dc
+epm image/sprite girl_L_1 64 72 7 f1c1719517d734ea 8d867415df288faa 4da359d1e7984bd6
+pbm image/sprite girl_L_1 64 72 8b504c7b029a89c5
+epm image/sprite girl_L_2 64 72 7 57ee2287d12ee64f 752b77724eb76153 ae814675586f17ff
+pbm image/sprite girl_L_2 64 72 32a536f3ad79bc24
+epm image/sprite girl_L_3 64 72 7 6b55ad723850d794 82eae64d21ee1f10 c5822d8543c636e7
+pbm image/sprite girl_L_3 64 72 819cf9790ff02f25
+epm image/sprite girl_L_S 64 72 7 da976a4033b825d4 5b23ef0816b18f68 8fa2acb43fc04dfb
+pbm image/sprite girl_L_S 64 72 1afc086c9131267b
+epm image/sprite girl_R_0 64 66 7 501bf3bda998c658 4a84351f02db8f3e b0aa8e051f4884f1
+pbm image/sprite girl_R_0 64 66 79244f3630fcfd8c
+epm image/sprite girl_R_1 64 66 7 11a69c9983474aef c84ff1ae1ac236a3 e7a2d6160dd1eb21
+pbm image/sprite girl_R_1 64 66 b8114d05f5d6a49f
+epm image/sprite girl_R_2 64 66 7 8c823f657f6b9a39 580112052d14a0fc 8e719bb3beb43915
+pbm image/sprite girl_R_2 64 66 73cde73fb7dd2d54
+epm image/sprite girl_R_3 64 66 7 b1104a4469c2d792 ba4a8562977f6b7c 3eed0962d7b20e09
+pbm image/sprite girl_R_3 64 66 659a3ac607b1be05
+epm image/sprite girl_R_S 64 66 7 f9c7379e69f2836d 63cf2593c0b92f7f b2b2d71a9b911a5e
+pbm image/sprite girl_R_S 64 66 04f152a2d050e6e5
+epm image/sprite girl_U_0 64 66 7 d8f6da415db93574 eed95c6fe3cb1a60 45d221f2c09b2d09
+pbm image/sprite girl_U_0 64 66 444095a2bc45a77d
+epm image/sprite girl_U_1 64 66 7 d0f60d75aff7d699 f0a7e17530a605bc 8dbdaf008364f73d
+pbm image/sprite girl_U_1 64 66 fff77964e01984aa
+epm image/sprite girl_U_2 64 66 7 7b5b3931b9f5f657 43995218f886c9e9 5125654aa7f11ec3
+pbm image/sprite girl_U_2 64 66 e77257dd1fa047e0
+epm image/sprite girl_U_3 64 66 7 faf0a8af64edc182 bd4cf1944a509d86 5fc3519f42a355a7
+pbm image/sprite girl_U_3 64 66 35758ab8af623054
+epm image/sprite girl_U_S 64 66 7 c04b0af5c378018a 78b9163f8f085836 e841b46b0c193450
+pbm image/sprite girl_U_S 64 66 06641f0b8f6fa5ac
+epm image/sprite girl_W 64 78 7 63a7dc110521857c 2eea8ca9575c0507 bb76b0a33d0db496
+pbm image/sprite girl_W 64 78 ae9180448a2cbc6e
+epm image/sprite girl_W2 64 78 7 afd8fe438e3692b8 22c67f2a3a224adb 724b7102c1cb4a9b
+pbm image/sprite girl_W2 64 78 f437bfe42d2e2c4a
+epm image/sprite girl_W3 64 72 7 0d77e9a930641af4 79905b15f37f57ae 4654c7accc5ce3b9
+pbm image/sprite girl_W3 64 72 451e0b0199f78723
+epm image/sprite golem_B 128 152 7 e878fd304aa18cdf 23689ecaedfcc8a5 c07ce06889ee6d3e
+pbm image/sprite golem_B 128 152 581fdbabe81f07ca
+epm image/sprite golem_DD 64 72 7 a22868cd22d0f719 bc9d232d8fec6eb0 e995f42064bb3e63
+pbm image/sprite golem_DD 64 72 4f526cdfc42bfad2
+epm image/sprite golem_DL 64 60 7 82f3736186a22cae aab3167ce87c8ce9 7be9a998ece6a582
+pbm image/sprite golem_DL 64 60 a9720dabd201f5c6
+epm image/sprite golem_DR 64 60 7 40b70fd96a0b0dad 67d8abed81d5c5eb 9f42847270708067
+pbm image/sprite golem_DR 64 60 983f32b62833f767
+epm image/sprite golem_DU 64 48 7 1124bd453ea3ebd8 a12dc63efadad4f1 765dee0a3691732b
+pbm image/sprite golem_DU 64 48 2d44f3657bbe55bf
+epm image/sprite golem_D_0 64 78 7 201217052555730f 502c969abc520855 942fc79df8a446a4
+pbm image/sprite golem_D_0 64 78 35449a108d9cecee
+epm image/sprite golem_D_1 64 78 7 a4a9756b357ee931 14e4b341679026fe 4ed484eb64d17d4c
+pbm image/sprite golem_D_1 64 78 d91b45d8171c39f2
+epm image/sprite golem_D_2 64 78 7 78bf617631f70e49 ecdd4d820a6cff33 f521973474c6d164
+pbm image/sprite golem_D_2 64 78 ddb9f705909f7e5c
+epm image/sprite golem_D_3 64 78 7 f17dac9d82b1c93d f6a91cfae6261cd6 3317e32bbbf2668b
+pbm image/sprite golem_D_3 64 78 6b13f7ce71a23c87
+epm image/sprite golem_D_S 64 78 7 ae81859c928b558e fa0435faeb39dece ccf370a909ebf1bc
+pbm image/sprite golem_D_S 64 78 0e112aa33b71023c
+epm image/sprite golem_L 64 66 7 3806aadadf2cb252 74d868bb1406d7d3 bad4348384a8d46d
+pbm image/sprite golem_L 64 66 95329546986c9fe6
+epm image/sprite golem_L1 64 66 7 c673051f78523893 9cf858806f0fb16b 8b1b709aadca05c3
+pbm image/sprite golem_L1 64 66 198d9e1a739ad0be
+epm image/sprite golem_L2 64 66 7 a7db27e26bf6dcda 43dfa1ee1c52a20a c971289d910f8545
+pbm image/sprite golem_L2 64 66 71ac8b21d5802a6b
+epm image/sprite golem_L_0 64 72 7 ee48b90c287b7419 5f117f17170daf94 528de067bd609f9e
+pbm image/sprite golem_L_0 64 72 09242af5c6cc9c2b
+epm image/sprite golem_L_1 64 72 7 5ed8c11f030ed0c9 f0fa8be789c3d85b 4dbd518201793a87
+pbm image/sprite golem_L_1 64 72 20c634f064530492
+epm image/sprite golem_L_2 64 72 7 fb38338bbc102856 ef13c0dfe721f357 ebe0439c4410bc85
+pbm image/sprite golem_L_2 64 72 150e2b5f3556ebd6
+epm image/sprite golem_L_3 64 72 7 da74e34c06a8793d 2374a6b4b562f94b a37abcbf145848a5
+pbm image/sprite golem_L_3 64 72 5d53e7b54951e99b
+epm image/sprite golem_L_S 64 72 7 7f7e2a487850d964 395cb6dd9abc9b70 b29a68e0ce5ca5ff
+pbm image/sprite golem_L_S 64 72 1cc1a1d693348387
+epm image/sprite golem_R_0 64 66 7 c2c94fd82d485361 cdcde43cfe45e295 640062943b05d3c0
+pbm image/sprite golem_R_0 64 66 0769223c99cf669b
+epm image/sprite golem_R_1 64 66 7 862dda89265b7a70 fb407d31b24bcf69 7a576cb75cd70b2e
+pbm image/sprite golem_R_1 64 66 71840aba8d85b3b5
+epm image/sprite golem_R_2 64 66 7 20e3ecd1840a79f8 0afa7eef0e9bbd7b e3753f3022a19d68
+pbm image/sprite golem_R_2 64 66 5131c7bea017aaa9
+epm image/sprite golem_R_3 64 66 7 dceed7b106bee4ea 286474904836d55a 9ba254b9cf43d59d
+pbm image/sprite golem_R_3 64 66 5367cbf8ae6580e6
+epm image/sprite golem_R_S 64 66 7 3ea6f481aa32b795 78439d556a4f86eb 4fa41ac137dbdd23
+pbm image/sprite golem_R_S 64 66 ed5b78aecf6529ba
+epm image/sprite golem_U_0 64 66 7 67fe5b98c0959221 36197266f59d5bcb c259cca5ff137280
+pbm image/sprite golem_U_0 64 66 5e1c052fe7f3b1bc
+epm image/sprite golem_U_1 64 66 7 565483ebee12d474 4a61bde2c5c28c2d b59c71a7912785d1
+pbm image/sprite golem_U_1 64 66 bd18cc039071b200
+epm image/sprite golem_U_2 64 66 7 72f38fd99a2d50c7 ffc88813264e5e98 4ae2ead87d07940d
+pbm image/sprite golem_U_2 64 66 0e930d03857b0370
+epm image/sprite golem_U_3 64 66 7 dd8e9ac8ef4b6bb0 64227660ce1c9e09 2ae47d2d31be27b3
+pbm image/sprite golem_U_3 64 66 b1f876daf28e51d3
+epm image/sprite golem_U_S 64 66 7 0abc961356cc373d 2397368673888d09 9471eb50ed4c7f54
+pbm image/sprite golem_U_S 64 66 88dd719135d054f5
+epm image/sprite golem_W 64 78 7 d5bebf8a72e46178 353ebc3d64cf1f6c 1536ea8aa6605ced
+pbm image/sprite golem_W 64 78 781b2dd88d325706
+epm image/sprite golem_W2 64 78 7 d63c172574b54ce9 4d873bfc0fd240ff 3943bd87bda558f2
+pbm image/sprite golem_W2 64 78 ae7e2ed1cdd05a6c
+epm image/sprite golem_W3 64 72 7 b8b2fff52f9c0e3f 9be29823bcf82b25 18201ea8d9b25acf
+pbm image/sprite golem_W3 64 72 6e3a980815324282
+epm image/sprite iceman_B 128 152 7 e26ad835932cadfc e9d3ec13ee95b568 6f4b1acab1b51995
+pbm image/sprite iceman_B 128 152 1c5a1e8d3f0d6c45
+epm image/sprite iceman_DD 64 72 7 b843121b16a9bcde f8c50cdb5810ac69 c20a65508c48f2d0
+pbm image/sprite iceman_DD 64 72 e57e2ccdc7824709
+epm image/sprite iceman_DL 64 60 7 3379566aa1fe2fca e3fefc68f2f7b255 583074ba84e18f15
+pbm image/sprite iceman_DL 64 60 2e0f456aa2b270a6
+epm image/sprite iceman_DR 64 60 7 2fae713f4e689c4f 50e35c970884d9a8 60afbc8f3b93e4d5
+pbm image/sprite iceman_DR 64 60 9bfdd5e83bde6e81
+epm image/sprite iceman_DU 64 48 7 8f0974ac2a4b504a 1b5e711e328e7fd7 853c6b2be062e203
+pbm image/sprite iceman_DU 64 48 cf453cb354c57e78
+epm image/sprite iceman_D_0 64 78 7 a128772468b2d8cb 22d456ff5ee5236c 81b7adaf6422f408
+pbm image/sprite iceman_D_0 64 78 b24c01dcfd1a307c
+epm image/sprite iceman_D_1 64 78 7 afc2cadcbb34ee87 fb06210510fbc9c4 17b479616bc94d62
+pbm image/sprite iceman_D_1 64 78 2c80684bb533b466
+epm image/sprite iceman_D_2 64 78 7 130e9a35c4ce34f3 e00189a1b119b6e4 2fd93e426688a75b
+pbm image/sprite iceman_D_2 64 78 5a12bc3959e64350
+epm image/sprite iceman_D_3 64 78 7 4a75cf794964fc19 27fd7507b1ba893d f289e84c411648c2
+pbm image/sprite iceman_D_3 64 78 0d51419c14c93502
+epm image/sprite iceman_D_S 64 78 7 7e6d2945af0d78ec 064255a8e518ade0 aa62cd49bf6cb959
+pbm image/sprite iceman_D_S 64 78 9df9cf2b4c776198
+epm image/sprite iceman_L 64 66 7 b9d8bb6d7bd4dd4c 7ea54b701c6d4b74 ddd301b4a314f60d
+pbm image/sprite iceman_L 64 66 d5fd966bb1d86666
+epm image/sprite iceman_L1 64 66 7 c4d0eb62e6042012 e2cbfd1d97fc705a 6b66e40f8a287837
+pbm image/sprite iceman_L1 64 66 f3e3b1df188dea21
+epm image/sprite iceman_L2 64 66 7 9791204595db5587 2b873f49b09a56f5 0e0b8762989044b0
+pbm image/sprite iceman_L2 64 66 89dc01ad31e76d83
+epm image/sprite iceman_L_0 64 72 7 4dc928eae42dccf5 5160cf8eb40164ac 9e0cc3b2c37320ba
+pbm image/sprite iceman_L_0 64 72 d86d215e48091e4d
+epm image/sprite iceman_L_1 64 72 7 2e4042d83896e593 16bdf28db09d0337 d6ff3976f5c1af0f
+pbm image/sprite iceman_L_1 64 72 bf307577e9db1bb0
+epm image/sprite iceman_L_2 64 72 7 b8e1528e2535088a a8c069ecba3d6077 61e79d0dbe12607a
+pbm image/sprite iceman_L_2 64 72 30da4f7bc9e56c7e
+epm image/sprite iceman_L_3 64 72 7 65b11f0b98292983 0086f3ffd9453e36 c81fcc6e7fd5f021
+pbm image/sprite iceman_L_3 64 72 028a66f255fbf513
+epm image/sprite iceman_L_S 64 72 7 1914b9d84fd36bf4 9cf8fe2a55b5b9ac 5a28b96a725709e3
+pbm image/sprite iceman_L_S 64 72 cf72bb5902d6946e
+epm image/sprite iceman_R_0 64 66 7 b273c48052cfb239 728847f327ed20fc fce8babb5228bede
+pbm image/sprite iceman_R_0 64 66 08c728d6a6afaae5
+epm image/sprite iceman_R_1 64 66 7 8e6a38c6af83a147 a27f6ce0bc8132c4 bc945c606f71bbe5
+pbm image/sprite iceman_R_1 64 66 966ccc9a4699f332
+epm image/sprite iceman_R_2 64 66 7 7028f66929d9a84c 7fd0a386e27e8d93 c568620c4a00ee6b
+pbm image/sprite iceman_R_2 64 66 6645d09a2f5062cc
+epm image/sprite iceman_R_3 64 66 7 603bce595195b98c 4ee7c91ca405d6e2 dd2e189a6ccf033f
+pbm image/sprite iceman_R_3 64 66 5e764462a6ee05d9
+epm image/sprite iceman_R_S 64 66 7 d6b171057830f858 bf3116052ace9fb0 b21d49c058041235
+pbm image/sprite iceman_R_S 64 66 7f2ec2fb4a0981c5
+epm image/sprite iceman_U_0 64 66 7 fe88e248f2a66a10 41eba7858977a329 bec3b94d6f71c629
+pbm image/sprite iceman_U_0 64 66 362b50cbca608c2c
+epm image/sprite iceman_U_1 64 66 7 e93c6109709ef937 03c59b380dc80e51 96f82f457d63b1b2
+pbm image/sprite iceman_U_1 64 66 7a20bf6fc4db40c2
+epm image/sprite iceman_U_2 64 66 7 298f73639b32f5ed 4f224ba37ae8f653 b8dffd5cfdeaf1ae
+pbm image/sprite iceman_U_2 64 66 ca8900be11f62bfa
+epm image/sprite iceman_U_3 64 66 7 7e4181a09b54f85b 542a2cef990c19b5 699e0384a29a20a7
+pbm image/sprite iceman_U_3 64 66 2e9b8e254a6dd8fb
+epm image/sprite iceman_U_S 64 66 7 4dc45536ae0578fe 1af2715d949eb9bd 2bc04664a5f1fc24
+pbm image/sprite iceman_U_S 64 66 379b41fa0a4d81a4
+epm image/sprite iceman_W 64 78 7 8e6343d14f6bfb44 9a82996f68144508 46568e09f9183765
+pbm image/sprite iceman_W 64 78 3bb3207a822e46b3
+epm image/sprite iceman_W2 64 78 7 33a8e4f06376fa1e 0f02d45a87aa9552 36191e7a78692757
+pbm image/sprite iceman_W2 64 78 b067a673a5334993
+epm image/sprite iceman_W3 64 72 7 70cfb029b5a68715 1a69d1a4eb354259 3944ac77d52d386b
+pbm image/sprite iceman_W3 64 72 44f9acd89c2863c4
+epm image/sprite insect_B 128 152 7 bed8481bce16354c f4dc371357991d72 f1561437bb2f184e
+pbm image/sprite insect_B 128 152 0eeed8bc5736832d
+epm image/sprite insect_DD 64 72 7 5528f93ce2880bb9 dd10802a4842f98c 3b022802d5ca5803
+pbm image/sprite insect_DD 64 72 959e1ec8221d21d0
+epm image/sprite insect_DL 64 60 7 c6c63cf016db8180 c60a471c5420de83 f5c6874c506c498f
+pbm image/sprite insect_DL 64 60 11fa7e66539d4203
+epm image/sprite insect_DR 64 60 7 93c0fb39d1f6f733 a7f3bca68cc1b896 fda7caef388f7845
+pbm image/sprite insect_DR 64 60 d44ee88bc80536ac
+epm image/sprite insect_DU 64 48 7 52b58643380ab603 3cbb127600ddb3b7 be134252cb7d9293
+pbm image/sprite insect_DU 64 48 6aa2c2da4d65efb5
+epm image/sprite insect_D_0 64 78 7 719bd2e081c0462c 25be67f23d62690f d0052775af829493
+pbm image/sprite insect_D_0 64 78 c356b519758ec74f
+epm image/sprite insect_D_1 64 78 7 9d202f294a6b202b a78a3150930d29b9 04f2b368b63c28a4
+pbm image/sprite insect_D_1 64 78 6b787d88505e23db
+epm image/sprite insect_D_2 64 78 7 a91bf9d930f9c85e 13ff946aab9ea3ec 8283caa60d881f41
+pbm image/sprite insect_D_2 64 78 b45288533ce6c10b
+epm image/sprite insect_D_3 64 78 7 013be7747b433120 832e2ab07241d41a 4335a65b13c008e2
+pbm image/sprite insect_D_3 64 78 0bee50c19b05bedf
+epm image/sprite insect_D_S 64 78 7 1b559c40d58e986c b8e983a33db25c53 4a29ea0af8dfc670
+pbm image/sprite insect_D_S 64 78 e55fc93409b36e4e
+epm image/sprite insect_L 64 66 7 744fdc2691787fc7 f152229d86dfae40 37692defb665c960
+pbm image/sprite insect_L 64 66 dff1442a03673763
+epm image/sprite insect_L1 64 66 7 4784dd9ffda28a57 680e854de348d531 292583b5f05b78ed
+pbm image/sprite insect_L1 64 66 9fd00322a377d1d2
+epm image/sprite insect_L2 64 66 7 3051c9e22c0afeed 70c8dafdd78b4d1a 3e2b14ec5683cd79
+pbm image/sprite insect_L2 64 66 15adbf952a2f044a
+epm image/sprite insect_L_0 64 72 7 86a1fb82f0f38cb4 b7ef218868b7595a 0ae456e973e8721d
+pbm image/sprite insect_L_0 64 72 acd0582b45274326
+epm image/sprite insect_L_1 64 72 7 97c6441310c3fee3 74f44fed23990c95 b167f6f13d84e06c
+pbm image/sprite insect_L_1 64 72 d30b1af85fef21c2
+epm image/sprite insect_L_2 64 72 7 2273965af772666c 90a50f3d2f1d9395 312bb7331a9f1790
+pbm image/sprite insect_L_2 64 72 29a9e203b6229fd5
+epm image/sprite insect_L_3 64 72 7 05e6cd183ce62c0b 8bb49d95f0a4e79f bf5653a48a48c7ef
+pbm image/sprite insect_L_3 64 72 918a77e925016479
+epm image/sprite insect_L_S 64 72 7 8740f7390b3e2085 4148dde90abfd1d3 63ccaeface285ef6
+pbm image/sprite insect_L_S 64 72 a69ef0154edde7c2
+epm image/sprite insect_R_0 64 66 7 ee1beac568075ad5 32b3670c2402f84d e8a65b1f75ef8a83
+pbm image/sprite insect_R_0 64 66 adab3a460fe625a4
+epm image/sprite insect_R_1 64 66 7 9340fd1c85ba1783 021d40d56cf211ac 0ea9dc6b56c678b8
+pbm image/sprite insect_R_1 64 66 2983266c30e5fd56
+epm image/sprite insect_R_2 64 66 7 f4896157ecaacb2d cdeb861d34a18ddf 1573cceb9c8a264a
+pbm image/sprite insect_R_2 64 66 b75226830de01ffb
+epm image/sprite insect_R_3 64 66 7 b8fc0eb3e0bc7c35 827e6733f21e3f35 96f667c23bb64611
+pbm image/sprite insect_R_3 64 66 93d7778ae63e5816
+epm image/sprite insect_R_S 64 66 7 f0de58928bf0659f 4dc5ef51e714d46f 4758445b28aa81a1
+pbm image/sprite insect_R_S 64 66 f616602f1235a04f
+epm image/sprite insect_U_0 64 66 7 39cd58cc9dce7de0 be93a0e9a6758fab 051a10a69281b32e
+pbm image/sprite insect_U_0 64 66 f0dc79558975c548
+epm image/sprite insect_U_1 64 66 7 48db5c9ccac8178e d127d44e1d4cb179 f0f5fd0d9f85338f
+pbm image/sprite insect_U_1 64 66 6400e7d67e8b1453
+epm image/sprite insect_U_2 64 66 7 19800e1a49ef0006 572859ee60257b7e f0f11b30e4d2acb7
+pbm image/sprite insect_U_2 64 66 c93b9c6f16b9ba43
+epm image/sprite insect_U_3 64 66 7 28f0fb127b21382f 4efd25dbe1266167 8ab0f00492ecb980
+pbm image/sprite insect_U_3 64 66 d1cbb5e060850fe2
+epm image/sprite insect_U_S 64 66 7 c42c731f51971b8b 279aed3e65a260af 231e7d318c4adfca
+pbm image/sprite insect_U_S 64 66 3ef02d7078985409
+epm image/sprite insect_W 64 78 7 776978050c673cd6 491aea2fdf000a54 f6f577682f3701f9
+pbm image/sprite insect_W 64 78 b7e8dfb7c8824290
+epm image/sprite insect_W2 64 78 7 a94d88d7ac610eee cc70630aee92547c ff84900e9dbd29e8
+pbm image/sprite insect_W2 64 78 e152b21c796fe102
+epm image/sprite insect_W3 64 72 7 57e2abeff140b978 30bc5b1bf4a9559b 594dde6cb30d550e
+pbm image/sprite insect_W3 64 72 4ed70b03d32eb69d
+epm image/sprite jedi_B 128 152 7 9c46fa1fe3961fed 72183b9bec133649 95c790f8e71cecfc
+pbm image/sprite jedi_B 128 152 171d5344242c0b16
+epm image/sprite jedi_DD 64 72 7 f0e11971f3cd3d1b 7f2d8daa18d202e6 2f7932f0b9ad13bf
+pbm image/sprite jedi_DD 64 72 305c0353d3ff1b1d
+epm image/sprite jedi_DL 64 60 7 f8ee001e7a72ff99 effad28fd3f89ea2 86201f5a01c6507e
+pbm image/sprite jedi_DL 64 60 b14535fb57329b30
+epm image/sprite jedi_DR 64 60 7 136e72c12cfc837f ca8485b2c672a632 84d26e893a320429
+pbm image/sprite jedi_DR 64 60 6432221852786250
+epm image/sprite jedi_DU 64 48 7 695cf01d9ae7d8ac 9533d3dcbe897bb6 f70e0800a42c42ff
+pbm image/sprite jedi_DU 64 48 783da17a1bdcba50
+epm image/sprite jedi_D_0 64 78 7 45037d28ff4dad99 a39686f0f4b9f9a8 1ef38e641c2646cc
+pbm image/sprite jedi_D_0 64 78 f36f65734ca0e102
+epm image/sprite jedi_D_1 64 78 7 1f222ad3195d3fe6 add5ae475d6feee2 003ef0377920d9cb
+pbm image/sprite jedi_D_1 64 78 da0a31f58041ceb7
+epm image/sprite jedi_D_2 64 78 7 464115c84dd8d555 13398a88872d5bc0 2fd5e05e0a70f3e7
+pbm image/sprite jedi_D_2 64 78 cb3ce1035d82f55c
+epm image/sprite jedi_D_3 64 78 7 0af26977927cc621 c7fa9857ef3608c3 cfbe9e19e87efe2b
+pbm image/sprite jedi_D_3 64 78 55f33b1d267a31e0
+epm image/sprite jedi_D_S 64 78 7 f6167a67ec6473f0 1620510565df6097 64061a7630132c2c
+pbm image/sprite jedi_D_S 64 78 4fc293a82bfa9bbe
+epm image/sprite jedi_L 64 66 7 51397b1d8430468c 3dd94aae2ea4f708 00dac2920c6b947c
+pbm image/sprite jedi_L 64 66 29e4655df100aacf
+epm image/sprite jedi_L1 64 66 7 3de29587763a99e3 895778b4302b1e2b d36036c0d3447b3c
+pbm image/sprite jedi_L1 64 66 b647040f795e99a6
+epm image/sprite jedi_L2 64 66 7 95a61a3c6e2f195d 6cce1ccf6ba3a72b d883ab75a533acf8
+pbm image/sprite jedi_L2 64 66 bd2a7ab366357393
+epm image/sprite jedi_L_0 64 72 7 9518ec446398322d 96e24dfecf941b8c 9a700d85e780fc38
+pbm image/sprite jedi_L_0 64 72 2c99dda5995e8028
+epm image/sprite jedi_L_1 64 72 7 1a047d1f51bdb07c ba3207cfeb753f0d 03011c429d381e5f
+pbm image/sprite jedi_L_1 64 72 78dc12be267e7e28
+epm image/sprite jedi_L_2 64 72 7 014c2f3d03350243 1416c0a77f495d18 4be649dfdfdcf4e2
+pbm image/sprite jedi_L_2 64 72 25c136eb0e063516
+epm image/sprite jedi_L_3 64 72 7 4b8e009088e44926 cc67225b11e8f04d 254cd689f52b68d9
+pbm image/sprite jedi_L_3 64 72 e612af3ebdc391c5
+epm image/sprite jedi_L_S 64 72 7 cdfb84d05e59e0b2 f11249266dd22dc7 cbdad7c5a8df56bf
+pbm image/sprite jedi_L_S 64 72 289aca272411b746
+epm image/sprite jedi_R_0 64 66 7 029766733d240f81 41d2c02a5b0679ca 4c7ab03246ce8bce
+pbm image/sprite jedi_R_0 64 66 95a464e0344e15b1
+epm image/sprite jedi_R_1 64 66 7 ee9101e689fe1220 cf4956ed476dccd0 cf24ab740ae5c5db
+pbm image/sprite jedi_R_1 64 66 13dd9265b1d3af62
+epm image/sprite jedi_R_2 64 66 7 c14389d90b901622 414d321ec6c378df 1a68c9e7c514446e
+pbm image/sprite jedi_R_2 64 66 5e31ee704aeb9323
+epm image/sprite jedi_R_3 64 66 7 9dd20ec789699a5a b05d430adea323e7 aa84fe271b7210e9
+pbm image/sprite jedi_R_3 64 66 f30787507436fa6b
+epm image/sprite jedi_R_S 64 66 7 acbc4fb21b80d8d9 90b5ccf32842abc7 0154e49b3e47f588
+pbm image/sprite jedi_R_S 64 66 8dcc58801f596601
+epm image/sprite jedi_U_0 64 66 7 d2018eaae5536b0d 39cfafa4fdeee66a 7434beeefb111b73
+pbm image/sprite jedi_U_0 64 66 681c4221bfda9d96
+epm image/sprite jedi_U_1 64 66 7 b8460d8e4868d849 df0f7c022b39e2a3 6e7b475f853095f0
+pbm image/sprite jedi_U_1 64 66 762a3bd24b576f3f
+epm image/sprite jedi_U_2 64 66 7 806cbc1e74956e29 962a3988ee6427f3 abbeca0e0200246b
+pbm image/sprite jedi_U_2 64 66 6809f04eeed24c07
+epm image/sprite jedi_U_3 64 66 7 512ad9b6eeaf07c7 b7ac807be9d0dd04 a28b7be98d88cf12
+pbm image/sprite jedi_U_3 64 66 768195585d2cbcb6
+epm image/sprite jedi_U_S 64 66 7 9603159ae4d140ff 26732114311b603c baad4e452d8aaee6
+pbm image/sprite jedi_U_S 64 66 05bcdf789829ab74
+epm image/sprite jedi_W 64 78 7 ac4e7a2fac3d80b5 e15713f0daee304d 8cf0611e36f4243f
+pbm image/sprite jedi_W 64 78 2bfd2b4b8bc4d6f4
+epm image/sprite jedi_W2 64 78 7 fc807e75486b9792 2e249dec7549562d cb2ec4088cc4bed4
+pbm image/sprite jedi_W2 64 78 1b6e9ca3fe9cdb69
+epm image/sprite jedi_W3 64 72 7 8d48a7fad3b89590 b9efdf56321a215f 22f2108edaa806d0
+pbm image/sprite jedi_W3 64 72 2cb5bfadb90b69e5
+epm image/sprite kenny_B 128 152 7 be8c455396f92b3c b64df254dc6ffe78 219e166c0b5afd4b
+pbm image/sprite kenny_B 128 152 528677aa6a81fbab
+epm image/sprite kenny_DD 64 72 7 7788360f1f46a2a9 67a2615e1e8360bf c060399e50ad1959
+pbm image/sprite kenny_DD 64 72 8836b5d3dda91bfb
+epm image/sprite kenny_DL 64 60 7 b10f687e5b799fde 824d4d6ec6ee8392 b5f14d53cdcdf791
+pbm image/sprite kenny_DL 64 60 c95be963c151b20c
+epm image/sprite kenny_DR 64 60 7 dcc30ab269de9b73 c5b81618e86a6b9d b6760531d553452e
+pbm image/sprite kenny_DR 64 60 7a707866fb47da2b
+epm image/sprite kenny_DU 64 48 7 36d14a25025d49d2 3635524efc18ef84 928ca9b122ba47bd
+pbm image/sprite kenny_DU 64 48 eb71a796540a8ee8
+epm image/sprite kenny_D_0 64 78 7 55c4dd9773f6a027 5cd1b0a0f4b82426 59f9cd3c709ba415
+pbm image/sprite kenny_D_0 64 78 ca49889d677f2731
+epm image/sprite kenny_D_1 64 78 7 98760b02a9fbd9b9 b2fafa7491a8d195 c3595d8cfd0c1479
+pbm image/sprite kenny_D_1 64 78 ce2b6492eebf3b7f
+epm image/sprite kenny_D_2 64 78 7 209a17441df40ccb f107d5fae6437f0a e807375d88c09269
+pbm image/sprite kenny_D_2 64 78 59ad577996343fbc
+epm image/sprite kenny_D_3 64 78 7 1cdcad5ec2c53cc3 8d7b1470d7914887 5bc7d6d5260951a6
+pbm image/sprite kenny_D_3 64 78 f3f74d123e162c8e
+epm image/sprite kenny_D_S 64 78 7 561eb1043a0dd140 d37c7c0e13f24ea8 fca60c2cbce91f5f
+pbm image/sprite kenny_D_S 64 78 1a2c60c750e2e2ea
+epm image/sprite kenny_L 64 66 7 9bab1efcff1022a3 63f907057db65b86 85e7992716d5a352
+pbm image/sprite kenny_L 64 66 0db88ba93559163e
+epm image/sprite kenny_L1 64 66 7 763ee5a11ffd25d0 75100106c018812d 127b5cadad577f5b
+pbm image/sprite kenny_L1 64 66 498549a0295f4077
+epm image/sprite kenny_L2 64 66 7 0acf5148a587b3b8 fb44ed033f60e6b8 d8ec4f0bbfacf327
+pbm image/sprite kenny_L2 64 66 e76221b0e7058ea3
+epm image/sprite kenny_L_0 64 72 7 28a5aea2009cd505 bea3454b4e336b8f 43abcf3043527edb
+pbm image/sprite kenny_L_0 64 72 bb510df8ebf8541b
+epm image/sprite kenny_L_1 64 72 7 7c00ba36644383ef a23c0b7b752a6b89 a5b7bbf1a7ac2db5
+pbm image/sprite kenny_L_1 64 72 7f9809d34e8100c7
+epm image/sprite kenny_L_2 64 72 7 ec90fbe626fb9676 af5746048bad319f 573a975182b1acd1
+pbm image/sprite kenny_L_2 64 72 9a62851b8c8b50f3
+epm image/sprite kenny_L_3 64 72 7 9ca90df4823dc97b 73ad4e8e5c51dfe6 57645e37a42e1ece
+pbm image/sprite kenny_L_3 64 72 0509acd167f91752
+epm image/sprite kenny_L_S 64 72 7 609c28bd1f74f545 164e51b6a59b621a abecda723e3819fc
+pbm image/sprite kenny_L_S 64 72 4fb3b4677a39b04d
+epm image/sprite kenny_R_0 64 66 7 d36e5876f4b2546c c06cd3ecd76179ba 3fe55127c2e1050d
+pbm image/sprite kenny_R_0 64 66 7195ae7d5c965ecf
+epm image/sprite kenny_R_1 64 66 7 930af45ae609c703 1c3b9dd8d56b240a 2399a467e0e34332
+pbm image/sprite kenny_R_1 64 66 270a35f0dedf60ce
+epm image/sprite kenny_R_2 64 66 7 6fa02275a5efd76f e742cd90305585a6 2a8533b2371322cf
+pbm image/sprite kenny_R_2 64 66 1bbc61a7fab20bb7
+epm image/sprite kenny_R_3 64 66 7 70e6a55de5190671 6e4de65aca4163ca 2051e7d6199d624e
+pbm image/sprite kenny_R_3 64 66 37a8005fae115924
+epm image/sprite kenny_R_S 64 66 7 734ea978b208144f b13de755b5dab6a2 0d6b80adc907b7b0
+pbm image/sprite kenny_R_S 64 66 53215a3c414cbe9c
+epm image/sprite kenny_U_0 64 66 7 fe31853c2cfe6c40 83c709742db1524f 1d13a71c9a9c3291
+pbm image/sprite kenny_U_0 64 66 56c90c2549d5fddc
+epm image/sprite kenny_U_1 64 66 7 cb15f1c286f9d632 3d8048b196fd91a3 729bfb3249ec5e00
+pbm image/sprite kenny_U_1 64 66 360a2368cd206e99
+epm image/sprite kenny_U_2 64 66 7 8b1013b8ce1f0d0d 402b9bdc4f02c88f 4944c86e60b82c9a
+pbm image/sprite kenny_U_2 64 66 619f92053cd25863
+epm image/sprite kenny_U_3 64 66 7 122bf0fb4a8411ca efab110d68d56fd0 2b8fa658ecc74d66
+pbm image/sprite kenny_U_3 64 66 58be5e0a6ed3dafc
+epm image/sprite kenny_U_S 64 66 7 347f65cda3d29a5e 8584541765d831df 14717c6eaa3a2231
+pbm image/sprite kenny_U_S 64 66 2e0048cc0e1aaaef
+epm image/sprite kenny_W 64 78 7 793449183295c71c 4d913871d1e97870 5c21e898593b093b
+pbm image/sprite kenny_W 64 78 2e58b48ba4c4f853
+epm image/sprite kenny_W2 64 78 7 f6308595e455d3a1 8c181608329425c4 51dad7c7d7de2834
+pbm image/sprite kenny_W2 64 78 2e574f1785e6a81e
+epm image/sprite kenny_W3 64 72 7 c9adf2839314c33a 0dc8c048f4d52888 a1dbcb123589819a
+pbm image/sprite kenny_W3 64 72 2a5b60f2de3e061b
+epm image/sprite mecha_B 128 152 7 c73e24aff0bf6a25 e29cc79b867a739a b89ba4c319f2b3fb
+pbm image/sprite mecha_B 128 152 9bf1de786560fd90
+epm image/sprite mecha_DD 64 72 7 0ee61b1cccc78494 246090eacb681b73 98a9115da783868e
+pbm image/sprite mecha_DD 64 72 737e10959caba50c
+epm image/sprite mecha_DL 64 60 7 c39bba0ca3652bdc 6c248b36b834c1f4 2988c8a983740898
+pbm image/sprite mecha_DL 64 60 55ad66625e6c0c73
+epm image/sprite mecha_DR 64 60 7 c283f9bee9278aa0 316f883af88eb1ff f61023d5e64dfc89
+pbm image/sprite mecha_DR 64 60 313d7418e271b190
+epm image/sprite mecha_DU 64 48 7 929f822c55e389ea e99e7603ecae0211 216cd64f31346490
+pbm image/sprite mecha_DU 64 48 bb230f44d5edda52
+epm image/sprite mecha_D_0 64 78 7 18e331870027f58f d9e9f337e79f0f41 ab986af90c63e50a
+pbm image/sprite mecha_D_0 64 78 ae5ee980402f9a9c
+epm image/sprite mecha_D_1 64 78 7 30b9883222c6aaab be7311fd0b5f6331 a2fc5099b4826ed9
+pbm image/sprite mecha_D_1 64 78 77bdd4b4d6df1746
+epm image/sprite mecha_D_2 64 78 7 a742ec2cee846b2d 0472b690b52ceb95 14234c22fedf77ff
+pbm image/sprite mecha_D_2 64 78 a62c77dc2f80e73c
+epm image/sprite mecha_D_3 64 78 7 010fdaac8ccd8b89 c9887e41059125e2 ecf545d35716f7ee
+pbm image/sprite mecha_D_3 64 78 7684f8516e52df66
+epm image/sprite mecha_D_S 64 78 7 db36fd893a250adb 6c5eb952ec4c3389 9274881afd59f950
+pbm image/sprite mecha_D_S 64 78 9edd7df4d3ffedc5
+epm image/sprite mecha_L 64 66 7 6d8a9f3acef03365 bf1c756613065fa2 747b712823d1773c
+pbm image/sprite mecha_L 64 66 f65d4e12477b60d8
+epm image/sprite mecha_L1 64 66 7 a6f9a24735821cbc aa85e5a80f7e4431 4074388fc67b514b
+pbm image/sprite mecha_L1 64 66 1ef382552103c608
+epm image/sprite mecha_L2 64 66 7 823f820bd0526f80 095ccc9bc51f670d 9d98bff03516eebb
+pbm image/sprite mecha_L2 64 66 69114b66f65ce5a5
+epm image/sprite mecha_L_0 64 72 7 93d6eba2a519bb9c 77216f8ef20e65bc 62d81abead6b45d0
+pbm image/sprite mecha_L_0 64 72 a4915aafa32429d6
+epm image/sprite mecha_L_1 64 72 7 4df8e016d63ac375 2729f2acc6739894 44cbb2d64f9d5ef8
+pbm image/sprite mecha_L_1 64 72 9553642e2cc65f26
+epm image/sprite mecha_L_2 64 72 7 2f7c17026244e771 f6e362754fc021f7 85bbbf4eaf07f35b
+pbm image/sprite mecha_L_2 64 72 2bf85c2dd7be64d1
+epm image/sprite mecha_L_3 64 72 7 c74ac34f0dc8f5bc 08ee35803d058b7b 79b166125f1d0aab
+pbm image/sprite mecha_L_3 64 72 7c9e6f818d7f553c
+epm image/sprite mecha_L_S 64 72 7 af5c54351144a097 30ff2358e7cdc806 6e6c69da4a741d22
+pbm image/sprite mecha_L_S 64 72 11e4b656735d9d84
+epm image/sprite mecha_R_0 64 66 7 e14992668737e798 83748c01b8105cfc da2f7547806db2cd
+pbm image/sprite mecha_R_0 64 66 bf561c63d5245e16
+epm image/sprite mecha_R_1 64 66 7 ee26bf8de9abc86f 0aa5a73ffa0bf5c4 383b0957c6b1716d
+pbm image/sprite mecha_R_1 64 66 453e7315b9ba5d5b
+epm image/sprite mecha_R_2 64 66 7 49f7c335dac27d77 9913bdf0ebaf8fc0 96243060cbfb0e11
+pbm image/sprite mecha_R_2 64 66 08fdcd95308cad53
+epm image/sprite mecha_R_3 64 66 7 6a7c4311df3c8d01 093a5a6cce48244e 50527ab6777c6256
+pbm image/sprite mecha_R_3 64 66 6efbb96ec14905bd
+epm image/sprite mecha_R_S 64 66 7 02202cf0a537cd71 ae8da28ed0c00164 b7e589d518b1ec94
+pbm image/sprite mecha_R_S 64 66 d2598e3b5a0718e2
+epm image/sprite mecha_U_0 64 66 7 6d028fad513baf9c 0388c4f4d9a7a7a2 d8f3bb6ea5e398f2
+pbm image/sprite mecha_U_0 64 66 c67ab904bcab145b
+epm image/sprite mecha_U_1 64 66 7 d635ca7333343047 5253fd797acc14f4 90bb8863656e0660
+pbm image/sprite mecha_U_1 64 66 49a9da3a240ebb6a
+epm image/sprite mecha_U_2 64 66 7 df8db6ea72312090 5d7a2ed5a385f703 5bfa37928b1866ec
+pbm image/sprite mecha_U_2 64 66 c2df6d779559b72d
+epm image/sprite mecha_U_3 64 66 7 2cc0edbcba51e3bb f43c99586a3835d6 2d3f01fdf070c670
+pbm image/sprite mecha_U_3 64 66 7c88aa250899cb13
+epm image/sprite mecha_U_S 64 66 7 cba9826484f1c7cd 6236185375794c72 988a51a1d55157e5
+pbm image/sprite mecha_U_S 64 66 42865f4d6ced00d5
+epm image/sprite mecha_W 64 78 7 694c5ed0207cd962 c1c3483660a7a920 694b8496023f5401
+pbm image/sprite mecha_W 64 78 cb78a9da95020027
+epm image/sprite mecha_W2 64 78 7 cdce79f87987d724 965305c7401501ed f7aa8bdfed349897
+pbm image/sprite mecha_W2 64 78 af02b0eb2e23c7b3
+epm image/sprite mecha_W3 64 72 7 ea475e0acd71baff 4f762c5f8576fbc1 fee7b6e43b53516c
+pbm image/sprite mecha_W3 64 72 b1277079ee689973
+pbm image/sprite morph 64 48 acd4f8a3988bd0c5
+ppm image/sprite morph 64 48 3c5db3b1e25c52fc d76e8ecec8165161 76647a4bd0c203ae
+epm image/sprite normal_B 128 152 7 9f26dcec65b86fdb f46056d24f2f0486 dc4426aff49fe237
+pbm image/sprite normal_B 128 152 1313e8b09b58df51
+epm image/sprite normal_DD 64 72 7 f5c07ed96bcb3aee 6c06c05ef6442f9b 88e286ae24399346
+pbm image/sprite normal_DD 64 72 bc39da73716b7b33
+epm image/sprite normal_DL 64 60 7 e607397813fc3ba3 27fb920dc4104219 e22ab82a64ac31d8
+pbm image/sprite normal_DL 64 60 564d563ee2196dbd
+epm image/sprite normal_DR 64 60 7 ac02e2be60dd2bf0 1a9696b146804caf 42fde3d15e2b3956
+pbm image/sprite normal_DR 64 60 9fc207b5cb0a4cc1
+epm image/sprite normal_DU 64 48 7 5a52a13a0da75dbb 80c0871aa9d13a19 7b4416a7f8d425d6
+pbm image/sprite normal_DU 64 48 6ab976e6f1847530
+epm image/sprite normal_D_0 64 78 7 e071c8aacb70a12f 9663a6c9c5c7368d 108a9d121576c6ed
+pbm image/sprite normal_D_0 64 78 4c31e291b721511e
+epm image/sprite normal_D_1 64 78 7 7dcb16f1b6faad2a 9c67bcec9f9bc3a2 c63be0eb17f93ede
+pbm image/sprite normal_D_1 64 78 271d8d7d94e58948
+epm image/sprite normal_D_2 64 78 7 1bf3f4eca00f5712 08f75c76289d4a1c 07d96302a1827a4e
+pbm image/sprite normal_D_2 64 78 1775e733206f7981
+epm image/sprite normal_D_3 64 78 7 1fbff762fc0a63a2 22e7b24120263754 22981522fa6a5fec
+pbm image/sprite normal_D_3 64 78 e760fe16d87f9727
+epm image/sprite normal_D_S 64 78 7 e282e26e5a57b922 c4b4ee2aeede5682 77a3b60897f25449
+pbm image/sprite normal_D_S 64 78 239a544cb7b17df9
+epm image/sprite normal_L 64 66 7 a8078c2b7ae087c0 d5e2e397e33f6cce cbe8a6ed123637ec
+pbm image/sprite normal_L 64 66 0bc198d2520bab07
+epm image/sprite normal_L1 64 66 7 8a9a0d63b516aa77 2549f51ee91630e7 e0c640466ab41f17
+pbm image/sprite normal_L1 64 66 b2ae0321de84f76b
+epm image/sprite normal_L2 64 66 7 d830b8258f2897c1 75c8db5143f67bff 30a73950eac35bb6
+pbm image/sprite normal_L2 64 66 dec7cc371229d550
+epm image/sprite normal_L_0 64 72 7 c9d94baa83a92ffe e9b1ee2d8b86e1f4 47a2a0f50e86c69e
+pbm image/sprite normal_L_0 64 72 ec473a68af3ce720
+epm image/sprite normal_L_1 64 72 7 65d534a8ce7b4c23 395d0ee2fdab8846 fe10e16814346689
+pbm image/sprite normal_L_1 64 72 4ba858d86a11a16a
+epm image/sprite normal_L_2 64 72 7 2412909cf0e0cd18 df87b863cf4e15e8 aa3d12e7e67a874b
+pbm image/sprite normal_L_2 64 72 1c1048b55586a523
+epm image/sprite normal_L_3 64 72 7 2d75d65b4b18b6fb c4c66691b6f00e2b 1bd2d2a075dc2f3b
+pbm image/sprite normal_L_3 64 72 6e022e761d251db4
+epm image/sprite normal_L_S 64 72 7 c8c15a77fdb5fcd3 4a092fafd93d4a7f 1dda261cd351226d
+pbm image/sprite normal_L_S 64 72 b087a3440461afd2
+epm image/sprite normal_R_0 64 66 7 d609a8363ed92da3 a0c9828302d5caa5 ed3e144bfcca0a00
+pbm image/sprite normal_R_0 64 66 5657afcf84194060
+epm image/sprite normal_R_1 64 66 7 b7efe3d3b3687fdc 3fe48c71335b792e c5519529fda6c46a
+pbm image/sprite normal_R_1 64 66 35d9ee0637cb71ac
+epm image/sprite normal_R_2 64 66 7 b499670d01e3f9d4 e5f949441b35799a 2f9e9436e657f9af
+pbm image/sprite normal_R_2 64 66 accddd386d9625b9
+epm image/sprite normal_R_3 64 66 7 64d2f656e1a24b77 ab59731ac14b709a 212aa0b735aa9599
+pbm image/sprite normal_R_3 64 66 95cfa545f3d0b655
+epm image/sprite normal_R_S 64 66 7 89bfe072907b862e b040427f11c49dc8 b83dc2e35e13a2c3
+pbm image/sprite normal_R_S 64 66 2013709ce036c664
+epm image/sprite normal_U_0 64 66 7 005c0ec1e6a92f5c 932d206677d9b63f e8e3535bd5073bc9
+pbm image/sprite normal_U_0 64 66 664383180336d3c0
+epm image/sprite normal_U_1 64 66 7 c89a27b365f27f71 217f8e6ee804ffd5 bc92036d48b5a72c
+pbm image/sprite normal_U_1 64 66 7af28657cfe63c7a
+epm image/sprite normal_U_2 64 66 7 c92c0fa1d04e7842 a987a096407b25c3 1ed0109c236d1d2e
+pbm image/sprite normal_U_2 64 66 6c8cad953f2e5204
+epm image/sprite normal_U_3 64 66 7 04593e79e2a81bff ff2ab2210fe682dd 436d43f534293cd3
+pbm image/sprite normal_U_3 64 66 a4f95783b2139e1a
+epm image/sprite normal_U_S 64 66 7 9b222a340f9fa1a7 231a0916e3bfb22c 152a7f081bede7f0
+pbm image/sprite normal_U_S 64 66 7427399da455ca05
+epm image/sprite normal_W 64 78 7 233269458b42abdc 6230a8fc428f9652 c929bc51906867e5
+pbm image/sprite normal_W 64 78 d06588ac20fa5814
+epm image/sprite normal_W2 64 78 7 434e1292f77ae563 39fd05d0b1a7dd23 92493c40f2b4be5a
+pbm image/sprite normal_W2 64 78 fb5c58e4c1f2b5cc
+epm image/sprite normal_W3 64 72 7 81b9000032a7fdbe 9945f9de9ea1c012 7adee8ff6f61c88e
+pbm image/sprite normal_W3 64 72 526e83beedc324a5
+epm image/sprite ping_B 128 152 7 c3977d40d572e8fa ff2ec879795f4e48 39c5cdff47bc0f71
+pbm image/sprite ping_B 128 152 0cc9874cb69a6ab8
+epm image/sprite ping_DD 64 72 7 08bb8f77d24a2c02 3a2e63fa6d5c1bb5 97aa64a62f84fa55
+pbm image/sprite ping_DD 64 72 60821dbae5171eab
+epm image/sprite ping_DL 64 60 7 62bdaa7ecf90cab5 71569a6e91b1d201 57704bae866a887f
+pbm image/sprite ping_DL 64 60 3238c4ba41c2d289
+epm image/sprite ping_DR 64 60 7 981275142ec448fe 666da9565d825c2f 0991760b900ea13c
+pbm image/sprite ping_DR 64 60 5ee22f81e4b7c174
+epm image/sprite ping_DU 64 48 7 790583aa3ca654d1 251fd59e00e2d1b1 94fba5c923073c70
+pbm image/sprite ping_DU 64 48 91d9b6f7e15f1a07
+epm image/sprite ping_D_0 64 78 7 6318cded66c0ed63 59b731da3c197fb1 0f8341f223c414d8
+pbm image/sprite ping_D_0 64 78 8ba99ffbd5ef5db9
+epm image/sprite ping_D_1 64 78 7 a7d888aa2f021e76 9032c0a477777077 ee09fad78c249c53
+pbm image/sprite ping_D_1 64 78 45273f07061d4a80
+epm image/sprite ping_D_2 64 78 7 1144db816d220535 a8916e14608564d7 61f765f8cb4bc954
+pbm image/sprite ping_D_2 64 78 59a10e11b498d4ad
+epm image/sprite ping_D_3 64 78 7 778fed83d65790bb 73ac0035a5459ce8 3756a4f0d8a35550
+pbm image/sprite ping_D_3 64 78 d862ee0cc666caf4
+epm image/sprite ping_D_S 64 78 7 b1e8eba869f1ccf2 542f9d90471855b7 fe6f512d20fe6393
+pbm image/sprite ping_D_S 64 78 15329d32989ba2d3
+epm image/sprite ping_L 64 66 7 aa889871516d0081 6c2264ccad66f904 b18336fa3de7845a
+pbm image/sprite ping_L 64 66 76333396818837fc
+epm image/sprite ping_L1 64 66 7 0310782fe6c93a77 afa907d8bf46def0 23aa74ad7083a006
+pbm image/sprite ping_L1 64 66 13cf4125efc3a647
+epm image/sprite ping_L2 64 66 7 78932d45a55aaa85 50dde0776dde2cb8 523bd38a5102b725
+pbm image/sprite ping_L2 64 66 cf83f03c5b3b7474
+epm image/sprite ping_L_0 64 72 7 8610cc953590ab42 7b989a2e14d63750 80587669aea8385f
+pbm image/sprite ping_L_0 64 72 43fe46a4ef6f7011
+epm image/sprite ping_L_1 64 72 7 49cecb16c166f6ee c5978357e729d57f b34056087ffafa86
+pbm image/sprite ping_L_1 64 72 4e532e49152ee763
+epm image/sprite ping_L_2 64 72 7 33177f544faf8b37 7a588f32b42f4c8c f662dd5f19881153
+pbm image/sprite ping_L_2 64 72 cc27e48c8cdc6e64
+epm image/sprite ping_L_3 64 72 7 0d1672fe82543f90 63edb34b24e2a795 2799e4f6480e3aa9
+pbm image/sprite ping_L_3 64 72 22109093346a68a8
+epm image/sprite ping_L_S 64 72 7 98c733cfd9c25662 1b5d297948a80990 76a387f399a05a3c
+pbm image/sprite ping_L_S 64 72 c37d5325f3f55bab
+epm image/sprite ping_R_0 64 66 7 d3c9fe09159c31bb 935637af748a22e1 c0538026c08f044c
+pbm image/sprite ping_R_0 64 66 87e3aa6a5ea09c37
+epm image/sprite ping_R_1 64 66 7 fafb6ee9f66c448f 22e8047cf659275c 951843cce60e5068
+pbm image/sprite ping_R_1 64 66 3925538f9309ba98
+epm image/sprite ping_R_2 64 66 7 a2258012bff5759b 7052fc0d826b974d 192b71f18adce766
+pbm image/sprite ping_R_2 64 66 553973b14f451994
+epm image/sprite ping_R_3 64 66 7 b5399aabddc70e20 1e87a79751bf9042 f124e6001e401cd0
+pbm image/sprite ping_R_3 64 66 c93db0a2202b3ccf
+epm image/sprite ping_R_S 64 66 7 57fe7328b4d131ce 02e477e016f635f8 d1ead7553fd791fa
+pbm image/sprite ping_R_S 64 66 9435e878adc70f57
+epm image/sprite ping_U_0 64 66 7 1a1c35ae3e057bc0 06abf0be9125cd29 9ccfe0e29abde721
+pbm image/sprite ping_U_0 64 66 fc41860ed6e02040
+epm image/sprite ping_U_1 64 66 7 5100766469ddb144 2bb2023239c00dfd f19af7eb0d35f9e7
+pbm image/sprite ping_U_1 64 66 ae762f8711ff6bab
+epm image/sprite ping_U_2 64 66 7 23374cd60c8eff4f f182e76576fa0608 855493512318c3e7
+pbm image/sprite ping_U_2 64 66 2214e2a7c9e2ed42
+epm image/sprite ping_U_3 64 66 7 499a6a0d49a0add5 fe2ffe70a073a5a6 f8f5834234db3603
+pbm image/sprite ping_U_3 64 66 fa7de62c61b2680d
+epm image/sprite ping_U_S 64 66 7 395fb43c1d871ae0 a430a0223e7ab689 bbc654ddd3d9a09b
+pbm image/sprite ping_U_S 64 66 d218035f757ee0b5
+epm image/sprite ping_W 64 78 7 38c91caef227e08d 02e66dceafc5febc 17fdbfa78a8ed8cb
+pbm image/sprite ping_W 64 78 7d4eb1c276574c62
+epm image/sprite ping_W2 64 78 7 ed1255ccaea850c5 b507861aff5c1fe8 322d1767169c1f68
+pbm image/sprite ping_W2 64 78 80a92b419789a668
+epm image/sprite ping_W3 64 72 7 caf101953833caf9 aa053ccb3291d282 f6d80fa7ec96e971
+pbm image/sprite ping_W3 64 72 9af1a7fc3d46de7b
+epm image/sprite punk_B 128 152 7 b0ddf341bdf8b073 c1d591482f9b06d9 7001db9d0290d911
+pbm image/sprite punk_B 128 152 0a2bc3fa419fc7df
+epm image/sprite punk_DD 64 72 7 39b4894085a9d0f7 f0f2c2f50d810995 48d6962827155e2b
+pbm image/sprite punk_DD 64 72 d36a442c3f939807
+epm image/sprite punk_DL 64 60 7 9bfc5c012a031e74 1f7a55bc320e7a23 8d4de64c0eb09d66
+pbm image/sprite punk_DL 64 60 d30af2ff868b8edd
+epm image/sprite punk_DR 64 60 7 0ff17be3fccb2eb0 7df1f767201b236d b45824777eca1c5c
+pbm image/sprite punk_DR 64 60 7a2e9584d9ee553c
+epm image/sprite punk_DU 64 48 7 00dd171574db89c9 a86bedb0790602e4 f41eafc8c9065386
+pbm image/sprite punk_DU 64 48 e5d3a3fcfd3f7f61
+epm image/sprite punk_D_0 64 78 7 d89b1108e7e82f1c ab822e854e74c867 98228496a18743af
+pbm image/sprite punk_D_0 64 78 87bab38343e5a0a2
+epm image/sprite punk_D_1 64 78 7 feb5bd650c2adeb7 13c4bb510dc3098a fe27dc8658b0ecad
+pbm image/sprite punk_D_1 64 78 731e581b6ec09110
+epm image/sprite punk_D_2 64 78 7 2d3bdb7589f4b323 f0556efcd1609ffd a47eb48367e83b47
+pbm image/sprite punk_D_2 64 78 889b28af4a89d517
+epm image/sprite punk_D_3 64 78 7 d74a0047d3209207 7d097db62dbe132e 99bbb498198ae33b
+pbm image/sprite punk_D_3 64 78 d287da057f35fec1
+epm image/sprite punk_D_S 64 78 7 dfc35dbff66bea17 dbc72fb9f28046c9 af95ed0b42041005
+pbm image/sprite punk_D_S 64 78 002270ebaf86c9c4
+epm image/sprite punk_L 64 66 7 68aed8338453d040 0889c317a18aa49b c625c17576728af5
+pbm image/sprite punk_L 64 66 11b41465fefde55d
+epm image/sprite punk_L1 64 66 7 bf63e1b70b50acdc 59387a6fe8faf416 a3c596d5404d7fae
+pbm image/sprite punk_L1 64 66 b88450c6d2eba13f
+epm image/sprite punk_L2 64 66 7 20f5bb283abc95bc a7c6314de25e35c3 d183752a5192c2e6
+pbm image/sprite punk_L2 64 66 ebee2a8296d2fe12
+epm image/sprite punk_L_0 64 72 7 1dddc2041caca1e5 58c5c0a00e03aa09 c2f323187b87b55e
+pbm image/sprite punk_L_0 64 72 0ddfe92f42c84468
+epm image/sprite punk_L_1 64 72 7 c731fffd6fcf773b d8af6a4dba5fe4f2 4cd2e6024bd685f9
+pbm image/sprite punk_L_1 64 72 f3f02d147d90755c
+epm image/sprite punk_L_2 64 72 7 4bd3dbb4c0d4b236 c13155793b673616 24727bc36facfe3d
+pbm image/sprite punk_L_2 64 72 c3e6ed385d3a0acf
+epm image/sprite punk_L_3 64 72 7 1ac3496a2821ac87 b63aef44a93bde2f f16a60f710275a70
+pbm image/sprite punk_L_3 64 72 4d370a54d516d4fe
+epm image/sprite punk_L_S 64 72 7 9185046ef4379bbc 4d6319f06bc45dfb ff7c4c7476772ba6
+pbm image/sprite punk_L_S 64 72 e2983717780e4473
+epm image/sprite punk_R_0 64 66 7 11484be92dd59eff 4def030296af1970 829a767083eaf0fa
+pbm image/sprite punk_R_0 64 66 ecaeb4c29caa7035
+epm image/sprite punk_R_1 64 66 7 63e935e006ebd653 274e7bbbcd7a5616 177aeb785394a726
+pbm image/sprite punk_R_1 64 66 c245afc653b33a48
+epm image/sprite punk_R_2 64 66 7 6554a6dcb188c616 af05e7b976668bb2 e9be565408aefc84
+pbm image/sprite punk_R_2 64 66 526a442bfc5a0e7f
+epm image/sprite punk_R_3 64 66 7 c8eac777873d6c7b 55e48c421940ba8c 2b6c542d7fb6a00c
+pbm image/sprite punk_R_3 64 66 7bc396911353f37c
+epm image/sprite punk_R_S 64 66 7 fef8cfd235961642 7e334fadbd20d7a3 ba952745c04b818e
+pbm image/sprite punk_R_S 64 66 e3a1ff5e318a1425
+epm image/sprite punk_U_0 64 66 7 92c8b7156554227f beb50e230cfe8d9f 52445da3a46095a3
+pbm image/sprite punk_U_0 64 66 193b927b3c0de871
+epm image/sprite punk_U_1 64 66 7 cbc23689ec54a5d2 b3ad8a80425d78b5 d1ba67fff89417eb
+pbm image/sprite punk_U_1 64 66 9071e447bec655ab
+epm image/sprite punk_U_2 64 66 7 1630180e591d316b 4c0f820746d479ba fb8d1298d09de21c
+pbm image/sprite punk_U_2 64 66 fcde3eb6ba7f548c
+epm image/sprite punk_U_3 64 66 7 c5e893ca0c4bf88b 8e38cc87f2c2b057 045aaf69f45c1a56
+pbm image/sprite punk_U_3 64 66 ee06d7aca5389422
+epm image/sprite punk_U_S 64 66 7 55ab54fc95ee6532 ad145694c5fa7708 612c33a462489d95
+pbm image/sprite punk_U_S 64 66 09795a230583a826
+epm image/sprite punk_W 64 78 7 76c3b37c2bbc80cd 4d2b5b28cd5c376c e6e6194aee010415
+pbm image/sprite punk_W 64 78 cd4231150ce7d6ec
+epm image/sprite punk_W2 64 78 7 2fdf8c7722c163bd 541a5f0c9a30b283 cdefbc94257d386f
+pbm image/sprite punk_W2 64 78 490eecc47846b0e2
+epm image/sprite punk_W3 64 72 7 e10af14a7aca78f8 0ea70d022af9c32e 2bf7f3064da88054
+pbm image/sprite punk_W3 64 72 ea1866919aaa5a4f
+pbm image/sprite skel_D 64 60 6f06dc5b38b8e2d6
+ppm image/sprite skel_D 64 60 e89948f2adf34bdc f34f96d3c31b97b0 4626e88ad6452c1b
+pbm image/sprite skel_L 64 66 80d9b6de21b9cd49
+ppm image/sprite skel_L 64 66 dba382e9fe60b498 e154430677d81b15 389e1aa5075ce766
+pbm image/sprite skel_R 64 66 9ee41b3969d676cf
+ppm image/sprite skel_R 64 66 6f1294e402d0ef6f 7c3254e725e1fcea 02177ce7e89fb1a7
+pbm image/sprite skel_U 64 54 d7b30087ea8ff685
+ppm image/sprite skel_U 64 54 bcf4382b6f27dfed 13c67b46c8fa4046 2e604fe3c3220a8a
+epm image/sprite skull_B 128 152 7 8076142f314e59bd 5a906ceeee1e0750 e1df341f2071c11d
+pbm image/sprite skull_B 128 152 a0d6a9b1ed7b0cab
+epm image/sprite skull_DD 64 72 7 cde2b507dd34b839 7acfc14d777f75a0 9e541633f7fa310f
+pbm image/sprite skull_DD 64 72 2540ab33838583cd
+epm image/sprite skull_DL 64 60 7 99b623e07f589f26 d9351c08b8ba51c4 63bbb77a29ffc7c9
+pbm image/sprite skull_DL 64 60 3867507599aa7931
+epm image/sprite skull_DR 64 60 7 6aff46ed18a6fb1b 0b8435169b44357e c74378230ab45e6e
+pbm image/sprite skull_DR 64 60 890621b9c5cf2626
+epm image/sprite skull_DU 64 48 7 99d2d94d66363e7b dbc57fcc2e73dbe9 f8b41363a1547dbb
+pbm image/sprite skull_DU 64 48 8667ff099b002077
+epm image/sprite skull_D_0 64 78 7 ce71999b5ec9be07 8a085130c07d5c7e f2135a417c41ecc4
+pbm image/sprite skull_D_0 64 78 0a2cd4992bab56cc
+epm image/sprite skull_D_1 64 78 7 1bf9bb90eca4b644 0cea831ca20f8bba 514b4742eca74993
+pbm image/sprite skull_D_1 64 78 3b077aa3305c4dc0
+epm image/sprite skull_D_2 64 78 7 3e3a7641c621cc34 65f462752724f5f9 039a28d232d97baf
+pbm image/sprite skull_D_2 64 78 9ab99688179e366a
+epm image/sprite skull_D_3 64 78 7 fc551527389d0e16 00b5570a61fad9d2 f94ac712537baa48
+pbm image/sprite skull_D_3 64 78 dbd7c5e1162cbb3b
+epm image/sprite skull_D_S 64 78 7 5d91cabf39b36555 e936f53e182e4a55 29a7df63e34ca56b
+pbm image/sprite skull_D_S 64 78 d0dbfbc1408394c5
+epm image/sprite skull_L 64 66 7 219f293968a800c5 be4f8cf87c835066 f4615208bf69aab4
+pbm image/sprite skull_L 64 66 3ae4e2d99655de74
+epm image/sprite skull_L1 64 66 7 846e1d18b8bef25d c56ccd104d034f3e 8d827296d30cbedd
+pbm image/sprite skull_L1 64 66 b766b80b9cf494c7
+epm image/sprite skull_L2 64 66 7 bbe7e01562b0fec6 8a288f8b685c89c7 18fa2adb480f013b
+pbm image/sprite skull_L2 64 66 dfd59767d967129c
+epm image/sprite skull_L_0 64 72 7 05e207ec9faf20d2 38be13cc90c68c3d 507fa509ec675f0a
+pbm image/sprite skull_L_0 64 72 34d097ad9c6da574
+epm image/sprite skull_L_1 64 72 7 0d94c013d1cc506d ae9a35c33e6927d2 eb097b5cf80a095b
+pbm image/sprite skull_L_1 64 72 4a04ed5a6668f94c
+epm image/sprite skull_L_2 64 72 7 24a448ff3d8ce143 3f326764bb5909db 1bda58f1b1e859b5
+pbm image/sprite skull_L_2 64 72 2dd670b9c87224a2
+epm image/sprite skull_L_3 64 72 7 15c33bd6ba5761ab c3e3ca63c73501ce b60b160d54c000e1
+pbm image/sprite skull_L_3 64 72 5e0b71f735bd1232
+epm image/sprite skull_L_S 64 72 7 de2eaa44f1ec698e b23b7dc26f2a3aa1 b98999417afcc765
+pbm image/sprite skull_L_S 64 72 fffaba4758d27fbc
+epm image/sprite skull_R_0 64 66 7 841eea9d496aad15 4548fa15decac841 1d3b7a22d097a385
+pbm image/sprite skull_R_0 64 66 5ee26cc3ae5ad601
+epm image/sprite skull_R_1 64 66 7 7c4444e995eca08c 6416913281c800d9 b2deea3e6c167185
+pbm image/sprite skull_R_1 64 66 74115c469bb10a7a
+epm image/sprite skull_R_2 64 66 7 9dca1eb12b2d6719 1cb0480128c53d5a 43a5790fb699d9e5
+pbm image/sprite skull_R_2 64 66 b27a5b0f581d317d
+epm image/sprite skull_R_3 64 66 7 f31d89f39e837f43 ddbb7f07e192aa0d 65f07116fa9b2fc1
+pbm image/sprite skull_R_3 64 66 74ee32f178c047a0
+epm image/sprite skull_R_S 64 66 7 3d3c3e8a91b11b8c 0c8ae9928d01fd0f 35ae27a26aad8cb6
+pbm image/sprite skull_R_S 64 66 e97a778504ac84c8
+epm image/sprite skull_U_0 64 66 7 d1c8c4335ad6c808 b3d12ffa2e2dd187 0dea1619208b7719
+pbm image/sprite skull_U_0 64 66 7e90e73f87569084
+epm image/sprite skull_U_1 64 66 7 8d202b6935434d4e 0e7af0c38f9bacd9 424b0bb754ae89f2
+pbm image/sprite skull_U_1 64 66 5b885b65696dcf18
+epm image/sprite skull_U_2 64 66 7 6fd775646c30d8dc cdc7e2959b4dcec1 2e2ef93092db85e8
+pbm image/sprite skull_U_2 64 66 d503ae077ab7efc4
+epm image/sprite skull_U_3 64 66 7 e19c762f924b3cca 894e561d1912f877 e92cb24a2c12f650
+pbm image/sprite skull_U_3 64 66 48aa77d158298fc2
+epm image/sprite skull_U_S 64 66 7 032a663794f29340 daf4c318e7ec0626 9fae4c4c23d1dc99
+pbm image/sprite skull_U_S 64 66 718e253fb7129b63
+epm image/sprite skull_W 64 78 7 0192a0ecbc157b45 d1395179d2610e02 e384c3fc9cb9343d
+pbm image/sprite skull_W 64 78 3a983b0688d981e0
+epm image/sprite skull_W2 64 78 7 f3ec07573e9eb8d2 4dd894453e217e16 36e9e5e7e5198ecb
+pbm image/sprite skull_W2 64 78 d7705ef617262db6
+epm image/sprite skull_W3 64 72 7 2d73f1950b33c725 c0707e09e14a8c2f 53d4bd622f3c978e
+pbm image/sprite skull_W3 64 72 51412b2de2531b1b
+epm image/sprite sticky_B 128 152 7 831e02f4b88d7022 34e0ad66e21ee537 dd246574a6ed0381
+pbm image/sprite sticky_B 128 152 29dc18b3f97bc8ab
+epm image/sprite sticky_DD 64 72 7 5bc10f8cd10f1d36 bd62f4b8d3802af8 15dd24c0fb2bdb99
+pbm image/sprite sticky_DD 64 72 71485b2ca40c257d
+epm image/sprite sticky_DL 64 60 7 985b9ef3b6553d1b 55d8f9e41f8b106f bd7082c1107a95c8
+pbm image/sprite sticky_DL 64 60 f9e74c4435e42b9a
+epm image/sprite sticky_DR 64 60 7 1850b688ff7b9ecd 2c87e91fb0f061b9 7b55bb12ab58bd2e
+pbm image/sprite sticky_DR 64 60 e1732370fc36cdc7
+epm image/sprite sticky_DU 64 48 7 084fcc07eba0b70e 73d75de2d5db0af6 4ce96a8c4006b904
+pbm image/sprite sticky_DU 64 48 cbc4614c0aec8907
+epm image/sprite sticky_D_0 64 78 7 1a812b56ad6bf4d0 deb2f24d6dfff2c5 a24756de7bedaa54
+pbm image/sprite sticky_D_0 64 78 abb84a06c778f8f9
+epm image/sprite sticky_D_1 64 78 7 0a91826bf6345a1e bbc11c146896afa7 fd9a8d2335a41b14
+pbm image/sprite sticky_D_1 64 78 4ffd8b39d1296844
+epm image/sprite sticky_D_2 64 78 7 a14c6b1f58fee009 0281a2be27c326a6 3ef38af6c60fdc4a
+pbm image/sprite sticky_D_2 64 78 013e61891d8cb3b6
+epm image/sprite sticky_D_3 64 78 7 8d40dfa1a5b66d69 4b9dfa85f6989490 9b762ab31d1bdee3
+pbm image/sprite sticky_D_3 64 78 ff539231edf06715
+epm image/sprite sticky_D_S 64 78 7 c331306f1147c6c0 cdbf7a973a110910 ae6ec9ceb9296e2a
+pbm image/sprite sticky_D_S 64 78 67caf92a2dadd21f
+epm image/sprite sticky_L 64 66 7 7bf87341319c859f b6afa31a4dc310aa 2e2228d89fe11ae9
+pbm image/sprite sticky_L 64 66 c463404922457085
+epm image/sprite sticky_L1 64 66 7 a4d6706973735e8e 02a15f41dd2ad915 c12099595cd72576
+pbm image/sprite sticky_L1 64 66 07ec72c0f8879ef2
+epm image/sprite sticky_L2 64 66 7 78540a8e34bf7935 7735de98c277a688 8e3d3b898feca707
+pbm image/sprite sticky_L2 64 66 0dd403d10bb23b08
+epm image/sprite sticky_L_0 64 72 7 5877f79214731298 5e0710067d4555a1 448ca8a576bc95d2
+pbm image/sprite sticky_L_0 64 72 214e33a0093d0527
+epm image/sprite sticky_L_1 64 72 7 64e1524ff7d73d8b 1a0fe0505e6fb37b a8f3747d643c2a97
+pbm image/sprite sticky_L_1 64 72 5765712354c3fbf6
+epm image/sprite sticky_L_2 64 72 7 69a76e6e00a16c51 9d45516cb3ffbe4b 52279c3e8e085724
+pbm image/sprite sticky_L_2 64 72 588da939f499016a
+epm image/sprite sticky_L_3 64 72 7 063f0ac8e9fd98e8 ccda0812a820f61c 7c02caa9865b45d1
+pbm image/sprite sticky_L_3 64 72 f0c7e56d770a8667
+epm image/sprite sticky_L_S 64 72 7 6400bcc605d8d45b 380c38c33db27e1e 0f1303ced0e20b48
+pbm image/sprite sticky_L_S 64 72 81aa20a5be153490
+epm image/sprite sticky_R_0 64 66 7 7ae7aabf308ee146 560b62f47d00fe95 8ffd63fd21280b1b
+pbm image/sprite sticky_R_0 64 66 6959df86dc7ce621
+epm image/sprite sticky_R_1 64 66 7 c2ac4159e441c462 aa2d7534925d4089 db0418d8eff46b70
+pbm image/sprite sticky_R_1 64 66 cb6331721c012f11
+epm image/sprite sticky_R_2 64 66 7 2e5b67d5501d2dd8 763c8bd5ea7095f6 e0a8f9121adfb3d2
+pbm image/sprite sticky_R_2 64 66 f22971bbc3ae6047
+epm image/sprite sticky_R_3 64 66 7 458fb09fdd2d8fc5 12240ffa4d305c6e 83dcb38fac777453
+pbm image/sprite sticky_R_3 64 66 78d7d4734a9ae486
+epm image/sprite sticky_R_S 64 66 7 d7471f7daca4a054 323224d4d94c51de c6dcfd631a8afde8
+pbm image/sprite sticky_R_S 64 66 7517436d8ba9cd9e
+epm image/sprite sticky_U_0 64 66 7 72e0c37c5977e2c9 3d87e9be1f533bb5 be1f1f0b6ac368d8
+pbm image/sprite sticky_U_0 64 66 855cb0c9200efba0
+epm image/sprite sticky_U_1 64 66 7 3ad6a9e8b35fff99 3aea8347498935de 7b1faaebacea9d03
+pbm image/sprite sticky_U_1 64 66 c41d47408c232a65
+epm image/sprite sticky_U_2 64 66 7 d22ee29ccdb7b0fd de45fcc3c049d6e3 23a3420def831aeb
+pbm image/sprite sticky_U_2 64 66 2e18961149dc42df
+epm image/sprite sticky_U_3 64 66 7 13a5dd666b0b27ba 61a1fbab60a4f214 a9252e5934bf3146
+pbm image/sprite sticky_U_3 64 66 f1c41c2e57a40b9c
+epm image/sprite sticky_U_S 64 66 7 5b3e6e5e3af5e71a e860ea177401c3a9 af5ccb8388b5921d
+pbm image/sprite sticky_U_S 64 66 c531cb590eef3722
+epm image/sprite sticky_W 64 78 7 ac1688e566358f50 5e6365794e9995d3 1886a89d46064ff1
+pbm image/sprite sticky_W 64 78 23601e09f812e30e
+epm image/sprite sticky_W2 64 78 7 1927871ab58fa1c3 bbffddd661c1838d 36bdea1b4595c6e7
+pbm image/sprite sticky_W2 64 78 5296e009e8ac838d
+epm image/sprite sticky_W3 64 72 7 f6b7b716333dd659 e882f39355d5b63d ce3ee823ef5d3c97
+pbm image/sprite sticky_W3 64 72 f76ea062fd8a296b
+epm image/sprite tall_B 128 152 7 a7f6cb3a1cfceeb0 d4168f6298ed7477 22f9f44f21f43012
+pbm image/sprite tall_B 128 152 63830850a0c8c1b8
+epm image/sprite tall_DD 64 72 7 345d327163bb64dd 2304613a15da798b 5046f11edaba02a8
+pbm image/sprite tall_DD 64 72 4ed5ec9108495bca
+epm image/sprite tall_DL 64 60 7 54c07d0a632e2bf3 2ff3d9d38251eeef 39c61a1f7cbf2635
+pbm image/sprite tall_DL 64 60 cbfc94d7e0f3e7bc
+epm image/sprite tall_DR 64 60 7 c47bfe6ffe94d415 fc0e231037cae354 bc5a190db6e90817
+pbm image/sprite tall_DR 64 60 3aa4b692dc50608f
+epm image/sprite tall_DU 64 48 7 be0145cdeb186666 e0f75ba840bf6ecc 0e05282e875c1867
+pbm image/sprite tall_DU 64 48 e47488f8a3ac8fe1
+epm image/sprite tall_D_0 64 78 7 0f79d7f9b860fe78 52ff0d5bcd219684 d3a9836c0c6f9daf
+pbm image/sprite tall_D_0 64 78 963241b8fec45af2
+epm image/sprite tall_D_1 64 78 7 b787dfa342d5f5d4 1a8e61fe5326158b 6c15ab5676117017
+pbm image/sprite tall_D_1 64 78 c7e47b004068ecd8
+epm image/sprite tall_D_2 64 78 7 4a5b06f5c8379a05 c828363267d095ab 4dabc26d4ecaa917
+pbm image/sprite tall_D_2 64 78 4f713c21202d46fa
+epm image/sprite tall_D_3 64 78 7 8dfd9c84ac913da7 754bf93d585debdc 3a9d923cd76d5fdc
+pbm image/sprite tall_D_3 64 78 7d7dc209116daef5
+epm image/sprite tall_D_S 64 78 7 e396ca54a7d258d3 326c8a6833c364ef 6be03833b5b5d45e
+pbm image/sprite tall_D_S 64 78 f75971f8b0374d37
+epm image/sprite tall_L 64 66 7 e46a1d003ece7a94 370d0c461153bff3 cdec015b7fbb5656
+pbm image/sprite tall_L 64 66 698edbb5ff6f21c7
+epm image/sprite tall_L1 64 66 7 8bfec6d69455394b d8f71f5170020110 7c19c9858ad079e5
+pbm image/sprite tall_L1 64 66 bead03aa74631c4e
+epm image/sprite tall_L2 64 66 7 11dfe3861e022009 bf08fac5d74eb46b c6158d2de2ea7101
+pbm image/sprite tall_L2 64 66 2857763b0aa50968
+epm image/sprite tall_L_0 64 72 7 d94d61e22fda9ddd 884611ea0d4dcc6a 28e028e620884ad8
+pbm image/sprite tall_L_0 64 72 6dccfbb2152085ee
+epm image/sprite tall_L_1 64 72 7 3907e124531c9264 90a36794b5184414 1d8b78afea049d1b
+pbm image/sprite tall_L_1 64 72 76cc654566981983
+epm image/sprite tall_L_2 64 72 7 7e079d74c3e394c1 050f59df457d7176 8b2496b8717361a6
+pbm image/sprite tall_L_2 64 72 a9c26b10a77240fe
+epm image/sprite tall_L_3 64 72 7 e22906eb877b0455 29acce3031c59fcc 6eef2c9dcafce5c4
+pbm image/sprite tall_L_3 64 72 a2823e1a5fb6c222
+epm image/sprite tall_L_S 64 72 7 2acedf69a6d5fce2 3672b9fdc3004b44 9f7c8b33cdcdc02f
+pbm image/sprite tall_L_S 64 72 cfec82bb6e49930e
+epm image/sprite tall_R_0 64 66 7 12c52464ce951029 e44f791098de9a17 3a4a74f563effc70
+pbm image/sprite tall_R_0 64 66 99f292b54c4752b4
+epm image/sprite tall_R_1 64 66 7 a1e6a3ae572b1ecd d250b7cdfb4b8fea fad5bbbf983e813e
+pbm image/sprite tall_R_1 64 66 e74a0b6253fe588a
+epm image/sprite tall_R_2 64 66 7 73a257cf7fd8171a b049c556876426d9 7a864b4886654092
+pbm image/sprite tall_R_2 64 66 f5ad0ae75318bf21
+epm image/sprite tall_R_3 64 66 7 bfb4833cd4ca2f29 90df31cb6f9b2259 744e4bf3e0d62fa7
+pbm image/sprite tall_R_3 64 66 416f82c35949c2b9
+epm image/sprite tall_R_S 64 66 7 3aa1b0b3fb41e456 d98595ed799ad95d b783e0c963bf0aae
+pbm image/sprite tall_R_S 64 66 a1b139a5204d9c16
+epm image/sprite tall_U_0 64 66 7 4dde82321059e0a7 d687288667d675b0 750d602e57f2f983
+pbm image/sprite tall_U_0 64 66 34149528c8dc0c88
+epm image/sprite tall_U_1 64 66 7 82f971a5287268e8 b8443bccfc72d4a0 5573ec2f79362377
+pbm image/sprite tall_U_1 64 66 c8f9984ba6ef815c
+epm image/sprite tall_U_2 64 66 7 fee23ce3cd4e117a 3d5972f86773376e ea960af1a29a7d37
+pbm image/sprite tall_U_2 64 66 71d2a50687fc98b0
+epm image/sprite tall_U_3 64 66 7 f7f6df25287b2203 f256787709a5ff55 9dcb029d98db39f9
+pbm image/sprite tall_U_3 64 66 8c3c7df95053f4a0
+epm image/sprite tall_U_S 64 66 7 23c590bae3761217 e47f58f4685ab6a3 4853b1c983d44255
+pbm image/sprite tall_U_S 64 66 a3c766e80d5fe100
+epm image/sprite tall_W 64 78 7 c1d9147c7e7db3e4 0d4d47c09a9dafce 1fd0b95759f5ae53
+pbm image/sprite tall_W 64 78 2cf6077e4ff80315
+epm image/sprite tall_W2 64 78 7 87852929285da7e5 6d9670bbcbbcbbb5 5408b208dd20f695
+pbm image/sprite tall_W2 64 78 a722db360d243de7
+epm image/sprite tall_W3 64 72 7 1df5e9083dc1f0ba f94a7878285debe8 0234791fbbb55fca
+pbm image/sprite tall_W3 64 72 202a9bce7969e226
+epm image/sprite tutorial_B 128 152 7 4b018c2456815962 563ec73bac8e3bcf 1b1b722d4cde80d3
+pbm image/sprite tutorial_B 128 152 bf6b2859daa9bedc
+epm image/sprite tutorial_DD 64 72 7 4efc4554fe787a76 48e0351d61316ae5 22201c5e139209a5
+pbm image/sprite tutorial_DD 64 72 e4cafc94368ace07
+epm image/sprite tutorial_DL 64 60 7 97fc3451d42bd324 2818288352a0e602 dc47475dae98345d
+pbm image/sprite tutorial_DL 64 60 100831d30741846f
+epm image/sprite tutorial_DR 64 60 7 2c3d1693ccba53f5 48071c1eff20aa56 a297c40648167bbe
+pbm image/sprite tutorial_DR 64 60 dba1398597762b23
+epm image/sprite tutorial_DU 64 48 7 1555a078118f610b b8ef95c677b6f950 6424b16a324b041c
+pbm image/sprite tutorial_DU 64 48 69f9512d38b53ec5
+epm image/sprite tutorial_D_0 64 78 7 d18c705245e0e8a8 eaeddbe5cc2a2420 41b94678a3f96617
+pbm image/sprite tutorial_D_0 64 78 d045c039d1098129
+epm image/sprite tutorial_D_1 64 78 7 1433347fb16cd0e5 4a63b687f00722e3 4d3f7b206afef9fa
+pbm image/sprite tutorial_D_1 64 78 83778e2c35b0f821
+epm image/sprite tutorial_D_2 64 78 7 b8df6a22828ce618 080cd06bfb2bd1ad 9f3042d51168a974
+pbm image/sprite tutorial_D_2 64 78 1b19be6bdcf1056f
+epm image/sprite tutorial_D_3 64 78 7 f2c97cd985cad94d fefd9a80b751cb9b 17531e113d13eced
+pbm image/sprite tutorial_D_3 64 78 b6493d2b278936e3
+epm image/sprite tutorial_D_S 64 78 7 bbad1f20fd2e2635 85e1874f164848a1 3a622549ffadb939
+pbm image/sprite tutorial_D_S 64 78 ac150f83f7550c4a
+epm image/sprite tutorial_L 64 66 7 3854bff4681d0263 1bf9e7fdbb0b3f3f 82798d98d6724127
+pbm image/sprite tutorial_L 64 66 92d1ca1f00bf6907
+epm image/sprite tutorial_L1 64 66 7 5773621eeb30d4e6 15da0955bfaa3c97 4eef5f1c10ce4fb5
+pbm image/sprite tutorial_L1 64 66 6fc7beb258bc0eb6
+epm image/sprite tutorial_L2 64 66 7 3a4715532c43048c 00883c556a0b0afc f267042d1440461e
+pbm image/sprite tutorial_L2 64 66 995a6af26c5c4dd5
+epm image/sprite tutorial_L_0 64 72 7 50b35a6de7a2d329 1bdf06e2feb439ae 20c8bdad69727d2e
+pbm image/sprite tutorial_L_0 64 72 058c2dea302089e2
+epm image/sprite tutorial_L_1 64 72 7 2023cac613e76e00 5f86a5c7660336eb c1ad6b6a216cd37c
+pbm image/sprite tutorial_L_1 64 72 f3887d72217e39f7
+epm image/sprite tutorial_L_2 64 72 7 a27ee198fc07fffa d087a48eb067919c eb853c14d76a0033
+pbm image/sprite tutorial_L_2 64 72 90504c4b42e41b6f
+epm image/sprite tutorial_L_3 64 72 7 1b702305faf19969 32ee146e72505551 3891b2134fd603b0
+pbm image/sprite tutorial_L_3 64 72 d29e316dd4397ae6
+epm image/sprite tutorial_L_S 64 72 7 2355940b519a887a 6c3b6d88f4b6d913 f7437508417d23c9
+pbm image/sprite tutorial_L_S 64 72 f7798eb4515c1c8c
+epm image/sprite tutorial_R_0 64 66 7 1e32187e58930f6f ba9c26b812678ecf eb07edf8fbbe285e
+pbm image/sprite tutorial_R_0 64 66 16578787492f2916
+epm image/sprite tutorial_R_1 64 66 7 e451861a49d89f25 0c420eb26b52055f 27063a564861c753
+pbm image/sprite tutorial_R_1 64 66 a7b6ddf8244c896a
+epm image/sprite tutorial_R_2 64 66 7 4eefdf4be2cb9f2a 03724e58aefdfe3f ab892baa9233e2ca
+pbm image/sprite tutorial_R_2 64 66 7be3051b90e56580
+epm image/sprite tutorial_R_3 64 66 7 1c3df700a92979a7 3ac53b553d5cbbe5 2901d0a8e96e156e
+pbm image/sprite tutorial_R_3 64 66 533d57776b501c96
+epm image/sprite tutorial_R_S 64 66 7 fbd3479db8e366e4 b1e8945144f27717 5d5de239d3c86d4b
+pbm image/sprite tutorial_R_S 64 66 8d54be6f458c7766
+epm image/sprite tutorial_U_0 64 66 7 acbc662caf099cfe 5702700fa8436ae6 ed8694744d62942a
+pbm image/sprite tutorial_U_0 64 66 a2e61e2bbdb1aa76
+epm image/sprite tutorial_U_1 64 66 7 db8d849d489dbb58 cd9a8cb2b98096ae cd4dc4827c94dcc8
+pbm image/sprite tutorial_U_1 64 66 150841e19c105c77
+epm image/sprite tutorial_U_2 64 66 7 e3d721d798ab95dc d968af3f4e1ccc69 e281ce8e95657b7b
+pbm image/sprite tutorial_U_2 64 66 86efded0194e1001
+epm image/sprite tutorial_U_3 64 66 7 54fd99689e86ff32 1475501ff0e5db75 9a26cbcdd66085d5
+pbm image/sprite tutorial_U_3 64 66 5ab839546adf87d8
+epm image/sprite tutorial_U_S 64 66 7 d7623f3c472f62c2 af66ca9fdcf1a3ab c20bc7e425389c4d
+pbm image/sprite tutorial_U_S 64 66 a8e7c143d94bb7b6
+epm image/sprite tutorial_W 64 78 7 8067f128969f6fa5 c3c83c26f4261d61 7d68e88ddca392a8
+pbm image/sprite tutorial_W 64 78 9be372b1362f7677
+epm image/sprite tutorial_W2 64 78 7 d3f00295368b2058 9bcefe0304fa1e4a c01d486a22f98464
+pbm image/sprite tutorial_W2 64 78 b6a4decd75bbca01
+epm image/sprite tutorial_W3 64 72 7 b787ac3593bc3b43 de4c9d66b07ea132 a701223af710cf1f
+pbm image/sprite tutorial_W3 64 72 55ad28041f1f872b
+epm image/sprite wuschel_B 128 152 7 42d9f49066552efc d1c3543297bc12b5 76847f7799c6b0ee
+pbm image/sprite wuschel_B 128 152 88d6ac736c3d307e
+epm image/sprite wuschel_DD 64 72 7 5140ff302eed5079 edcaa9400e4a33c2 d131121c230a729d
+pbm image/sprite wuschel_DD 64 72 1eeff6dc510ce4df
+epm image/sprite wuschel_DL 64 60 7 9f83773402a4ad99 5b8b995283128a3f 67148ac1fcea6bbe
+pbm image/sprite wuschel_DL 64 60 042ae25e6a75dd3e
+epm image/sprite wuschel_DR 64 60 7 a4a2703a8f6eacbd 2dd6731947119587 2d1a4107c83d2709
+pbm image/sprite wuschel_DR 64 60 ae5c3a134aa94b8d
+epm image/sprite wuschel_DU 64 48 7 18af772fafa44bf1 124d0bcfadbdd75f 4a415afc38fafc51
+pbm image/sprite wuschel_DU 64 48 cf09fbe529219eda
+epm image/sprite wuschel_D_0 64 78 7 1f7e41174dcfd40f 36cc7d724d8824ef 6c58c925f25b6d41
+pbm image/sprite wuschel_D_0 64 78 1e01cc1785ca0886
+epm image/sprite wuschel_D_1 64 78 7 d9f0f89d5b6af015 a41f66ef0deb0487 42618c63028d0402
+pbm image/sprite wuschel_D_1 64 78 487fb2bac6a1655b
+epm image/sprite wuschel_D_2 64 78 7 da141f2ba8f7db41 43ced759af49ff65 e437f97f28c4d875
+pbm image/sprite wuschel_D_2 64 78 4ce4ddd31ca7bd41
+epm image/sprite wuschel_D_3 64 78 7 1c42d8f14c225746 1cefa00980e182a0 0f12518272b5db7f
+pbm image/sprite wuschel_D_3 64 78 a886ffaeb397c169
+epm image/sprite wuschel_D_S 64 78 7 396241cc7ab8d1da ffd5ec12b062934e 6d378b538246ef74
+pbm image/sprite wuschel_D_S 64 78 15d0c1c680264bf3
+epm image/sprite wuschel_L 64 66 7 3eab3e1f0c114a0a f23bd4bd642ff3eb 222292a6dba815a4
+pbm image/sprite wuschel_L 64 66 87e5e481ae811bf2
+epm image/sprite wuschel_L1 64 66 7 54aabc23eb8caff3 464fb834ae934f26 d743d57351288cd0
+pbm image/sprite wuschel_L1 64 66 76e05ee9c6dcbecf
+epm image/sprite wuschel_L2 64 66 7 93b3933bfe388278 aaff8c4aed35fb19 73535cf2829043dd
+pbm image/sprite wuschel_L2 64 66 b3ab975bbe3f9414
+epm image/sprite wuschel_L_0 64 72 7 7db10e0cb16c7cc6 ec50e0669b8011a9 1cb430a0a0cb67f8
+pbm image/sprite wuschel_L_0 64 72 adefc85a085609e3
+epm image/sprite wuschel_L_1 64 72 7 9e463776176c8193 f2b23938286a3acd 1b10339c9e38796a
+pbm image/sprite wuschel_L_1 64 72 b1c60fa3fc42bfd1
+epm image/sprite wuschel_L_2 64 72 7 28d0158c2da7bb0e e6d45ac5aa353cc8 bbf3a2e88d9b1190
+pbm image/sprite wuschel_L_2 64 72 fbe594f017df035f
+epm image/sprite wuschel_L_3 64 72 7 d39128020191bcf6 e9979de6e0ee20ef 5e8d1a0f684b6db8
+pbm image/sprite wuschel_L_3 64 72 e87591e9d57a9383
+epm image/sprite wuschel_L_S 64 72 7 8b206a4dc3c0ab91 1db608479d6070ba 370cd635bb3b3091
+pbm image/sprite wuschel_L_S 64 72 a5dd155ead31fb9e
+epm image/sprite wuschel_R_0 64 66 7 dbc36ce157956d4e 4a652f5ca0421aef 19e2d9d36c4dce88
+pbm image/sprite wuschel_R_0 64 66 9d751d48989fa931
+epm image/sprite wuschel_R_1 64 66 7 6300d966ff3f152a f288d4ea1779bf8c b119a119742bd79a
+pbm image/sprite wuschel_R_1 64 66 19589acc40eff181
+epm image/sprite wuschel_R_2 64 66 7 de3de1450d3abaa2 50cb0100036cf9ff d2f2c1d5bf4f6cff
+pbm image/sprite wuschel_R_2 64 66 3a28a2ad8abce0ab
+epm image/sprite wuschel_R_3 64 66 7 0bb9963d53f55599 92eb03fca38dcbb9 716d2116d771b6aa
+pbm image/sprite wuschel_R_3 64 66 e5a6c5039c6644ca
+epm image/sprite wuschel_R_S 64 66 7 fd2506c5a553b89d ab9c97091cd2e3fc e7c8865f2ae817eb
+pbm image/sprite wuschel_R_S 64 66 c422d0aea549a7aa
+epm image/sprite wuschel_U_0 64 66 7 acb1e51e909d7855 7bde53271596ca59 a564216af946fa10
+pbm image/sprite wuschel_U_0 64 66 c3bb15080415cfbf
+epm image/sprite wuschel_U_1 64 66 7 8fa88a0b83573c4a 24271a1222b8b816 fb48716db3dacf78
+pbm image/sprite wuschel_U_1 64 66 59003544167295d9
+epm image/sprite wuschel_U_2 64 66 7 bbb9168380a1cbe5 c26be9ff5245113d 1243a4325adca65c
+pbm image/sprite wuschel_U_2 64 66 a3b850870f8a1b0d
+epm image/sprite wuschel_U_3 64 66 7 70180adad51de136 002de1bd3eb67946 981a2e6ce1ecf6d7
+pbm image/sprite wuschel_U_3 64 66 bab4dabf9581ab77
+epm image/sprite wuschel_U_S 64 66 7 635ff58446de7774 eba604c70a8b91fb 85327838a5fa7c02
+pbm image/sprite wuschel_U_S 64 66 9c2156d87f9daba0
+epm image/sprite wuschel_W 64 78 7 834dce4974122462 69a8178eeeaa291c 692a2bfff7de01e1
+pbm image/sprite wuschel_W 64 78 23f9c3b941ccde92
+epm image/sprite wuschel_W2 64 78 7 bdd9fed82d065a94 d3c1add1f8d13d8f fbfb654eb1b2c980
+pbm image/sprite wuschel_W2 64 78 12a348573c715c82
+epm image/sprite wuschel_W3 64 72 7 532b529f8285263a e98c89cf44428277 c54c6bd75aacdbfa
+pbm image/sprite wuschel_W3 64 72 a6b5d24203829d07
+epm image/sprite wusel_B 128 152 7 9ff46101996b40b8 22c695442c692cdb 694cc705fcbc8be2
+pbm image/sprite wusel_B 128 152 6bbf355953388533
+epm image/sprite wusel_DD 64 72 7 7100b331218a6ac8 80b0754d6fcd3165 65e710b07dec6f22
+pbm image/sprite wusel_DD 64 72 eb22c6af36f69d52
+epm image/sprite wusel_DL 64 60 7 9c6c707e74cb2115 24c6366143ae9cfb 5e55e214a92123f9
+pbm image/sprite wusel_DL 64 60 cfaec375e70d6238
+epm image/sprite wusel_DR 64 60 7 56586c4119a2cf6e adfad7eef55ab08a 36b443d90fd78f40
+pbm image/sprite wusel_DR 64 60 ffa7dbcf17b2180a
+epm image/sprite wusel_DU 64 48 7 589d88b2908a71e8 347337dc72b59ab9 2e2fef99eb21cffd
+pbm image/sprite wusel_DU 64 48 b05de3ef767fabf9
+epm image/sprite wusel_D_0 64 78 7 c189414ce6da29ab 77c2b2e48c525fca 2350cff0f2238040
+pbm image/sprite wusel_D_0 64 78 79790b29721744db
+epm image/sprite wusel_D_1 64 78 7 b3bf46d1bad980f4 e283ec437fd1e18e 027edb8d764005d4
+pbm image/sprite wusel_D_1 64 78 f6fc68bd2de54ba8
+epm image/sprite wusel_D_2 64 78 7 4726a4f8ce6cbdaf 1928c03bd467ff46 7974ef24b9358c21
+pbm image/sprite wusel_D_2 64 78 31206c27a1b091e0
+epm image/sprite wusel_D_3 64 78 7 17b5f98d451dcbc7 9a299efd782ec4b6 078aae53f3459563
+pbm image/sprite wusel_D_3 64 78 51b5a4a9b35dff75
+epm image/sprite wusel_D_S 64 78 7 9899161d3cf731e0 8536c73fe05dea7e d2c36bb1ff6c78f8
+pbm image/sprite wusel_D_S 64 78 151e8d0c0deead87
+epm image/sprite wusel_L 64 66 7 894d49d3b2dd7fe8 51388276438a7bfa cf41a77b2ade2cfe
+pbm image/sprite wusel_L 64 66 c1bcfac27f0dde88
+epm image/sprite wusel_L1 64 66 7 48dce286d5fe67e6 2b944e2220c7f243 422d699d19682719
+pbm image/sprite wusel_L1 64 66 ac355e40c0854f32
+epm image/sprite wusel_L2 64 66 7 7c1b626ba2d7f0bb ce5c0131985a484a 29a9a41f26d1b99e
+pbm image/sprite wusel_L2 64 66 4f38af369d184346
+epm image/sprite wusel_L_0 64 72 7 84469f5c40749638 198cdbba5004ccaf 8427a9a3cfcaef1a
+pbm image/sprite wusel_L_0 64 72 40382de21f7b9415
+epm image/sprite wusel_L_1 64 72 7 49eed5933cf72d95 e64e149b78f70bc5 5d88adf4009f87ca
+pbm image/sprite wusel_L_1 64 72 e95082ce6e1ed1ec
+epm image/sprite wusel_L_2 64 72 7 baa6bf134c5dc609 07f60d68e5eb4ad6 6542a3dd76e79cb9
+pbm image/sprite wusel_L_2 64 72 c253c70275ecee11
+epm image/sprite wusel_L_3 64 72 7 24fbfa325e685323 89bed562d436dc5a 415d8a0c9b62da67
+pbm image/sprite wusel_L_3 64 72 00e8b89ac69fc43a
+epm image/sprite wusel_L_S 64 72 7 e0900b9c31c8d467 ca4ce5cb78b67e34 381c07fa93640bf6
+pbm image/sprite wusel_L_S 64 72 7a238aaa92d17bfe
+epm image/sprite wusel_R_0 64 66 7 f3cd124f64733dac 0d15c218d2c64d99 aa41bf35bb4b1b03
+pbm image/sprite wusel_R_0 64 66 2da82dde119afc5e
+epm image/sprite wusel_R_1 64 66 7 ab0d7543a5fe2547 b1abc17569be0677 794c506121f8d950
+pbm image/sprite wusel_R_1 64 66 cf1b694cb449846d
+epm image/sprite wusel_R_2 64 66 7 5771132d46665471 06fb82d17dddb4de 5f8b5aa20b5f021f
+pbm image/sprite wusel_R_2 64 66 682fde37bf6e31b1
+epm image/sprite wusel_R_3 64 66 7 c3b158c279371851 1aab466d0dc5f672 8499d562df8fffbe
+pbm image/sprite wusel_R_3 64 66 1756565597fd044d
+epm image/sprite wusel_R_S 64 66 7 d0511a556821dfa6 6527b0b0350f5568 5d47001cc69aec56
+pbm image/sprite wusel_R_S 64 66 3b947905804524ad
+epm image/sprite wusel_U_0 64 66 7 2981cfad4bda567e 9fe3ff05ffc30204 39f2b28282f25ea3
+pbm image/sprite wusel_U_0 64 66 1e094ac245859888
+epm image/sprite wusel_U_1 64 66 7 91e9c7fe9cb13969 f4cfd7be36e5d23f 5a380f4556e1328e
+pbm image/sprite wusel_U_1 64 66 be87f63cd94bb5ba
+epm image/sprite wusel_U_2 64 66 7 788bfa003a3b0979 71073414039d8e31 634b6fee9f261c49
+pbm image/sprite wusel_U_2 64 66 1cea6afccdb0256d
+epm image/sprite wusel_U_3 64 66 7 85c74d36e430ac98 19e6bed1a58de144 ecda9b8fdf6bb5d2
+pbm image/sprite wusel_U_3 64 66 b2412f447c0f0912
+epm image/sprite wusel_U_S 64 66 7 8cc63c2fdd7fff48 fc12f1ca5b81c140 6f20fcdcefe541c9
+pbm image/sprite wusel_U_S 64 66 3813b725de807df7
+epm image/sprite wusel_W 64 78 7 b72df01ea9596b98 074a9ea97a907d7b f8d180db4faa8cfb
+pbm image/sprite wusel_W 64 78 b6a24827a7794c75
+epm image/sprite wusel_W2 64 78 7 96bc51aa176d17be 648a7f2fa080103d 153558613410da42
+pbm image/sprite wusel_W2 64 78 5b9b38f149645887
+epm image/sprite wusel_W3 64 72 7 e5a982f8269d2967 0f7eda6b88fa1596 80b44da784eac59c
+pbm image/sprite wusel_W3 64 72 f6f88452ed20a072
+epm image/sprite xmas_B 128 152 7 8ad31d75fa71cdde e9ccbbb11c1ae3ef 0a193edfe518dff7
+pbm image/sprite xmas_B 128 152 b9560ba7bce2ad97
+epm image/sprite xmas_DD 64 72 7 256ae80aecd250f4 247df8e27024f274 20fb20a0e0585453
+pbm image/sprite xmas_DD 64 72 c08abe8068573fd5
+epm image/sprite xmas_DL 64 60 7 78817afa72820789 64fd08056e126189 7c84cf1ccfac0ce3
+pbm image/sprite xmas_DL 64 60 ef43e91f93363114
+epm image/sprite xmas_DR 64 60 7 a81e035afba8d8e3 ab290c476613861b 23547460c6815c8a
+pbm image/sprite xmas_DR 64 60 268432bc66ea55ea
+epm image/sprite xmas_DU 64 48 7 dbd8c03033072166 5854df56689954a7 1601efd1570fb7c2
+pbm image/sprite xmas_DU 64 48 ad2d19623d631b7f
+epm image/sprite xmas_D_0 64 78 7 2f6f3e14a9882a01 88218f303b601855 37a52293892c052b
+pbm image/sprite xmas_D_0 64 78 82877c234dc4e64f
+epm image/sprite xmas_D_1 64 78 7 59de8c89fc5cd3fa 0a7a11f2d41a7dd4 6c21d7d96742d9a1
+pbm image/sprite xmas_D_1 64 78 8307c7d3d990d3fd
+epm image/sprite xmas_D_2 64 78 7 eb147481ecc470e8 83ef02070ae26e09 323662543ed7ba4b
+pbm image/sprite xmas_D_2 64 78 685f426abe6f7915
+epm image/sprite xmas_D_3 64 78 7 f4c4415090eedd51 dd82b5bbf9a77c9f fc9de6ae231a0f35
+pbm image/sprite xmas_D_3 64 78 ad108865223267c4
+epm image/sprite xmas_D_S 64 78 7 35d6428d25ece7fe c030965e4f3f31a6 775ffc492cea904d
+pbm image/sprite xmas_D_S 64 78 bcf43a882f6b3d67
+epm image/sprite xmas_L 64 66 7 e16527e08c037f3b 072566b0ab7edd73 f2db27446d156d84
+pbm image/sprite xmas_L 64 66 b32991f314b52393
+epm image/sprite xmas_L1 64 66 7 2cec60c61bf9eac4 a6502fc9d698f7ca 3475ecd7093c7b2c
+pbm image/sprite xmas_L1 64 66 48185f2858b39a37
+epm image/sprite xmas_L2 64 66 7 5a87ea4390dc9c32 e7d66dacb41accc6 b0d2ed79552b50d9
+pbm image/sprite xmas_L2 64 66 578d43e34d1528fb
+epm image/sprite xmas_L_0 64 72 7 77debcf347c61a6b f2c0fe5418b8d9c4 53381896485309b5
+pbm image/sprite xmas_L_0 64 72 52baec456d51ed6d
+epm image/sprite xmas_L_1 64 72 7 3de0c3ed00a79948 aea60c27e8be04b5 8b1b07981b9d58ba
+pbm image/sprite xmas_L_1 64 72 9af0e8252a5300ab
+epm image/sprite xmas_L_2 64 72 7 bd9769378560d5a4 07f98ec3802c8ef6 b6c09e905514ad27
+pbm image/sprite xmas_L_2 64 72 2f266c3bfc2db6f0
+epm image/sprite xmas_L_3 64 72 7 2817990cdf1309a5 878c07d9fbec57ef 0bfeb7e8645d4ff3
+pbm image/sprite xmas_L_3 64 72 a5d9a0bfccf23c53
+epm image/sprite xmas_L_S 64 72 7 90a07ea5737d50b6 70a409d25500d148 350bafe6cc00fec4
+pbm image/sprite xmas_L_S 64 72 54adfaaa5dc4fe5b
+epm image/sprite xmas_R_0 64 66 7 0a48df9f881f416e 6c415ecdaf7250b4 23dc61505d5d3354
+pbm image/sprite xmas_R_0 64 66 682187c589641ba1
+epm image/sprite xmas_R_1 64 66 7 f29ec8ebd7722b08 7c0512588e9edb7b e5a0e19d5120f82a
+pbm image/sprite xmas_R_1 64 66 d91101c033a194c2
+epm image/sprite xmas_R_2 64 66 7 42069a76e5e5c20f 75712c62255d719e 1209d280e5c81c53
+pbm image/sprite xmas_R_2 64 66 f5874689738c72da
+epm image/sprite xmas_R_3 64 66 7 4322911f0b387c11 156d97ab8008f493 90b0ee1151002c49
+pbm image/sprite xmas_R_3 64 66 2fca6149f9c0730c
+epm image/sprite xmas_R_S 64 66 7 ec1ee84f2485be85 17d996c7b51b00a2 ee5f2c5449875bba
+pbm image/sprite xmas_R_S 64 66 686cbbd9de700f13
+epm image/sprite xmas_U_0 64 66 7 3cf4a6d678ed1eda 204d58bd6f0236c5 fa77185576945469
+pbm image/sprite xmas_U_0 64 66 85170cbf08722f82
+epm image/sprite xmas_U_1 64 66 7 441f9fcd7a7e508a b28721942d4841bd cb24c6621df3cead
+pbm image/sprite xmas_U_1 64 66 dc4b2488f4c1be41
+epm image/sprite xmas_U_2 64 66 7 acfdfc8dc2cd43fd fad6e4e1727dbd2e e411e80c7f0b813d
+pbm image/sprite xmas_U_2 64 66 560f450c016a91cc
+epm image/sprite xmas_U_3 64 66 7 4da01814d81c4ca6 4565a7eafc780d0f 1d25d9ce12d67f2e
+pbm image/sprite xmas_U_3 64 66 16607ce34cb7375d
+epm image/sprite xmas_U_S 64 66 7 660c7061de3d16d9 1e83c736b280ad7d c41ed520223d25da
+pbm image/sprite xmas_U_S 64 66 c3d8a89fc08ff71c
+epm image/sprite xmas_W 64 78 7 ee884f6150fdc9a6 4ea246d6eceea75b 31199cde8c4a15b7
+pbm image/sprite xmas_W 64 78 fba6b183374043d0
+epm image/sprite xmas_W2 64 78 7 8ce016cef7526a0b b8725014a536d3a6 12972360ac04f5f3
+pbm image/sprite xmas_W2 64 78 da452bc076022eea
+epm image/sprite xmas_W3 64 72 7 8fdaf662212b8864 979c5bfa7131bee9 6a048656b76a5046
+pbm image/sprite xmas_W3 64 72 b9ccaced17f1ffb5
+pbm image/sprite zombie 64 60 3b1cbf7fb7149088
+ppm image/sprite zombie 64 60 ec0916372d6eaa91 e66d4adff038cac0 df5bdbfd328b7563

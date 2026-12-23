@@ -24,7 +24,7 @@ cfg_xblast chat menu_edit version"
 
 # Files of the original included by a wrapper that adds a dump function
 # (w_NAME.c includes NAME.c), and the files of the oracle itself.
-ORACLE="w_random w_map w_shrink w_bomb w_player w_func w_bot w_sprite null_gui oracle_main"
+ORACLE="w_random w_map w_shrink w_bomb w_player w_func w_bot w_sprite null_gui media oracle_main"
 
 # -O0, no contraction of floating point operations and wrapping integers: the
 # behaviour must not depend on the optimiser.
