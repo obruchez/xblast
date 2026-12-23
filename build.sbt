@@ -126,6 +126,7 @@ lazy val client = project
         IO.copyFile(js / "main.js", out / "main.js")
         if ((js / "main.js.map").exists) IO.copyFile(js / "main.js.map", out / "main.js.map")
         IO.copyFile(baseDirectory.value / "index.html", out / "index.html")
+        IO.copyFile(baseDirectory.value / "style.css", out / "style.css")
         streams.value.log.info(s"Browser client written to $out")
         out
       }

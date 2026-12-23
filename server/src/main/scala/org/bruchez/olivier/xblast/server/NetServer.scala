@@ -34,10 +34,26 @@ final class NetServer(hub: Hub, config: NetServer.Config):
     thread
   }
 
-  /** Runs something in the thread of the hub. A failure there must not stop the thread. */
   /** Runs something in the thread of the hub, a little later. */
   def post(task: Runnable): Unit = inHub(task.run())
 
+  private val limiter = new AddressLimiter(config.perAddress, config.newPerMinute)
+  private val policy = contentPolicy(config.origins)
+
+  /** The address that a request comes from. Behind a proxy, it is the last address of
+    * `X-Forwarded-For`: the one that the proxy saw itself.
+    */
+  private def address(request: Request): String =
+    val direct = Request.getRemoteAddr(request)
+    if !config.proxied then direct
+    else
+      val values = request.getHeaders.getValuesList("X-Forwarded-For")
+      val last = if values.isEmpty then "" else values.get(values.size - 1).split(',').last.trim
+      val fine = last.nonEmpty && last.length <= 45 &&
+        last.forall(c => c == '.' || c == ':' || Character.digit(c, 16) >= 0)
+      if fine then last else direct
+
+  /** Runs something in the thread of the hub. A failure there must not stop the thread. */
   private def inHub(task: => Unit): Unit =
     try
       loop.execute { () =>
@@ -46,13 +62,27 @@ final class NetServer(hub: Hub, config: NetServer.Config):
       }
     catch case _: java.util.concurrent.RejectedExecutionException => () // the server stops
 
-  private final class Endpoint extends Session.Listener.AbstractAutoDemanding with Connection:
+  /** @param from
+    *   the address of the client
+    */
+  private final class Endpoint(from: String)
+      extends Session.Listener.AbstractAutoDemanding
+      with Connection:
     // the messages of this client that the hub has not seen yet
     private val waiting = new AtomicInteger
+    // 1 while the connection counts for its address
+    private val counted = new AtomicInteger
 
     override def onWebSocketOpen(session: Session): Unit =
       super.onWebSocketOpen(session)
-      inHub(hub.connected(this))
+      if limiter.opened(from) then
+        counted.set(1)
+        inHub(hub.connected(this))
+      else session.disconnect()
+
+    private def over(): Unit =
+      if counted.compareAndSet(1, 0) then limiter.closed(from)
+      inHub(hub.disconnected(this))
 
     override def onWebSocketBinary(payload: ByteBuffer, callback: Callback): Unit =
       val bytes = new Array[Byte](payload.remaining)
@@ -69,11 +99,9 @@ final class NetServer(hub: Hub, config: NetServer.Config):
     override def onWebSocketText(message: String): Unit =
       getSession.close(StatusCode.BAD_DATA, "binary messages only", Callback.NOOP)
 
-    override def onWebSocketClose(statusCode: Int, reason: String): Unit =
-      inHub(hub.disconnected(this))
+    override def onWebSocketClose(statusCode: Int, reason: String): Unit = over()
 
-    override def onWebSocketError(cause: Throwable): Unit =
-      inHub(hub.disconnected(this))
+    override def onWebSocketError(cause: Throwable): Unit = over()
 
     def send(bytes: Array[Byte]): Unit =
       val session = getSession
@@ -122,10 +150,27 @@ final class NetServer(hub: Hub, config: NetServer.Config):
             then
               Response.writeError(request, response, callback, 403)
               null
-            else new Endpoint
+            else
+              val from = address(request)
+              if limiter.allow(from) then new Endpoint(from)
+              else
+                Response.writeError(request, response, callback, 429)
+                null
         )
     )
-    context.setHandler(upgrade)
+    // every answer says what a browser may do with it: nothing but the files of this server
+    val headers = new Handler.Wrapper:
+      override def handle(request: Request, response: Response, callback: JettyCallback): Boolean =
+        val fields = response.getHeaders
+        fields.put("Content-Security-Policy", policy)
+        fields.put("X-Content-Type-Options", "nosniff")
+        fields.put("X-Frame-Options", "DENY")
+        fields.put("Referrer-Policy", "no-referrer")
+        fields.put("Cross-Origin-Opener-Policy", "same-origin")
+        fields.put("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        super.handle(request, response, callback)
+    context.setHandler(headers)
+    headers.setHandler(upgrade)
     // the replays: GET /replay/NAME
     val replays = new Handler.Wrapper:
       override def handle(request: Request, response: Response, callback: JettyCallback): Boolean =
@@ -195,6 +240,13 @@ object NetServer:
     *   the time between two frames: 50 for a real game
     * @param replays
     *   the replays to give out at `/replay/NAME`, or none
+    * @param proxied
+    *   the server is behind a proxy that nobody can go around: the address of a client is the one
+    *   that the proxy gives in `X-Forwarded-For`
+    * @param perAddress
+    *   the connections that one address can have at the same time
+    * @param newPerMinute
+    *   the connections that one address can ask for in one minute
     */
   final case class Config(
       host: String = "127.0.0.1",
@@ -202,8 +254,29 @@ object NetServer:
       origins: Set[String] = Set.empty,
       web: Option[Path] = None,
       tickMillis: Int = 50,
-      replays: Option[ReplayStore] = None
+      replays: Option[ReplayStore] = None,
+      proxied: Boolean = false,
+      perAddress: Int = 16,
+      newPerMinute: Int = 60
   )
+
+  /** A page of this server runs only the code and the styles of this server, sends its forms
+    * nowhere, and is not shown inside another page.
+    */
+  val ContentPolicy: String =
+    "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; " +
+      "form-action 'none'"
+
+  /** The policy for a server at these sites. The address of the WebSocket is said too: not every
+    * browser takes it as a part of the site itself.
+    */
+  def contentPolicy(origins: Set[String]): String =
+    val sockets = origins.toVector.sorted.collect {
+      case origin if origin.startsWith("https://") => "wss://" + origin.drop("https://".length)
+      case origin if origin.startsWith("http://")  => "ws://" + origin.drop("http://".length)
+    }
+    if sockets.isEmpty then ContentPolicy
+    else s"$ContentPolicy; connect-src 'self' ${sockets.mkString(" ")}"
 
   val ReplayPath = "/replay/"
 

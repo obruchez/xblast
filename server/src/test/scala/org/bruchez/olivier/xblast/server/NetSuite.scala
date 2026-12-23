@@ -25,7 +25,12 @@ class NetSuite extends munit.FunSuite:
   private val http = HttpClient.newHttpClient()
 
   /** A server whose frames take 1 millisecond: a match is over in a few seconds. */
-  private def withServer(origins: Set[String] = Set.empty)(test: NetServer => Unit): Unit =
+  private def withServer(
+      origins: Set[String] = Set.empty,
+      proxied: Boolean = false,
+      perAddress: Int = 16,
+      newPerMinute: Int = 1000
+  )(test: NetServer => Unit): Unit =
     val web = Files.createTempDirectory("xblast-web")
     Files.writeString(web.resolve("index.html"), "the page")
     Files.createDirectory(web.resolve("sub"))
@@ -54,7 +59,10 @@ class NetSuite extends munit.FunSuite:
         origins = origins,
         web = Some(web),
         tickMillis = 1,
-        replays = Some(store)
+        replays = Some(store),
+        proxied = proxied,
+        perAddress = perAddress,
+        newPerMinute = newPerMinute
       )
     )
     post = net.post
@@ -65,8 +73,11 @@ class NetSuite extends munit.FunSuite:
       accounts.close()
 
   /** A client: what the server sends waits in a queue. */
-  private final class Client(net: NetServer, origin: Option[String] = None)
-      extends WebSocket.Listener:
+  private final class Client(
+      net: NetServer,
+      origin: Option[String] = None,
+      forwarded: Option[String] = None
+  ) extends WebSocket.Listener:
     private val queue = new LinkedBlockingQueue[ServerMessage]
     private val parts = new ByteArrayOutputStream
     val closed = new CompletableFuture[Int]
@@ -93,6 +104,7 @@ class NetSuite extends munit.FunSuite:
     private val socket: WebSocket =
       val builder = http.newWebSocketBuilder()
       origin.foreach(builder.header("Origin", _))
+      forwarded.foreach(builder.header("X-Forwarded-For", _))
       builder
         .buildAsync(URI.create(s"ws://127.0.0.1:${net.port}/ws"), this)
         .get(10, TimeUnit.SECONDS)
@@ -310,6 +322,24 @@ class NetSuite extends munit.FunSuite:
       )
       // a plain request at the address of the WebSocket is not a connection
       assert(get("/ws")._1 >= 400)
+      // what a browser may do with a page of this server, also with a page that is not there
+      for path <- Vector("/", "/no-such-file", "/replay/ABCDEFGH23") do
+        val headers = http
+          .send(
+            HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:${net.port}$path")).build(),
+            HttpResponse.BodyHandlers.discarding()
+          )
+          .headers
+        def value(name: String): String = headers.firstValue(name).orElse("")
+        assertEquals(value("Content-Security-Policy"), NetServer.ContentPolicy, path)
+        assertEquals(value("X-Content-Type-Options"), "nosniff", path)
+        assertEquals(value("X-Frame-Options"), "DENY", path)
+        assertEquals(value("Referrer-Policy"), "no-referrer", path)
+      assert(!NetServer.ContentPolicy.contains("unsafe"))
+      assertEquals(
+        NetServer.contentPolicy(Set("https://xblast.example.org", "http://127.0.0.1:8787")),
+        NetServer.ContentPolicy + "; connect-src 'self' ws://127.0.0.1:8787 wss://xblast.example.org"
+      )
     }
   }
 
@@ -370,5 +400,53 @@ class NetSuite extends munit.FunSuite:
       val back = new Client(net)
       back.say(Login(Protocol.Version, 1, "ann", "correct horse", false))
       assertEquals(signed(back), after)
+    }
+  }
+
+  /** True if the server takes one more connection. */
+  private def accepted(net: NetServer, forwarded: Option[String] = None): Option[Client] =
+    try Some(new Client(net, forwarded = forwarded))
+    catch case _: java.util.concurrent.ExecutionException => None
+
+  test("an address has a limit of connections at the same time") {
+    withServer(perAddress = 2) { net =>
+      val first = accepted(net).get
+      val second = accepted(net).get
+      connections(net, 2)
+      assertEquals(accepted(net), None)
+      // an address that the client gives itself changes nothing: there is no proxy
+      assertEquals(accepted(net, Some("10.9.9.9")), None)
+      first.leave()
+      connections(net, 1)
+      val third = accepted(net).get
+      connections(net, 2)
+      second.cut()
+      third.cut()
+      connections(net, 0)
+    }
+  }
+
+  test("an address has a limit of new connections per minute") {
+    withServer(newPerMinute = 3) { net =>
+      for _ <- 0 until 3 do accepted(net).get.leave()
+      assertEquals(accepted(net), None)
+      connections(net, 0)
+    }
+  }
+
+  test("behind a proxy, the address is the one that the proxy saw") {
+    withServer(proxied = true, perAddress = 1) { net =>
+      // the proxy adds its address at the end: what the client wrote before does not count
+      val one = accepted(net, Some("10.0.0.1")).get
+      assertEquals(accepted(net, Some("10.0.0.1")), None)
+      assertEquals(accepted(net, Some("1.2.3.4, 10.0.0.1")), None)
+      val two = accepted(net, Some("10.0.0.1, 10.0.0.2")).get
+      val six = accepted(net, Some("2001:db8::1")).get
+      connections(net, 3)
+      // something that is not an address: the address of the proxy itself counts
+      val odd = accepted(net, Some("<script>")).get
+      assertEquals(accepted(net, Some("not an address")), None)
+      Vector(one, two, six, odd).foreach(_.cut())
+      connections(net, 0)
     }
   }

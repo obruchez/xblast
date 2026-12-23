@@ -14,6 +14,9 @@ import java.security.SecureRandom
   *   - `XBLAST_REPLAYS`: a directory to keep the replays of the matches in; without it, no replays
   *   - `XBLAST_ACCOUNTS`: the database file of the accounts and the rankings; without it, everybody
   *     is a guest
+  *   - `XBLAST_PROXY`: 1 if the server is behind a proxy that nobody can go around: the address of
+  *     a client is then the one that the proxy gives in `X-Forwarded-For`
+  *   - `XBLAST_PER_ADDRESS`: the connections that one address can have at the same time (16)
   */
 object Main:
   def main(args: Array[String]): Unit =
@@ -24,7 +27,9 @@ object Main:
       host = env("XBLAST_HOST").getOrElse("127.0.0.1"),
       port = env("XBLAST_PORT").fold(8787)(_.toInt),
       origins = env("XBLAST_ORIGINS").fold(Set.empty[String])(_.split(',').map(_.trim).toSet),
-      web = env("XBLAST_WEB").map(Paths.get(_))
+      web = env("XBLAST_WEB").map(Paths.get(_)),
+      proxied = env("XBLAST_PROXY").contains("1"),
+      perAddress = env("XBLAST_PER_ADDRESS").fold(16)(_.toInt)
     )
     val levels = LevelSet.read(Paths.get(env("XBLAST_LEVELS").getOrElse("assets/levels")))
     require(levels.size > 0, "no level can be read")

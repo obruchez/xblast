@@ -1,0 +1,27 @@
+html, body { margin: 0; background: #101014; color: #d8d4c8;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 12px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+h1 { font-size: 18px; letter-spacing: .2em; color: #ffd700; margin: 0 0 8px; }
+#status { color: #ffd700; min-height: 1.5em; }
+canvas { display: block; width: 100%; aspect-ratio: 960 / 688; background: #000; outline: none; }
+.fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.keys { display: grid; grid-template-columns: max-content 1fr max-content; gap: 4px 16px;
+  align-items: center; margin: 12px 0; }
+.keys b { color: #ffd700; font-weight: normal; }
+input, select, button { font: inherit; color: inherit; background: #1c1c24;
+  border: 1px solid #45424e; border-radius: 4px; padding: 2px 8px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: #ffd700; }
+button:disabled { color: #ffd700; cursor: default; }
+p { color: #9a968a; }
+#online { border-bottom: 1px solid #2c2a34; padding-bottom: 12px; }
+#online p { margin: 8px 0 0; }
+#online b { color: #ffd700; font-weight: normal; }
+#online .notice { color: #ff9a6a; }
+#online a { color: #ffd700; }
+#online table.ranking { border-collapse: collapse; margin-top: 12px; }
+#online table.ranking th, #online table.ranking td { padding: 2px 16px 2px 0; text-align: left; }
+#online table.ranking th { color: #ffd700; font-weight: normal; }
+#online table.ranking tr.unofficial td { color: #8a8794; }
+select:disabled { opacity: .6; }
