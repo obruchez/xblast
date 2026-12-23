@@ -73,6 +73,7 @@ lazy val client = project
   .in(file("client"))
   .enablePlugins(ScalaJSPlugin)
   .dependsOn(sim.js, media.js)
+  .settings(commonSettings)
   .settings(
     name := "xblast-client",
     scalaJSUseMainModuleInitializer := true,

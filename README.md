@@ -33,12 +33,15 @@ sbt client/web
 python3 -m http.server 8000 --bind 127.0.0.1 --directory client/target/web
 ```
 
-Then open `http://127.0.0.1:8000/`. This is a local game: you against three bots of the
-original, on levels chosen at random. Arrows or W A S D to walk, space to drop a bomb,
-shift for the special key, P for pause, N for the next level. Space or Enter starts a level
-and goes on after it. Between two levels comes the score board; the first player with three
-victories wins the game (`?wins=5` at the end of the address changes this number). There is
-no menu and no network game yet.
+Then open `http://127.0.0.1:8000/`. This is a local game: you against bots of the original,
+on levels chosen at random. Arrows or W A S D to walk, space to drop a bomb, shift for the
+special key, P for pause, N to give the level up. Space or Enter starts a level and goes on
+after it. Between two levels comes the score board; the first player with three victories
+wins the game.
+
+Under the game are the settings: your name, your shape (the 20 shapes of the original), the
+number of bots (1 to 5), the lives, the victories that win the game, and the keys. The
+browser keeps them. There is no network game yet.
 
 ## Build and test
 

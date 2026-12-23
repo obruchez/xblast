@@ -8,7 +8,7 @@ import scala.util.{Failure, Success}
 
 import org.scalajs.dom
 
-import org.bruchez.olivier.xblast.media.Pack
+import org.bruchez.olivier.xblast.media.{Pack, Painter}
 
 object Main:
 
@@ -21,18 +21,36 @@ object Main:
       .read(int8Array2ByteArray(new Int8Array(buffer)))
       .getOrElse(throw new RuntimeException(s"$url: not a pack"))
 
-  def main(args: Array[String]): Unit =
+  /** The page is ready: the settings, then a first game with them. */
+  private def run(images: Pack, levels: Pack, sounds: Pack): Unit =
     val status = dom.document.getElementById("status")
     val canvas = dom.document.getElementById("screen").asInstanceOf[dom.html.Canvas]
+    val painter = new Painter(images.file)
+    val audio = new Audio(sounds)
+    val keys = new Keys(dom.window)
+    keys.onFirstKey = () => audio.unlock()
+    val stage =
+      new Stage(levels, painter, new Screen(canvas, painter.textTexture), audio, keys, status)
+    var game: Option[LocalGame] = None
+    def play(settings: Settings): Unit =
+      game.foreach(_.stop())
+      val next = new LocalGame(stage, settings)
+      game = Some(next)
+      next.start()
+    val panel = new SettingsPanel(keys, play, () => canvas.focus())
+    canvas.focus()
+    play(panel.current)
+
+  def main(args: Array[String]): Unit =
     val loaded =
       for
         images <- pack("images.pack")
         levels <- pack("levels.pack")
         sounds <- pack("sounds.pack")
-      yield new LocalGame(images, levels, sounds, canvas, status)
+      yield (images, levels, sounds)
     loaded.onComplete {
-      case Success(game)    => game.start()
-      case Failure(problem) =>
-        status.textContent = s"Cannot start: ${problem.getMessage}"
+      case Success((images, levels, sounds)) => run(images, levels, sounds)
+      case Failure(problem)                  =>
+        dom.document.getElementById("status").textContent = s"Cannot start: ${problem.getMessage}"
         dom.console.error(problem.toString)
     }

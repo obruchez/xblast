@@ -10,6 +10,9 @@ import org.scalajs.dom
 final class Keys(target: dom.EventTarget):
   import Keys.*
 
+  /** the action of each key (see `Settings.bindings`) */
+  var bindings: Map[String, String] = Settings().bindings
+
   // the direction keys that are down, the last one pressed at the end
   private var held = Vector.empty[Int]
   // the directions to send, one per frame: a key pressed and released within one frame
@@ -18,19 +21,32 @@ final class Keys(target: dom.EventTarget):
   private var bomb = false
   private var special = false
 
-  /** called for the other keys, with `KeyboardEvent.key` in lower case */
-  var onKey: String => Unit = _ => ()
+  /** called for the actions that are not for the player in the game: "pause", "next" */
+  var onCommand: String => Unit = _ => ()
 
   /** called at the first key, whatever it is */
   var onFirstKey: () => Unit = () => ()
   private var first = true
 
-  private def dirOf(key: String): Int = key match
-    case "arrowup" | "w"    => Up
-    case "arrowleft" | "a"  => Left
-    case "arrowdown" | "s"  => Down
-    case "arrowright" | "d" => Right
-    case _                  => 0
+  /** When set, the next key goes there and nowhere else: to choose the key of an action. */
+  var capture: Option[String => Unit] = None
+
+  /** The keys of an action as the page shows them, for a message: "Enter or Space". */
+  def labels(action: String): String =
+    val mine = bindings.toVector.collect { case (key, `action`) => key }.sorted.map(Settings.label)
+    if mine.isEmpty then s"The key for \"$action\" (none is set)" else mine.mkString(" or ")
+
+  private def dirOf(key: String): Int = bindings.getOrElse(key, "") match
+    case "up"    => Up
+    case "left"  => Left
+    case "down"  => Down
+    case "right" => Right
+    case _       => 0
+
+  /** True when the key is for a field of the page, not for the game. */
+  private def typing(e: dom.KeyboardEvent): Boolean = e.target match
+    case _: dom.html.Input | _: dom.html.Select | _: dom.html.TextArea => true
+    case _                                                             => false
 
   target.addEventListener(
     "keydown",
@@ -38,26 +54,32 @@ final class Keys(target: dom.EventTarget):
       if first then
         first = false
         onFirstKey()
-      val key = e.key.toLowerCase
-      val dir = dirOf(key)
-      if dir != 0 then
-        e.preventDefault()
-        if !e.repeat then
-          held = held.filter(_ != dir) :+ dir
-          send(dir)
-      else if key == " " || key == "enter" then
-        e.preventDefault()
-        if !e.repeat then bomb = true
-      else if key == "shift" || key == "x" then
-        e.preventDefault()
-        if !e.repeat then special = true
-      else if !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey then onKey(key)
+      val key = Settings.key(e.key)
+      capture match
+        case Some(chosen) =>
+          e.preventDefault()
+          if !e.repeat then
+            capture = None
+            chosen(key)
+        case None =>
+          if !typing(e) && !e.ctrlKey && !e.metaKey && !e.altKey then
+            bindings.get(key).foreach { action =>
+              e.preventDefault()
+              if !e.repeat then
+                val dir = dirOf(key)
+                if dir != 0 then
+                  held = held.filter(_ != dir) :+ dir
+                  send(dir)
+                else if action == "bomb" then bomb = true
+                else if action == "special" then special = true
+                else onCommand(action)
+            }
   )
 
   target.addEventListener(
     "keyup",
     (e: dom.KeyboardEvent) =>
-      val dir = dirOf(e.key.toLowerCase)
+      val dir = dirOf(Settings.key(e.key))
       if dir != 0 then
         val wasLast = held.lastOption.contains(dir)
         held = held.filter(_ != dir)
@@ -75,6 +97,13 @@ final class Keys(target: dom.EventTarget):
   private def send(dir: Int): Unit =
     // never more than a few frames late: the oldest ones go
     directions = (directions :+ dir).takeRight(3)
+
+  /** Forgets what was pressed: for a new game. */
+  def reset(): Unit =
+    held = Vector.empty
+    directions = Vector.empty
+    bomb = false
+    special = false
 
   /** The byte of this frame; what was pressed is sent once. */
   def action(): Int =

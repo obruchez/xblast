@@ -1,0 +1,76 @@
+package org.bruchez.olivier.xblast.client
+
+import org.bruchez.olivier.xblast.media.PlayerLook
+
+class SettingsSuite extends munit.FunSuite:
+
+  test("the default settings are clean, and come back from their text") {
+    val s = Settings()
+    assertEquals(s.clean, s)
+    assertEquals(Settings.read(s.write), s)
+    assertEquals(s.players, 4)
+    assertEquals(s.bindings("arrowup"), "up")
+    assertEquals(s.bindings("space"), "bomb")
+    assertEquals(s.bindings.size, 14)
+    assertEquals(Settings.ActionNames.toSet, Settings.DefaultKeys.keySet)
+  }
+
+  test("changed settings come back from their text") {
+    val s = Settings("Olivier", "punk", bots = 5, lives = 1, wins = 9)
+      .bind("bomb", "m")
+      .bind("up", "i")
+    assertEquals(Settings.read(s.write), s)
+    assertEquals(s.keys("bomb"), Vector("m"))
+    assertEquals(s.keys("up"), Vector("i"))
+    assertEquals(s.players, 6)
+  }
+
+  test("a key serves one action: the other action loses it") {
+    val s = Settings().bind("special", "space")
+    assertEquals(s.keys("special"), Vector("space"))
+    assertEquals(s.keys("bomb"), Vector("enter"))
+    assertEquals(s.bindings("space"), "special")
+    // the last key of an action can go: the action then has no key
+    val t = s.bind("pause", "enter")
+    assertEquals(t.keys("bomb"), Vector.empty)
+    assertEquals(Settings.read(t.write), t)
+    // not an action, or the key that cancels: nothing changes
+    assertEquals(s.bind("fly", "f"), s)
+    assertEquals(s.bind("bomb", "escape"), s)
+  }
+
+  test("a text from somewhere else: what is wrong becomes the default") {
+    assertEquals(Settings.read(""), Settings())
+    assertEquals(
+      Settings.read("nonsense\n=3\nbots=many\nlives=0\nwins=10\nshape=dragon"),
+      Settings()
+    )
+    val s = Settings.read(
+      "name=  A very long name indeed \nbots=1\nkey.up=W  w \tk\nkey.left=w a\nkey.fly=f"
+    )
+    assertEquals(s.name, "A very lon")
+    assertEquals(s.bots, 1)
+    assertEquals(s.keys("up"), Vector("w", "k"))
+    assertEquals(s.keys("left"), Vector("a"))
+    // "left" asked for W too late; the actions that the text does not name keep their keys
+    assertEquals(s.keys("down"), Vector("arrowdown", "s"))
+    assert(!s.keys.contains("fly"))
+    assertEquals(Settings.read("name=\u0007\u0001").name, "You")
+    assertEquals(Settings.read("name=a=b").name, "a=b")
+  }
+
+  test("the names of the keys") {
+    assertEquals(Settings.key(" "), "space")
+    assertEquals(Settings.key("ArrowUp"), "arrowup")
+    assertEquals(Settings.key("W"), "w")
+    assertEquals(Settings.label("space"), "Space")
+    assertEquals(Settings.label("w"), "W")
+    assertEquals(Settings.label("arrowleft"), "\u2190")
+    assertEquals(Settings.label("enter"), "Enter")
+  }
+
+  test("the shapes: 20, and the default one first") {
+    assertEquals(PlayerLook.Shapes.length, 20)
+    assertEquals(PlayerLook.Shapes.distinct.length, 20)
+    assertEquals(PlayerLook.Shapes.head, "normal")
+  }
