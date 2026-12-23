@@ -6,7 +6,7 @@ import scala.scalajs.js
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.media.{Pack, SoundFiles}
-import org.bruchez.olivier.xblast.sim.SoundEvent
+import org.bruchez.olivier.xblast.sim.{Display, SoundEvent}
 
 /** Plays the sounds of the original with Web Audio, like its sound server does: a mono sound goes
   * left or right with its position, a stereo sound plays as it is.
@@ -54,7 +54,8 @@ final class Audio(sounds: Pack):
     val ctx = context
     if ctx != null && ctx.state == "running" then
       for event <- events do
-        if !event.play then stop(event.sound)
+        if !event.play then
+          if event.sound == Display.StopAllSounds then stopAll() else stop(event.sound)
         else
           for
             file <- SoundFiles.table.lift(event.sound)

@@ -28,17 +28,17 @@ final class LocalGame(
   private val bots = new Bots(randomSeed())
 
   private val levelNames = levels.names.filter(_.endsWith(".xal"))
+  private var levelFile = ""
   private var game: Game = nextGame(None)
-  // frames left to show the result of a level, 0 while the level is played
-  private var pause = 0
-  private var banner = ""
+  // before the level, the level itself, then the winners who jump
+  private var phase = Intro
   private var paused = false
   private var last = js.Date.now()
 
   keys.onFirstKey = () => audio.unlock()
   keys.onKey = {
-    case "p" => paused = !paused
-    case "n" => if pause == 0 then endLevel(skipped = true)
+    case "p" => if phase == Playing then paused = !paused
+    case "n" => if phase == Playing then endLevel()
     case _   => ()
   }
   painter.players(Vector.tabulate(Players)(PlayerLook.defaults))
@@ -60,32 +60,50 @@ final class LocalGame(
   private def nextGame(previous: Option[Game]): Game =
     val (name, level) = randomLevel()
     painter.level(level.blocks)
-    status.textContent = s"${level.name} (${name.stripSuffix(".xal")})"
-    previous.fold(new Game(level, setup, randomSeed()))(_.next(level, randomSeed()))
+    levelFile = name.stripSuffix(".xal")
+    status.textContent = "Space or Enter to start"
+    val next = previous.fold(new Game(level, setup, randomSeed()))(_.next(level, randomSeed()))
+    next.levelIntro()
+    next
 
-  private def endLevel(skipped: Boolean): Unit =
+  /** The level is over: the result, then the winners jump until the player goes on. */
+  private def endLevel(): Unit =
     game.result()
-    val team = game.storeResult()
-    val winner = game.players.indexWhere(p => p.team == team && team != PlayerConst.TeamNoWinner)
-    banner =
-      if skipped then "Next level"
-      else if winner < 0 then "Draw"
-      else s"${Names(winner)} wins"
-    pause = if skipped then 10 else ResultFrames
-    audio.stopAll()
+    game.levelEnd(game.storeResult())
+    audio.play(game.display.sounds)
+    phase = Result
+    paused = false
+    status.textContent = "Space or Enter for the next level"
 
-  /** One frame of the game. */
+  /** One frame. */
   private def step(): Unit =
-    if pause > 0 then
-      pause -= 1
-      if pause == 0 then
-        banner = ""
-        game = nextGame(Some(game))
-    else
-      val actions = bots.actions(game, _ != Human).updated(Human, keys.action())
-      game.step(actions)
-      audio.play(game.display.sounds)
-      if game.finished then endLevel(skipped = false)
+    val mine = keys.action()
+    val confirm = (mine & Keys.BombBit) != 0
+    phase match
+      case Intro =>
+        if confirm then
+          phase = Playing
+          status.textContent = s"${game.level.name} ($levelFile)"
+      case Playing =>
+        if !paused then
+          val actions = bots.actions(game, _ != Human).updated(Human, mine)
+          game.step(actions)
+          audio.play(game.display.sounds)
+          if game.finished then endLevel()
+      case Result =>
+        game.animateWinner()
+        if confirm then
+          audio.stopAll()
+          game = nextGame(Some(game))
+          phase = Intro
+
+  /** The lines over the map: the level before it starts, or the pause. */
+  private def banner: Vector[String] =
+    if phase == Intro then
+      val level = game.level
+      Vector(level.name, s"created by ${level.author}", level.hint).filter(_.trim.nonEmpty)
+    else if paused then Vector("Pause")
+    else Vector.empty
 
   private def tick(): Unit =
     val now = js.Date.now()
@@ -93,18 +111,19 @@ final class LocalGame(
     var due = math.min(((now - last) / FrameMillis).toInt, 4)
     if due > 0 then
       last = if due == 4 then now else last + due * FrameMillis
-      if !paused then
-        while due > 0 do
-          step()
-          due -= 1
+      while due > 0 do
+        step()
+        due -= 1
       painter.paint(game.display, frame)
-      screen.show(frame, painter.texts(game.display), if paused then "Pause" else banner)
+      screen.show(frame, painter.texts(game.display), banner)
     dom.window.requestAnimationFrame(_ => tick())
 
   /** For tests in the browser: where the players are. */
   private def debug(): js.Any =
     js.Dynamic.literal(
       gameTime = game.gameTime,
+      phase = phase,
+      message = game.resultMessage,
       audio = audio.state,
       sounds = audio.started,
       players = js.Array(game.players.toSeq.map { p =>
@@ -124,8 +143,10 @@ object LocalGame:
   val Names: Vector[String] = Vector("You", "Norbert", "Rodi", "Harald")
   val FrameMillis = 50.0
 
-  /** how long the result of a level stays, in frames */
-  val ResultFrames = 50
+  // the phases of a level
+  val Intro = 0
+  val Playing = 1
+  val Result = 2
 
   /** [info] gameMode: the letter S, a game of single players */
   val SingleMode: Int = 1 << 6

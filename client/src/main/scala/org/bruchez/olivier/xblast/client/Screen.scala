@@ -41,9 +41,9 @@ final class Screen(canvas: dom.html.Canvas, texture: Pixels | Null):
     else ctx.createPattern(canvasOf(texture), "repeat").asInstanceOf[js.Any]
 
   /** @param banner
-    *   a line of text over the middle of the map, or an empty text
+    *   lines of text over the middle of the map, the first one bigger; or none
     */
-  def show(frame: Frame, texts: Seq[TextLine], banner: String): Unit =
+  def show(frame: Frame, texts: Seq[TextLine], banner: Seq[String]): Unit =
     var i = 0
     val data = frame.data
     while i < data.length do
@@ -65,9 +65,11 @@ final class Screen(canvas: dom.html.Canvas, texture: Pixels | Null):
       ctx.fillText(line.text, line.x + line.w / 2.0, line.y + line.h / 2.0 + 1 - origin)
       ctx.restore()
     if banner.nonEmpty then
-      val y = Painter.PixH / 2
-      ctx.fillStyle = "rgba(0, 0, 0, 0.6)"
-      ctx.fillRect(0, y - 40, Painter.Width, 80)
+      val height = 64 + 34 * (banner.length - 1)
+      val top = (Painter.PixH - height) / 2
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)"
+      ctx.fillRect(0, top, Painter.Width, height)
       ctx.fillStyle = "#ffd700"
-      ctx.font = "bold 36px Helvetica, Arial, sans-serif"
-      ctx.fillText(banner, Painter.Width / 2.0, y)
+      for (line, i) <- banner.zipWithIndex do
+        ctx.font = s"bold ${if i == 0 then 36 else 20}px Helvetica, Arial, sans-serif"
+        ctx.fillText(line, Painter.Width / 2.0, top + (if i == 0 then 32 else 40 + 34 * i), 920)
