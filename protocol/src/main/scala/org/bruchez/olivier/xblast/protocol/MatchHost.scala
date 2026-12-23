@@ -115,10 +115,13 @@ final class MatchHost(
     val time = game.gameTime
     var out = Vector[ServerMessage](Frames(time, actions))
     if game.finished then
+      // the state at the end of the level is always checked: by the clients, and by whoever
+      // plays the match again later
+      val check = Check(time, game.state.hash)
       game.result()
       val end = LevelEnd(game.storeResult())
-      out :+= end
-      past = past ++ levelStart ++ Vector(Frames(1, levelActions.toVector), end)
+      out = out :+ check :+ end
+      past = past ++ levelStart ++ Vector(Frames(1, levelActions.toVector), check, end)
       levelStart = None
       levelActions.clear()
       state = MatchPhase.Ended
