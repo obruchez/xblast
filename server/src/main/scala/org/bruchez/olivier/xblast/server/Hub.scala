@@ -116,6 +116,24 @@ final class Hub(
   def away: Int = named.values.count(_.connection.isEmpty)
 
   def roomCount: Int = rooms.size
+
+  // what happened since the start, for the log of the server: numbers only
+  private var matchesStarted = 0
+  private var accountsMade = 0
+  private var loginsRefused = 0
+
+  /** For the log of the server: what the hub does now, and what happened since its start. No name
+    * and no address.
+    */
+  def status: Hub.Status =
+    Hub.Status(
+      sessions.size,
+      rooms.size,
+      matches,
+      matchesStarted,
+      accountsMade,
+      loginsRefused
+    )
   def matches: Int = rooms.values.count(_.running.nonEmpty)
 
   private def send(session: Session, message: ServerMessage): Unit =
@@ -234,13 +252,16 @@ final class Hub(
       case None          => refuse(session, "this server has no accounts")
       case Some(service) =>
         val key = name.toLowerCase
-        if create && taken(name) then refuse(session, "somebody has this name already")
+        if create && taken(name) then
+          loginsRefused += 1
+          refuse(session, "somebody has this name already")
         else
           session.pending = true
           if create then making += key
           service.login(name, password, create) { result =>
             if create then making -= key
             session.pending = false
+            if result.isLeft then loginsRefused += 1 else if create then accountsMade += 1
             // the connection can be gone by now
             if session.connection.exists(sessions.get(_).exists(_ eq session)) then
               result match
@@ -435,6 +456,7 @@ final class Hub(
     }
 
   private def start(room: Room): Unit =
+    matchesStarted += 1
     val humans = room.players
     val settings = room.settings
     val bots = math.min(settings.bots, Protocol.MaxPlayers - humans.length)
@@ -583,6 +605,28 @@ final class Hub(
         }
 
 object Hub:
+  /** @param connections
+    *   the connections now
+    * @param rooms
+    *   the rooms now
+    * @param playing
+    *   the rooms with a match now
+    * @param matches
+    *   the matches since the start
+    * @param accounts
+    *   the accounts made since the start
+    * @param refused
+    *   the logins refused since the start
+    */
+  final case class Status(
+      connections: Int,
+      rooms: Int,
+      playing: Int,
+      matches: Int,
+      accounts: Int,
+      refused: Int
+  )
+
   val MaxConnections = 200
   val MaxRooms = 50
 

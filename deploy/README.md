@@ -46,8 +46,11 @@ the server without going through the proxy, as here.
 - The pages run only the code and the styles of the server itself (`Content-Security-Policy`),
   and cannot be shown inside another page.
 - The passwords are kept as argon2id hashes, in a table of their own.
-- The server writes no address of a client in its log. The example for Caddy writes no access
-  log either.
+- The server writes no address and no name of a client in its log. The example for Caddy
+  writes no access log either. Every 10 minutes, if something changed, the log gets one line
+  of numbers (`docker compose logs`): the connections, rooms and matches of now, and the
+  matches, new accounts, refused logins and refused connections since the start. Many refused
+  logins or connections in a short time are what an attack looks like.
 - There is no page for the administrator. The accounts are managed from the command line.
 
 ## The accounts

@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 import java.nio.file.Path
 import java.time.Duration
 import java.util.concurrent.{CompletableFuture, Executors, ScheduledExecutorService, TimeUnit}
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
 
 import org.eclipse.jetty.server.{Handler, HttpConfiguration, HttpConnectionFactory, Request}
 import org.eclipse.jetty.server.{Response, Server, ServerConnector}
@@ -39,6 +39,10 @@ final class NetServer(hub: Hub, config: NetServer.Config):
 
   private val limiter = new AddressLimiter(config.perAddress, config.newPerMinute)
   private val policy = contentPolicy(config.origins)
+  // the connections that were refused before they opened: another site, or too many of an address
+  private val turnedAway = new AtomicLong
+  private var ticks = 0L
+  private var written = ""
 
   /** The address that a request comes from. Behind a proxy, it is the last address of
     * `X-Forwarded-For`: the one that the proxy saw itself.
@@ -148,12 +152,14 @@ final class NetServer(hub: Hub, config: NetServer.Config):
             val origin = request.getHeaders.get("Origin")
             if config.origins.nonEmpty && (origin == null || !config.origins.contains(origin))
             then
+              turnedAway.incrementAndGet()
               Response.writeError(request, response, callback, 403)
               null
             else
               val from = address(request)
               if limiter.allow(from) then new Endpoint(from)
               else
+                turnedAway.incrementAndGet()
                 Response.writeError(request, response, callback, 429)
                 null
         )
@@ -209,10 +215,19 @@ final class NetServer(hub: Hub, config: NetServer.Config):
   def start(): Unit =
     server.start()
     // a failure must not stop the clock of the hub
-    val frame: Runnable = () =>
-      try hub.tick()
-      catch case e: Throwable => log.error("the hub failed", e)
     val pace = config.tickMillis.toLong
+    val each = math.max(1L, StatusSeconds * 1000L / math.max(1L, pace))
+    val frame: Runnable = () =>
+      try
+        hub.tick()
+        ticks += 1
+        // a line in the log from time to time, when something changed
+        if ticks % each == 0 then
+          val line = statusLine(hub.status, turnedAway.get)
+          if line != written then
+            written = line
+            log.info(line)
+      catch case e: Throwable => log.error("the hub failed", e)
     loop.scheduleAtFixedRate(frame, pace, pace, TimeUnit.MILLISECONDS)
 
   def stop(): Unit =
@@ -282,6 +297,15 @@ object NetServer:
 
   /** a connection that says nothing for this long is closed (the clients send a ping in time) */
   val IdleSeconds = 30
+
+  /** how often the log gets a line about what the server does, if something changed */
+  val StatusSeconds = 600
+
+  /** The line of the log: numbers only, no name and no address. */
+  def statusLine(status: Hub.Status, turnedAway: Long): String =
+    s"now: ${status.connections} connections, ${status.rooms} rooms, ${status.playing} matches; " +
+      s"since the start: ${status.matches} matches, ${status.accounts} new accounts, " +
+      s"${status.refused} logins refused, $turnedAway connections refused"
 
   /** the messages of one client that can wait for the hub */
   val MaxWaiting = 200

@@ -412,3 +412,21 @@ class AccountsSuite extends munit.FunSuite:
     assert(f.accounts.store.login("Ann", password).isLeft)
     assert(!ann.closed)
   }
+
+  test("the numbers for the log of the server") {
+    val f = new Fixture
+    assertEquals(f.hub.status, Hub.Status(0, 0, 0, 0, 0, 0))
+    val ann = member(f.hub, "Ann")
+    val bea = member(f.hub, "Bea")
+    // the name is taken: a login that is refused
+    val other = login(f.hub, "Ann", true)
+    assert(other.closed)
+    assertEquals(f.hub.status, Hub.Status(2, 0, 0, 0, 2, 1))
+    play(f.hub, RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0), ann, bea)(_ => ())
+    assertEquals(f.hub.status, Hub.Status(2, 0, 0, 1, 2, 1))
+    assertEquals(
+      NetServer.statusLine(f.hub.status, 7),
+      "now: 2 connections, 0 rooms, 0 matches; since the start: 1 matches, 2 new accounts, " +
+        "1 logins refused, 7 connections refused"
+    )
+  }
