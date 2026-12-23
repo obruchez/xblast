@@ -26,6 +26,7 @@ extern void Oracle_DumpBombs (void);
 #define ORACLE_GUARD 1024
 extern void Oracle_InitMapMemory (void);
 extern void Oracle_InitBombMemory (void);
+extern void Oracle_InitBotMemory (void);
 
 /* configuration of the level: what ConfigLevel computed from the level file */
 extern void Oracle_DumpPlayerConfig (void);

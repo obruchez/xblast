@@ -92,8 +92,10 @@ def series(count, levels_per_series, full, prefix):
         # half of the games in teams; in two games out of three, players leave on the way
         players = "players=6 teams=112233 randompos=1" if i % 2 else "players=4"
         drop = ["", " drop=2:1", " drop=1:0,3:2"][i % 3]
+        # one game in five is played by the bots of the original
+        keys = "input=bots" if i % 5 == 2 else "input=random"
         print(f"out=/out/{name}.trace level={picked[0]} then={','.join(picked[1:])} "
-              f"full={1 if full else 0} seed={seed(name, 's')} {players} lives=2 input=random "
+              f"full={1 if full else 0} seed={seed(name, 's')} {players} lives=2 {keys} "
               f"inputseed={seed(name, 'si')} bombpct=4 specialpct=6 rare=10{drop}{reclives}")
 
 
@@ -129,6 +131,10 @@ def golden():
               f"lives=2 input=random inputseed={seed(name, 'g4i')} bombpct=3")
         print(f"out=/out/{name}.w3.trace level={name} full=1 seed={seed(name, 'g3')} players=3 "
               f"lives=3 input=random inputseed={seed(name, 'g3i')} bombpct=3 quiet=1500")
+    # four games played by the bots of the original
+    for name in GOLDEN[:4]:
+        print(f"out=/out/{name}.b4.trace level={name} full=1 seed={seed(name, 'gb')} players=4 "
+              f"lives=2 input=bots inputseed={seed(name, 'gbi')}")
 
 
 if __name__ == "__main__":

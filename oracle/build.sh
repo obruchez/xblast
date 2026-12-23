@@ -20,11 +20,11 @@ network com browse com_to_server com_listen com_to_client com_stream com_dg_clie
 com_dg_server com_dgram com_query com_browse com_reply com_base net_socket net_tele
 net_dgram central com_newgame com_to_central com_from_central com_central user
 dat_rating cfg_main cfg_level cfg_player cfg_game cfg_control cfg_stat cfg_demo
-cfg_xblast bot chat menu_edit version"
+cfg_xblast chat menu_edit version"
 
 # Files of the original included by a wrapper that adds a dump function
 # (w_NAME.c includes NAME.c), and the files of the oracle itself.
-ORACLE="w_random w_map w_shrink w_bomb w_player w_func null_gui oracle_main"
+ORACLE="w_random w_map w_shrink w_bomb w_player w_func w_bot null_gui oracle_main"
 
 # -O0, no contraction of floating point operations and wrapping integers: the
 # behaviour must not depend on the optimiser.

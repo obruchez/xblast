@@ -14,7 +14,7 @@ plays exactly like the original.
 - `src/oracle_main.c` replaces `xblast.c` (menus, event loop). It plays one level per job.
 - `src/w_random.c`, `w_map.c`, `w_shrink.c`, `w_bomb.c`, `w_player.c` and `w_func.c` each
   include the original file of the same name and add functions that read its `static`
-  variables.
+  variables. `w_bot.c` includes `bot.c` and gives its tables a fixed place in memory.
 - Everything is built in a Debian container (`Dockerfile`, `build.sh`) with
   `-O0 -fwrapv -ffp-contract=off`, so that the result does not depend on the optimiser.
 
@@ -151,7 +151,8 @@ Not in the state:
 - `kexplMaze` in `map.c`: written but never read;
 - the level configuration: it does not change during a level, so it is written once,
   in the `C` record;
-- the memory of the bots.
+- the memory of the bots. What the bots choose is in the trace: the action bytes of each
+  frame.
 
 ## Memory around the tables
 
@@ -182,7 +183,20 @@ game can write outside them:
 
 On the 1188 original levels, all this changed one game without bots out of 3564
 (`FullPowerRingOFire.t6`: 341 frames in place of 394). It also made the bots crash in two
-more games: they share their memory with `bomb.c`.
+more games: they read the bombs of `bomb.c`.
+
+The bots (`bot.c`) have the same problem, and `w_bot.c` treats it the same way:
+
+- their three tables with one number per square (`laby_perf`, `laby_visit`,
+  `laby_shrink`) are used without a check: a grenade next to the edge, or a level without
+  a wall around it, sends them outside;
+- they copy all the bombs of the game to a table of 100 (`bombes_tmp`);
+- they read `fuse_times[curBombTime]`, where the table has 3 numbers and the index is a
+  time (32, 64 or 128). So the bots of the original never knew the fuse time of their own
+  bombs, and the part that makes "fungus" bombs grow in their forecast never runs.
+
+With zeros around these tables, the bots do not crash any more: the 1290 games of four bots
+of the sweep all end. About one game of bots in ten changed.
 
 ## Test levels
 
@@ -207,12 +221,22 @@ three, and the Scala code does something simple in their place:
 
 - **The random generator uses doubles** (Marsaglia and Zaman). All its values are multiples
   of 2^-24, so the same operations give the same bits in C, on the JVM and in JavaScript.
-- **The bots are not part of the simulation.** They call `rand()` of the C library and keep
-  their own memory. A trace records the actions they chose, and this is enough to replay it.
-- **The bots of the original can crash**: `TryItAndSee`, `TitleBombenhagel` and
-  `emperorofmouls` with four bots stop with a segmentation fault in `calc_laby_perf`
-  (`bot.c`), and so do the bots on about ten test levels. On the original levels, the game
-  logic itself never crashed.
+- **The bots are not part of the rules.** They only give keys, like a player: a trace
+  records the actions they chose, and this is enough to replay it. They call `rand()` of
+  the C library, not the generator of the game. The Scala code has the same bots
+  (`Bots.scala`) and the same `rand()` (`LibcRand.scala`, the generator of glibc): in every
+  game of bots of the sweep and of the series, they choose the same keys as the original at
+  every frame.
+- **A bot scales its random numbers through a `float`**: `(float) rand () / (RAND_MAX +
+  1.0)`. The number loses its low bits, and the result can be the upper bound itself. Two
+  of these lines multiply after the cast to `int`, so they give 0 almost always.
+- **All the bots of a game share their memory**, and a part of it is never reset: the
+  direction chosen last, a counter, what was written around the tables. So a bot depends on
+  what the other bots did, and on the levels played before.
+- **The bots of the original could crash**: before their tables got a fixed place,
+  `TryItAndSee`, `TitleBombenhagel` and `emperorofmouls` with four bots stopped with a
+  segmentation fault in `calc_laby_perf` (`bot.c`), and so did the bots on about ten test
+  levels. On the original levels, the game logic itself never crashed.
 - No level refused a game with 2, 3, 4 or 6 players (the numbers used by the sweep).
 - **The start of a level has a few surprises**, all kept by the Scala code:
   - the tables that turn a word of a level file into a number are searched from the top,
@@ -257,20 +281,21 @@ three, and the Scala code does something simple in their place:
 
 ## Reference results
 
-- `golden/`: 32 full traces on 16 levels, chosen to cover as many shrink types, extras,
+- `golden/`: 36 full traces on 16 levels, chosen to cover as many shrink types, extras,
   special keys and bomb types as possible. Each level has a game of 4 players with random
-  inputs and a game of 3 "walkers" who only start to bomb when the level shrinks.
+  inputs and a game of 3 "walkers" who only start to bomb when the level shrinks. Four
+  levels also have a game of 4 bots.
 - `sweep.sums`: frames, winning team, final hash, hash of the level configuration and hash
   of the state before the first frame, for five games on each of the 1188 original levels
   and of the 102 test levels: two players with random inputs (`r2`), four bots (`b4`), six
   players in three teams (`t6`), three walkers (`w3`) and five players who also use the
-  rare keys (`k5`). 6435 results and 15 crashes: 14 games with bots, and the game of the
-  test levels that stops in the display code.
+  rare keys (`k5`). 6449 results and one crash: the game of the test levels that stops in
+  the display code.
 - `golden-series/`: 12 full traces, three games of four levels. In two of them, players
-  leave on the way.
+  leave on the way; bots play the third one.
 - `series.sums`: the same numbers as `sweep.sums`, for 300 games of six levels (4 players,
   or 6 players in three teams, with the rare keys; in two games out of three, one or two
-  players leave on the way). One game in four has a level that starts with the choice of
+  players leave on the way; bots play one game in five). One game in four has a level that starts with the choice of
   the bomb type, after a test level with another default bomb. 1796 results and one crash
   (the display code again, in the third level of a game).
 

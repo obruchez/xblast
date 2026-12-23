@@ -713,6 +713,7 @@ main (int argc, char *argv[])
 
 	Oracle_InitMapMemory ();
 	Oracle_InitBombMemory ();
+	Oracle_InitBotMemory ();
 	InitConfig ();
 	if (!Socket_Init ()) {
 		return 1;
