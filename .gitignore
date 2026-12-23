@@ -1,0 +1,17 @@
+# oracle binary, built in the container
+/oracle/build/
+
+# sbt, Scala
+target/
+.bsp/
+.metals/
+.bloop/
+.vscode/
+.idea/
+project/project/
+project/metals.sbt
+node_modules/
+*.class
+*.tasty
+*.log
+.DS_Store
