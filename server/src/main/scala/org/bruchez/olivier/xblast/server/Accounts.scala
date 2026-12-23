@@ -24,6 +24,9 @@ trait Accounts:
       answer: Either[String, Account] => Unit
   ): Unit
 
+  /** Another password for an account: see `AccountStore.changePassword`. */
+  def changePassword(name: String, old: String, fresh: String)(answer: Option[String] => Unit): Unit
+
   /** A match ended: see `AccountStore.record`. */
   def record(players: Vector[(Long, Int)], replay: Option[String], levels: Int)(
       answer: Vector[RankChange] => Unit
@@ -92,6 +95,19 @@ final class AccountService(store: AccountStore, inHub: Runnable => Unit)
             names.add(AccountStore.key(name))
             list = None
           result
+        finally waiting.decrementAndGet()
+      }(answer)
+
+  def changePassword(name: String, old: String, fresh: String)(
+      answer: Option[String] => Unit
+  ): Unit =
+    // two hashes: this waits in the same line as the logins
+    if waiting.incrementAndGet() > MaxWaiting then
+      waiting.decrementAndGet()
+      answer(Some(Busy))
+    else
+      later[Option[String]](Some(Busy)) {
+        try store.changePassword(name, old, fresh)
         finally waiting.decrementAndGet()
       }(answer)
 

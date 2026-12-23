@@ -332,7 +332,23 @@ final class Hub(
             room.settings = settings
             sendAll(room, room.state)
         }
-      case (Start, _)          => owned(session).foreach(start)
+      case (Start, _)                               => owned(session).foreach(start)
+      case (ChangePassword(old, fresh), Some(name)) =>
+        (accounts, session.account) match
+          case (Some(service), Some(_)) =>
+            // a password is work to check: one at a time, and not many in a row
+            if session.pending || session.asks < AskTicks * AskBurst then
+              fail(session, "too many questions: wait a moment")
+            else
+              session.asks = 0
+              session.pending = true
+              service.changePassword(name, old, fresh) { problem =>
+                session.pending = false
+                problem match
+                  case Some(why) => fail(session, why)
+                  case None      => send(session, PasswordChanged)
+              }
+          case _ => fail(session, "only a player with an account has a password")
       case (SetLevel(text), _) =>
         // a level is work to read: a few at once, then one per second
         if session.asks < AskTicks then fail(session, "too many questions: wait a moment")

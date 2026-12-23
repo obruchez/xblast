@@ -32,6 +32,11 @@ class AccountsSuite extends munit.FunSuite:
     ): Unit =
       val result = if create then store.register(name, password) else store.login(name, password)
       later(() => answer(result))
+    def changePassword(name: String, old: String, fresh: String)(
+        answer: Option[String] => Unit
+    ): Unit =
+      val problem = store.changePassword(name, old, fresh)
+      later(() => answer(problem))
     def record(players: Vector[(Long, Int)], replay: Option[String], levels: Int)(
         answer: Vector[RankChange] => Unit
     ): Unit =
@@ -374,4 +379,36 @@ class AccountsSuite extends munit.FunSuite:
     assert(!news.exists(_.isInstanceOf[Ranked]))
     assertEquals(f.accounts.store.games("Ann", 10), Vector.empty)
     assertEquals(f.accounts.store.standings(10).map(_.points), Vector(1000, 1000))
+  }
+
+  test("a player with an account takes another password") {
+    val f = new Fixture
+    val ann = member(f.hub, "Ann")
+    val fresh = "another password"
+    // a guest has no password
+    val cid = guest(f.hub, "Cid")
+    cid.news()
+    cid.say(ChangePassword(password, fresh))
+    assertEquals(
+      cid.news(),
+      Vector[ServerMessage](Failed("only a player with an account has a password"))
+    )
+    ann.news()
+    // the password of now must be right, and the new one must be a password
+    ann.say(ChangePassword("not the password", fresh))
+    assertEquals(ann.news(), Vector[ServerMessage](Failed(AccountStore.WrongLogin)))
+    for _ <- 0 until Hub.AskTicks * Hub.AskBurst do f.hub.tick()
+    ann.news()
+    ann.say(ChangePassword(password, "short"))
+    assert(ann.news().exists(_.isInstanceOf[Failed]))
+    for _ <- 0 until Hub.AskTicks * Hub.AskBurst do f.hub.tick()
+    ann.news()
+    ann.say(ChangePassword(password, fresh))
+    assertEquals(ann.news(), Vector[ServerMessage](PasswordChanged))
+    // not again at once
+    ann.say(ChangePassword(fresh, password))
+    assertEquals(ann.news(), Vector[ServerMessage](Failed("too many questions: wait a moment")))
+    assert(f.accounts.store.login("Ann", fresh).isRight)
+    assert(f.accounts.store.login("Ann", password).isLeft)
+    assert(!ann.closed)
   }

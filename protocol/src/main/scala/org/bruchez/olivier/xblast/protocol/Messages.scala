@@ -188,6 +188,9 @@ enum ClientMessage:
   /** asks for the last games of a player with an account: `Games` */
   case AskGames(name: String)
 
+  /** A player with an account takes another password: `PasswordChanged`, or `Failed`. */
+  case ChangePassword(old: String, fresh: String)
+
   /** The first player of a room gives a level for its matches: the text of a level file, one byte
     * per character. An empty text: the levels of the game again.
     */
@@ -231,6 +234,9 @@ enum ServerMessage:
 
   /** the ranking list: the official rankings first, the best first */
   case Standings(list: Vector[Standing])
+
+  /** the account of the client has the password that it asked for */
+  case PasswordChanged
 
   /** The room plays a level that one of its players gave, with this name; or the levels of the game
     * again, if the name is empty.

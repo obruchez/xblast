@@ -29,6 +29,7 @@ class CodecSuite extends munit.FunSuite:
     ClientMessage.Login(1, 1, "a", "", false),
     ClientMessage.AskStandings,
     ClientMessage.AskGames("Ann"),
+    ClientMessage.ChangePassword("correct horse", "battery staple \u00e9\u20ac"),
     ClientMessage.SetLevel(""),
     ClientMessage.SetLevel("[info]\nname=Caf\u00e9\n"),
     ClientMessage.SetLevel("x" * Protocol.MaxLevelText),
@@ -72,6 +73,7 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.Ranked(Vector(RankChange("Ann", 1000, 1024), RankChange("Bob", 1000, 976))),
     ServerMessage.Ranked(Vector.empty),
     ServerMessage.Games("Ann", Vector.empty),
+    ServerMessage.PasswordChanged,
     ServerMessage.RoomLevel(""),
     ServerMessage.RoomLevel("My level"),
     ServerMessage.LevelText(Protocol.OwnLevel, "[info]\nname=Caf\u00e9\n"),
@@ -248,7 +250,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(20)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(21)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)

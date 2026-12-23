@@ -43,6 +43,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var myName = ""
   private var lobby: Option[LobbyState] = None
   private var room: Option[RoomState] = None
+  // the form for another password is shown
+  private var changing = false
   // the name of the level that the first player gave to the room, if the room has one
   private var ownLevel: Option[String] = None
   private var game: Option[OnlineGame] = None
@@ -307,6 +309,10 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         render()
       case RoomLevel(name) =>
         ownLevel = Option.when(name.nonEmpty)(name)
+        render()
+      case PasswordChanged =>
+        changing = false
+        notice = "The password is changed."
         render()
       case Standings(list) =>
         standings = Some(list)
@@ -579,6 +585,44 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       table.appendChild(tr)
     root.appendChild(table)
 
+  private def secret(name: String, complete: String): dom.html.Input =
+    val field = element("input").asInstanceOf[dom.html.Input]
+    field.`type` = "password"
+    field.size = 12
+    field.maxLength = Protocol.MaxPassword
+    field.name = name
+    field.setAttribute("autocomplete", complete)
+    field
+
+  /** The fields for another password of the account. */
+  private def passwordForm(): dom.html.Element =
+    val form = element("form").asInstanceOf[dom.html.Form]
+    form.className = "fields"
+    val old = secret("password", "current-password")
+    val fresh = secret("new-password", "new-password")
+    val now = element("label", "Password now ")
+    now.appendChild(old)
+    val next = element("label", "New password ")
+    next.appendChild(fresh)
+    val change = element("button", "Change").asInstanceOf[dom.html.Button]
+    change.`type` = "submit"
+    val cancel = element("button", "Cancel").asInstanceOf[dom.html.Button]
+    cancel.`type` = "button"
+    cancel.onclick = _ =>
+      changing = false
+      render()
+    form.onsubmit = event =>
+      event.preventDefault()
+      if old.value.isEmpty then notice = "Give the password of the account."
+      else if fresh.value.length < Protocol.MinPassword then
+        notice = s"A password has ${Protocol.MinPassword} characters or more."
+      else
+        notice = ""
+        send(ChangePassword(old.value, fresh.value))
+      render()
+    Seq(element("b", "Password"), now, next, change, cancel).foreach(form.appendChild)
+    form
+
   /** The fields for the name and the password of an account. */
   private def accountForm(): dom.html.Element =
     val form = element("form").asInstanceOf[dom.html.Form]
@@ -650,7 +694,20 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
         s", ${a.points} points$games"
       }
-      root.appendChild(row(title, element("span", s"You are $myName$points$speed")))
+      val me = element("span", s"You are $myName$points$speed")
+      if account.isEmpty || changing then root.appendChild(row(title, me))
+      else
+        root.appendChild(
+          row(
+            title,
+            me,
+            button("Change the password") {
+              changing = true
+              render()
+            }
+          )
+        )
+      if account.nonEmpty && changing then root.appendChild(passwordForm())
       room match
         case Some(state) => showRoom(state)
         case None        => showLobby()

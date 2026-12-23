@@ -126,6 +126,10 @@ object Codec:
       case ClientMessage.SetLevel(text) =>
         w.u8(13)
         w.text(text)
+      case ClientMessage.ChangePassword(old, fresh) =>
+        w.u8(14)
+        w.string(old)
+        w.string(fresh)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
@@ -145,7 +149,12 @@ object Codec:
         case 11 => ClientMessage.AskStandings
         case 12 => ClientMessage.AskGames(name(r))
         case 13 => ClientMessage.SetLevel(r.text())
-        case _  => bad("unknown message")
+        case 14 =>
+          ClientMessage.ChangePassword(
+            r.string(Protocol.MaxPassword),
+            r.string(Protocol.MaxPassword)
+          )
+        case _ => bad("unknown message")
     }
 
   private def name(r: Reader): String =
@@ -281,6 +290,8 @@ object Codec:
         w.u8(16)
         w.u8(list.length)
         list.foreach(writeStanding(w, _))
+      case ServerMessage.PasswordChanged =>
+        w.u8(21)
       case ServerMessage.RoomLevel(name) =>
         w.u8(19)
         w.string(name)
@@ -364,6 +375,7 @@ object Codec:
           if lines > Protocol.MaxStandings then bad("too many lines")
           ServerMessage.Standings(Vector.fill(lines)(readStanding(r)))
         case 19 => ServerMessage.RoomLevel(r.string(Protocol.MaxLevelName))
+        case 21 => ServerMessage.PasswordChanged
         case 20 => ServerMessage.LevelText(r.string(Protocol.MaxLevelName), r.text())
         case 18 =>
           val player = name(r)

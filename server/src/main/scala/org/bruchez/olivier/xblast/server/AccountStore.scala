@@ -196,6 +196,21 @@ final class AccountStore(
       true
     }
 
+  /** The owner of an account takes another password. The password of now is checked like a login: a
+    * wrong one counts as one, and after a few of them the account waits.
+    *
+    * @return
+    *   what is wrong, if the password is not changed
+    */
+  def changePassword(name: String, old: String, fresh: String): Option[String] =
+    Passwords.problem(fresh).orElse {
+      login(name, old) match
+        case Left(why) => Some(why)
+        case Right(_)  =>
+          setPassword(name, fresh)
+          None
+    }
+
   /** For the administrator: the account and its games go away. False if there is no such account.
     */
   def delete(name: String): Boolean =

@@ -88,6 +88,9 @@ the room: its matches are then played on it, and do not count for the ranking.
 To run the server on a machine of your own, in a container with as few rights as possible
 and behind a reverse proxy, see `deploy/README.md`.
 
+A player with an account can take another password ("Change the password"): the server asks
+for the password of now. A player who forgot the password asks the administrator.
+
 There is no page for the administrator of a server. The accounts are managed from the
 command line, also while the server runs:
 
