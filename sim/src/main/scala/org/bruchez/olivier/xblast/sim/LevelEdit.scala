@@ -111,6 +111,29 @@ object LevelEdit:
     val counts = "23456".map(c => if c - '0' <= math.max(players, 2) then c else '-')
     set(text, "info", "gameMode", s"${kept('R')}$counts${"STDL".map(kept)}")
 
+  /** The numbers of a level file, with what a level of somebody can say there. The limits are wide:
+    * a level of the original gives 100 bombs, another one a range of 200. They are there so that a
+    * level cannot make the game count for ever.
+    */
+  val Numbers: Vector[(String, String, Int, Int)] = Vector(
+    ("player", "bombs", 0, 255),
+    ("player", "range", 0, 255),
+    ("player", "specialBombs", 0, 255),
+    ("player", "reclives", 0, 9),
+    ("bombs", "nastyRange", 0, 255),
+    ("bombs", "nastyGentle", 0, 100),
+    ("bombs", "nastyCeil", 0, 255),
+    ("bombs", "nextNasty", 0, 1000),
+    ("map", "probBomb", -200, 200),
+    ("map", "probRange", -200, 200),
+    ("map", "probVirus", -200, 200),
+    ("map", "probSpecial", -200, 200),
+    ("map", "probHidden", -200, 200),
+    ("map", "slowMotionBurst", 0, 1000),
+    ("scrambleDraw", "numBlocks", 0, MazeW * MazeH),
+    ("scrambleDel", "numBlocks", 0, MazeW * MazeH)
+  )
+
   /** What is wrong with a level that somebody made: nothing, for a level that can be played.
     *
     * The rules are stricter than the game itself. A level of the original passes all of them.
@@ -133,6 +156,12 @@ object LevelEdit:
           // wall and walk out of it
           for ((x, y), player) <- starts.take(level.playersAllowed).zipWithIndex do
             if x >= MazeW || y >= MazeH then out += s"player ${player + 1} starts outside the map"
+          val file = IniFile.parse(text)
+          for
+            (section, key, low, high) <- Numbers
+            number <- file.section(section).flatMap(_.int(key))
+            if number < low || number > high
+          do out += s"[$section] $key must be between $low and $high"
           // the original stops on these: see docs/plan.md
           val bombs = Vector(
             "default" -> level.defaultBomb,

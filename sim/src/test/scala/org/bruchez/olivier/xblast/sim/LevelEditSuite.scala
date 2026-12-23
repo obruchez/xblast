@@ -137,3 +137,26 @@ class LevelEditSuite extends munit.FunSuite:
       LevelConfig.parse(Empty).toOption.get.blocks
     )
   }
+
+  test("the numbers of a level have limits") {
+    assertEquals(
+      problems(set(Empty, "player", "range", "100000")),
+      Vector("[player] range must be between 0 and 255")
+    )
+    assertEquals(
+      problems(set(set(Empty, "player", "bombs", "-1"), "map", "probBomb", "2000000000")),
+      Vector(
+        "[player] bombs must be between 0 and 255",
+        "[map] probBomb must be between -200 and 200"
+      )
+    )
+    assertEquals(
+      problems(set(set(Empty, "player", "range", "200"), "player", "bombs", "100")),
+      Vector.empty
+    )
+    // a number of the file that is not a number is what the game takes it for
+    assertEquals(problems(set(Empty, "player", "specialBombs", "many")), Vector.empty)
+    for (section, key, low, high) <- Numbers do
+      assert(problems(set(Empty, section, key, (high + 1).toString)).nonEmpty, key)
+      assert(problems(set(Empty, section, key, (low - 1).toString)).nonEmpty, key)
+  }

@@ -2,6 +2,8 @@ package org.bruchez.olivier.xblast.server
 
 import scala.collection.mutable
 
+import org.slf4j.LoggerFactory
+
 import org.bruchez.olivier.xblast.protocol.*
 import org.bruchez.olivier.xblast.sim.{GameSetup, LevelEdit, Rules}
 
@@ -94,6 +96,8 @@ final class Hub(
         settings,
         running.nonEmpty
       )
+
+  private val log = LoggerFactory.getLogger(classOf[Hub])
 
   // the connections, in the order in which they came
   private val sessions = mutable.LinkedHashMap.empty[Connection, Session]
@@ -478,12 +482,22 @@ final class Hub(
       session.away += 1
       if session.away > GraceTicks then forget(session)
     for room <- rooms.values.toVector; running <- room.running do
-      running.host.tick().foreach(sendAll(room, _))
+      // a match that fails is stopped: the other rooms go on
+      val failed =
+        try
+          running.host.tick().foreach(sendAll(room, _))
+          false
+        catch
+          case e: Exception =>
+            log.error("a match failed", e)
+            true
       running.age += 1
       running.quiet += 1
       // a match that nobody plays, or that never ends, does not stay for ever
       val stop =
-        if running.quiet > IdleTicks then Some("the match was stopped: nobody played for 5 minutes")
+        if failed then Some("the match was stopped: the server could not go on with it")
+        else if running.quiet > IdleTicks then
+          Some("the match was stopped: nobody played for 5 minutes")
         else if running.age > maxMatchTicks then Some("the match was stopped: it was too long")
         else None
       for reason <- stop do

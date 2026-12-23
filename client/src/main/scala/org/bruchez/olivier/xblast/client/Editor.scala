@@ -161,12 +161,18 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
     text.flatMap(LevelEdit.value(_, section, key)).getOrElse("")
 
   /** A field for one value of the level file. */
-  private def input(section: String, key: String, size: Int, number: Boolean): dom.html.Input =
+  private def input(
+      section: String,
+      key: String,
+      size: Int,
+      number: Boolean,
+      most: Int = 255
+  ): dom.html.Input =
     val field = element("input").asInstanceOf[dom.html.Input]
     field.`type` = if number then "number" else "text"
     if number then
       field.min = "0"
-      field.max = "64"
+      field.max = most.toString
     else
       field.size = size
       field.maxLength = 60
@@ -319,12 +325,15 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
           )
           root.appendChild(
             row(
-              element("span", "Chances out of 64 that a block hides:"),
-              labelled("a bomb", input("map", "probBomb", 3, number = true)),
-              labelled("a range", input("map", "probRange", 3, number = true)),
-              labelled("an illness", input("map", "probVirus", 3, number = true)),
-              labelled("the special extra", input("map", "probSpecial", 3, number = true)),
-              labelled("a hidden bomb", input("map", "probHidden", 3, number = true))
+              element("span", "Chances in percent that a block hides:"),
+              labelled("a bomb", input("map", "probBomb", 3, number = true, most = 100)),
+              labelled("a range", input("map", "probRange", 3, number = true, most = 100)),
+              labelled("an illness", input("map", "probVirus", 3, number = true, most = 100)),
+              labelled(
+                "the special extra",
+                input("map", "probSpecial", 3, number = true, most = 100)
+              ),
+              labelled("a hidden bomb", input("map", "probHidden", 3, number = true, most = 100))
             )
           )
           val players = element("select").asInstanceOf[dom.html.Select]
