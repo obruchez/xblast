@@ -14,6 +14,7 @@ object Levels:
   /** The 1188 original levels, and the test levels of oracle/testlevels.py. */
   val levelDirs: Vector[Path] = Vector(Paths.get("assets", "levels"), Paths.get("oracle", "levels"))
   val goldenDir: Path = Paths.get("oracle", "golden")
+  val goldenSeriesDir: Path = Paths.get("oracle", "golden-series")
   val sweepSums: Path = Paths.get("oracle", "sweep.sums")
 
   /** The names of all the levels, sorted. */

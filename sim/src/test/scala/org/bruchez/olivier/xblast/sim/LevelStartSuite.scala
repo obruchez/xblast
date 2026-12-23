@@ -6,7 +6,8 @@ package org.bruchez.olivier.xblast.sim
 class LevelStartSuite extends munit.FunSuite:
 
   test("the reference data are there") {
-    assertEquals(ReferenceData.levels.size, 16)
+    // 16 levels for the single games, 12 more for the games of several levels
+    assertEquals(ReferenceData.levels.size, 28)
     assertEquals(ReferenceData.games.length, 64)
   }
 

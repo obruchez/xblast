@@ -21,9 +21,10 @@ lazy val sim = crossProject(JVMPlatform, JSPlatform)
       val base = (ThisBuild / baseDirectory).value
       TestData.generate(
         (Test / sourceManaged).value,
-        base / "assets" / "levels",
+        Seq(base / "assets" / "levels", base / "oracle" / "levels"),
         base / "oracle" / "sweep.sums",
-        base / "oracle" / "golden"
+        base / "oracle" / "golden",
+        base / "oracle" / "golden-series"
       )
     }.taskValue
   )

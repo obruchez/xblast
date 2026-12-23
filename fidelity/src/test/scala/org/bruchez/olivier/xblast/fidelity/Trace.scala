@@ -21,8 +21,19 @@ final case class Trace(
     start: TraceState,
     frames: Vector[TraceFrame],
     lastTeam: Int,
-    end: TraceState
+    end: TraceState,
+    stored: Option[(Int, TraceState)]
 ):
+  /** The players get the lives that the level recommends, if it does. */
+  def useRecLives: Boolean = header.get("reclives").contains("1")
+
+  /** In a game of several levels: the place of this level, from 0. */
+  def index: Int = header.get("index").map(_.toInt).getOrElse(0)
+
+  /** In a game of several levels: the players who leave the game just before this level. */
+  def dropped: Vector[Int] =
+    header.getOrElse("dropped", "").split(',').toVector.filter(_.nonEmpty).map(_.toInt)
+
   def level: String = header("level")
   def seed: Int = java.lang.Long.parseLong(header("seed")).toInt
   def players: Int = header("players").toInt
@@ -93,6 +104,7 @@ object Trace:
     var start: TraceState = null
     var end: TraceState = null
     var lastTeam = 0
+    var stored: Option[(Int, TraceState)] = None
     val frames = Vector.newBuilder[TraceFrame]
     while buf.hasRemaining do
       val kind = buf.get().toChar
@@ -107,6 +119,9 @@ object Trace:
         case 'E' =>
           lastTeam = buf.getInt()
           end = state(full)
+        case 'R' =>
+          val team = buf.getInt()
+          stored = Some((team, state(full)))
         case other => sys.error(s"$path: unknown record '$other'")
     require(config != null && start != null && end != null, s"$path: incomplete trace")
     Trace(
@@ -117,5 +132,6 @@ object Trace:
       start,
       frames.result(),
       lastTeam,
-      end
+      end,
+      stored
     )

@@ -137,6 +137,10 @@ final class Bombs(game: Game):
     arm(0, 1, BoDown, 0x15, 0x14, 0x11)
 
   /** DelExplosion: the end of a bomb. */
+  /** DeleteAllExplosions: the end of a level. */
+  private[sim] def deleteAllExplosions(): Unit =
+    while exploList != null do delExplosion(exploList.nn)
+
   private def delExplosion(bomb: Bomb): Unit =
     val owner = bomb.player
     if owner != null then

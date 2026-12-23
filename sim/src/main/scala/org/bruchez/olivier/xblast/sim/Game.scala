@@ -17,8 +17,8 @@ import Geom.*
   * @param turnStep
   *   the "turn step" option of the players, 0 by default
   * @param choiceDefaultBomb
-  *   the default bomb type of the level played before, 0 for the first level: the original uses it
-  *   for the start extra "choicebombtype"
+  *   for the first level of a game: the default bomb type that the start extra "choicebombtype"
+  *   begins with. The original uses the one of the level played before, and 0 at first
   */
 final case class GameSetup(
     teams: Vector[Int],
@@ -38,13 +38,27 @@ object GameSetup:
   /** A game without teams. */
   def apply(numPlayers: Int, lives: Int): GameSetup = GameSetup(Vector.fill(numPlayers)(0), lives)
 
-/** One level being played: the whole state of the game. */
-final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
+/** One level being played: the whole state of the game.
+  *
+  * @param previous
+  *   the level that the same players played just before, if this is not the first level of their
+  *   game: the players keep their victories, and a few other things stay (see `next`)
+  */
+final class Game(
+    val level: LevelConfig,
+    val setup: GameSetup,
+    seed: Int,
+    private[sim] val previous: Option[Game] = None
+):
 
   require(setup.numPlayers >= 1 && setup.numPlayers <= MaxPlayer)
 
   val rng: Rng = Rng.seeded(seed)
-  val players: Array[Player] = Array.tabulate(setup.numPlayers)(new Player(_))
+
+  /** The same players from the first level of a game to the last one. */
+  val players: Array[Player] = previous match
+    case Some(game) => game.players
+    case None       => Array.tabulate(setup.numPlayers)(new Player(_))
   val map: MapState = new MapState(this)
   val bombs: Bombs = new Bombs(this)
   val logic: PlayerLogic = new PlayerLogic(this)
@@ -54,7 +68,8 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
   // oracle writes the first one in the state.
   private var shrinkPtr = 0
   private val shrinkPtr1 = 0
-  private var soundFlipflop = true
+  // the original never resets the first flag: it goes on from one level to the next
+  private var soundFlipflop: Boolean = previous.forall(_.soundFlipflop)
   private var playShrink = true
 
   /** The number of the frame played last; 0 before the first one. */
@@ -63,7 +78,7 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
   /** How many teams are still in the game. */
   var numActive: Int = 0
 
-  initPlayers()
+  if previous.isEmpty then initPlayers()
   configLevelPlayers()
   map.configLevel()
   welcomePlayers()
@@ -86,8 +101,32 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
   def finished: Boolean =
     !(gameTime < GameTime && numActive > 0 && (numActive > 1 || bombs.numberOfExplosions != 0))
 
+  /** The next level of the same game, with the same players. To call after `result` and
+    * `storeResult`.
+    */
+  def next(level: LevelConfig, seed: Int): Game =
+    // FinishLevel: the bombs that are left go away, and each one still blasts the blocks next
+    // to it. The map of the next level starts from this one (see MapState).
+    bombs.deleteAllExplosions()
+    new Game(level, setup, seed, Some(this))
+
+  /** The player leaves the game for good, between two levels (UpdatePlayerLink of the server of the
+    * original, for a player whose connection is lost).
+    */
+  def drop(player: Int): Unit =
+    val ps = players(player)
+    ps.inActive = 1
+    ps.lives = 0
+
+  /** The second LevelResult of the original, after `result`: counts the victory of the winning
+    * team. Gives this team, or TeamNoWinner.
+    */
+  def storeResult(): Int = levelResult(store = true)
+
   /** LevelResult: ends the level and gives the team that won, or TeamNoWinner. */
-  def result(): Int =
+  def result(): Int = levelResult(store = false)
+
+  private def levelResult(store: Boolean): Int =
     var lastTeam = PlayerConst.TeamNoWinner
     var numWinners = 0
     var i = 0
@@ -102,10 +141,12 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
         else if lastTeam != PlayerConst.TeamLocalAsync && lastTeam != ps.team then
           lastTeam = PlayerConst.TeamLocalAsync
       i += 1
-    // with several winners of one team, the original draws who says the winning message
     if gameTime < GameTime - 1 && lastTeam != PlayerConst.TeamNoWinner &&
-      lastTeam != PlayerConst.TeamLocalAsync && numWinners != 1
-    then rng.number(numWinners)
+      lastTeam != PlayerConst.TeamLocalAsync
+    then
+      if store then players.foreach(ps => if ps.team == lastTeam then ps.victories += 1)
+      // with several winners of one team, the original draws who says the winning message
+      if numWinners != 1 then rng.number(numWinners)
     lastTeam
 
   /** GameTurn */
@@ -334,7 +375,9 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
       ps.frogger = has(LfFrogger)
       if LfChoice == flags then
         // the first bomb type with a name, from the default bomb of the level played before
-        ps.choiceBombType = logic.choiceBombFrom(setup.choiceDefaultBomb)
+        ps.choiceBombType = logic.choiceBombFrom(
+          previous.fold(setup.choiceDefaultBomb)(_.level.defaultBomb)
+        )
       else ps.choiceBombType = BombType.Count
       i += 1
 

@@ -15,10 +15,19 @@ final class MapState(game: Game):
   private val ExtraSize = MazeW * MazeH
   private val MazeBase = MapState.Guard
   private val ExtraBase = MazeBase + MazeSize
-  private val mem = new Array[Int](MapState.Guard + MazeSize + ExtraSize + MapState.Guard)
+  //
+  // The original keeps this memory from one level to the next. A new level sets the squares
+  // of its map one after the other; a bomb that the map puts on a square looks at the squares
+  // next to it, and those that are not set yet still hold the map of the level before. What
+  // the game wrote around the map stays too.
+  private val before: Option[MapState] = game.previous.map(_.map)
+  private val mem: Array[Int] = before match
+    case Some(map) => map.mem.clone()
+    case None      => new Array[Int](MapState.Guard + MazeSize + ExtraSize + MapState.Guard)
 
-  private var explMaze = new Array[Int](MazeW * MazeH)
-  private var oldExplMaze = new Array[Int](MazeW * MazeH)
+  private var explMaze: Array[Int] = new Array[Int](MazeW * MazeH)
+  private var oldExplMaze: Array[Int] = new Array[Int](MazeW * MazeH)
+  // the original draws the map before the first frame, and this clears the two flags
   private var explDirty = 0
   private var explOldDirty = 0
 

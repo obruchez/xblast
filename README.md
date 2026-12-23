@@ -33,14 +33,17 @@ This needs sbt, a JDK (17 or later) and Node.js (for the tests in JavaScript). T
 read the reference results in `oracle/`; they do not need Docker. Docker is only needed
 to run the oracle again.
 
-The tests replay the 32 reference games of `oracle/golden/` frame by frame, on the JVM and
-in JavaScript. To replay the 6435 games of the sweep too (about 15 seconds), and to see
-which lines of the rules these games use:
+The tests replay the 32 reference games of `oracle/golden/` and the three games of four
+levels of `oracle/golden-series/` frame by frame, on the JVM and in JavaScript. To replay
+the 6435 games of the sweep and the 300 games of six levels too (about 20 seconds), and to
+see which lines of the rules these games use:
 
 ```sh
-oracle/sweep.sh /tmp/sweep                      # needs Docker, a few minutes
-XBLAST_SWEEP_DIR=/tmp/sweep sbt fidelity/test
-XBLAST_SWEEP_DIR=/tmp/sweep sbt clean coverage fidelity/test simJVM/coverageReport
+oracle/sweep.sh /tmp/sweep                      # needs Docker, about 15 minutes
+oracle/series.sh /tmp/series                    # needs Docker, about 2 minutes
+export XBLAST_SWEEP_DIR=/tmp/sweep XBLAST_SERIES_DIR=/tmp/series
+sbt fidelity/test
+sbt clean coverage fidelity/test simJVM/coverageReport
 ```
 
 ## Fidelity
