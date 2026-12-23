@@ -19,6 +19,10 @@ import org.bruchez.olivier.xblast.sim.Rules
   *
   * Everything that comes from the server is shown as text, never as a piece of the page.
   *
+  * When the connection is lost, the page connects again by itself a few times: with the token of
+  * the server, the player is back in the room and in the match. The token stays in the storage of
+  * the tab, so loading the page again does the same.
+  *
   * @param name
   *   the name of the player, from the settings
   * @param onMatch
@@ -40,6 +44,16 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var game: Option[OnlineGame] = None
   private var notice = ""
   private var delay: Option[Int] = None
+  // the secret that gives this player its place back, from the last Welcome
+  private var token = 0L
+  // the server said hello since the visitor asked for a connection
+  private var known = false
+  // the visitor, or the server, wants the connection to end
+  private var over = false
+  private var attempts = 0
+  // the match was asked again, and how often in this match
+  private var resyncing = false
+  private var resyncs = 0
   // the room of the link that brought the visitor here
   private var wanted: Option[String] = Online.roomOf(dom.window.location.hash)
 
@@ -64,19 +78,49 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     for s <- socket if s.readyState == dom.WebSocket.OPEN do
       s.send(byteArray2Int8Array(Codec.encode(message)).buffer)
 
+  private def remember(): Unit =
+    try
+      if token == 0 then dom.window.sessionStorage.removeItem(Online.StorageKey)
+      else dom.window.sessionStorage.setItem(Online.StorageKey, s"$token $myName")
+    catch case _: Throwable => ()
+
+  /** The token of this tab, if it was given for this name. */
+  private def remembered(mine: String): Long =
+    try
+      Option(dom.window.sessionStorage.getItem(Online.StorageKey))
+        .map(_.split(" ", 2))
+        .collect { case Array(number, name) if name == mine => number.toLongOption.getOrElse(0L) }
+        .getOrElse(0L)
+    catch case _: Throwable => 0L
+
+  /** Nothing is left of the connection. */
+  private def reset(): Unit =
+    socket = None
+    welcomed = false
+    known = false
+    lobby = None
+    room = None
+    delay = None
+    attempts = 0
+    game.foreach(_.stop())
+    game = None
+
   private def connect(): Unit =
-    val mine = name()
+    val mine = if known then myName else name()
     if !Protocol.validName(mine) then
       notice = "This name cannot be used with others: letters, digits, spaces and _ . - only."
       render()
     else
-      notice = ""
+      if !known then
+        notice = ""
+        token = remembered(mine)
+      over = false
       myName = mine
       val location = dom.window.location
       val scheme = if location.protocol == "https:" then "wss://" else "ws://"
       val s = new dom.WebSocket(s"$scheme${location.host}/ws")
       s.binaryType = "arraybuffer"
-      s.onopen = _ => send(Hello(Protocol.Version, Rules.Version, mine))
+      s.onopen = _ => send(Hello(Protocol.Version, Rules.Version, mine, token))
       s.onmessage = event =>
         event.data match
           case buffer: ArrayBuffer =>
@@ -90,52 +134,85 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         if socket.contains(s) then
           socket = None
           welcomed = false
-          lobby = None
-          room = None
           delay = None
-          game.foreach(_.stop())
-          game = None
-          if notice.isEmpty then notice = "There is no connection to the server."
+          if known && !over && attempts < Online.Attempts.length then
+            // the connection was lost: the room and the match stay on the screen meanwhile
+            notice = "The connection is lost. Trying again..."
+            dom.window.setTimeout(
+              () => if socket.isEmpty && !over then connect(),
+              Online.Attempts(attempts)
+            )
+            attempts += 1
+          else
+            reset()
+            if notice.isEmpty || notice.startsWith("The connection is lost") then
+              notice = "There is no connection to the server."
           render()
       socket = Some(s)
       render()
 
   private def disconnect(): Unit =
     notice = "You left."
+    over = true
+    token = 0
+    remember()
+    // out of the room first: the server does not keep the place
+    send(Leave)
     socket.foreach(_.close())
 
   private def receive(message: ServerMessage): Unit =
     message match
-      case Welcome(_, _) =>
+      case Welcome(_, _, secret) =>
         welcomed = true
+        known = true
+        attempts = 0
+        resyncing = false
+        token = secret
+        remember()
+        if notice.startsWith("The connection is lost") then notice = ""
         wanted.foreach(code => send(Enter(code)))
         wanted = None
         render()
       case Refused(reason) =>
         notice = s"The server says: $reason."
+        over = true
         render()
       case Failed(reason) =>
         notice = s"The server says: $reason."
         render()
       case m: LobbyState =>
+        // only somebody who is in no room gets this
         lobby = Some(m)
-        if room.isEmpty then render()
+        room = None
+        game.foreach(_.stop())
+        game = None
+        render()
       case m: RoomState =>
         room = Some(m)
         // the match is over: its last picture stays until something else takes the screen
-        if !m.playing then game.foreach(_.stop())
+        if !m.playing then
+          game.foreach(_.stop())
+          resyncs = 0
         render()
       case m: MatchStart =>
         onMatch()
         game.foreach(_.stop())
         notice = ""
+        resyncing = false
         game = Some(new OnlineGame(stage, level, m, send))
         toGame()
         render()
       case Pong(time) =>
         delay = Some(math.max(0, (js.Date.now() % Online.Day).toInt - time))
         render()
-      case other => game.foreach(_.receive(other))
+      case other =>
+        for g <- game do
+          g.receive(other)
+          // this page lost its way in the match: the server can send the match again
+          if g.problem.nonEmpty && !resyncing && resyncs < Online.MaxResyncs then
+            resyncing = true
+            resyncs += 1
+            send(Resync)
 
   // ---- the page ----
 
@@ -260,7 +337,9 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private def render(): Unit =
     root.replaceChildren()
     val title = element("b", "With others")
-    if socket.isEmpty then
+    if socket.isEmpty && known then
+      root.appendChild(row(title, element("span", s"You are $myName"), button("Give up")(giveUp())))
+    else if socket.isEmpty then
       root.appendChild(row(title, button(s"Connect as ${name()}")(connect())))
       for code <- wanted do
         root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
@@ -276,20 +355,45 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       line.className = "notice"
       root.appendChild(line)
 
+  /** The visitor does not want to wait for the connection to come back. */
+  private def giveUp(): Unit =
+    over = true
+    token = 0
+    remember()
+    reset()
+    notice = "There is no connection to the server."
+    render()
+
   locally {
     render()
+    // for tests in the browser: the connection is lost
+    dom.window.asInstanceOf[js.Dynamic].xblastCut =
+      (() => socket.foreach(_.close())): js.Function0[Unit]
+    // the page was loaded again in the middle of something: back to it
+    if wanted.isEmpty && remembered(name()) != 0 then connect()
     // a ping from time to time: the answer shows the delay, and the connection is not closed
     dom.window.setInterval(
       () => if welcomed then send(Ping((js.Date.now() % Online.Day).toInt)),
       Online.PingMillis
     )
     // the name on the button follows the settings
-    dom.window.setInterval(() => if socket.isEmpty then render(), 2000)
+    dom.window.setInterval(() => if socket.isEmpty && !known then render(), 2000)
   }
 
 object Online:
   val PingMillis = 5000.0
   val Day = 86400000.0
+
+  /** how long to wait before each new try to connect, in milliseconds: 20 seconds in all, less than
+    * the time for which the server keeps the place
+    */
+  val Attempts: Vector[Double] = Vector(300, 700, 1500, 2500, 5000, 10000)
+
+  /** how often this page asks for the same match again */
+  val MaxResyncs = 3
+
+  /** in the storage of the tab: the token and the name of the player */
+  val StorageKey = "xblast.session"
 
   /** The room code in the part of the address after `#`, if there is one. */
   def roomOf(hash: String): Option[String] =
