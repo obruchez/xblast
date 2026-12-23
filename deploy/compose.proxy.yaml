@@ -1,0 +1,22 @@
+# For a reverse proxy that runs in a container too. The proxy and the game share a Docker network
+# that has nothing else in it and no way out to the Internet. Make it once:
+#
+#   docker network create --internal xblast-proxy
+#
+# Then start the game with both files:
+#
+#   docker compose -f deploy/compose.yaml -f deploy/compose.proxy.yaml up -d --build
+#
+# and give the same network to the container of the proxy (see README.md). The proxy reaches the
+# game as xblast:8787.
+services:
+  xblast:
+    # no port on the machine: only the proxy reaches the server
+    ports: !reset []
+    networks: !override
+      - proxy
+
+networks:
+  proxy:
+    name: xblast-proxy
+    external: true

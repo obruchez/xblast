@@ -4,6 +4,7 @@
 xblast.example.org {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
+	# if Caddy runs in a container (see compose.proxy.yaml): reverse_proxy xblast:8787
 	reverse_proxy 127.0.0.1:8787
 
 	# no list of who came from where

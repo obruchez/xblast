@@ -16,3 +16,6 @@ node_modules/
 *.log
 .DS_Store
 __pycache__/
+
+# the name of the site of a server (see deploy/README.md)
+deploy/.env

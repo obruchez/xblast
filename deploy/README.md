@@ -8,6 +8,7 @@ copy it there yourself.
 
 - `Dockerfile`: the image, from the files that `sbt server/dist` writes into `target/dist`.
 - `compose.yaml`: the container, with as few rights as possible.
+- `compose.proxy.yaml`: what changes when the reverse proxy runs in a container too.
 - `Caddyfile.example`: an example for Caddy as the reverse proxy.
 - `backup.sh`: a copy of the accounts and of the replays, for a daily cron job.
 
@@ -16,7 +17,8 @@ copy it there yourself.
 1. Choose a name for the site, for example `xblast.example.org`, and point it to the machine.
    A name of its own is better than a path of another site: the pages of the other site then
    cannot touch the game, and the other way around.
-2. Write this name in `compose.yaml` (`XBLAST_ORIGINS`) and in the configuration of the proxy.
+2. Write this name in a file `deploy/.env`, as `XBLAST_ORIGINS=https://xblast.example.org`,
+   and in the configuration of the proxy.
 3. Build and start:
 
    ```sh
@@ -28,8 +30,44 @@ copy it there yourself.
    the client in `X-Forwarded-For`. Caddy and nginx (`$proxy_add_x_forwarded_for`) do both.
 5. Open the site in a browser.
 
-The server listens on `127.0.0.1:8787` of the machine only. If the proxy is a container too,
-remove `ports` from `compose.yaml` and put the proxy and the server in one Docker network.
+The server listens on `127.0.0.1:8787` of the machine only.
+
+### A proxy that runs in a container
+
+A proxy in a container cannot reach `127.0.0.1` of the machine. Give the proxy and the game a
+Docker network of their own. The game then has no port on the machine, sees no other
+container, and cannot open a connection to the Internet:
+
+```sh
+docker network create --internal xblast-proxy
+docker compose -f deploy/compose.yaml -f deploy/compose.proxy.yaml up -d --build
+```
+
+In the compose file of the proxy, add the network to the service of the proxy, next to the
+networks that it has already, and declare it:
+
+```yaml
+services:
+  caddy:
+    networks:
+      - xblast-proxy
+
+networks:
+  xblast-proxy:
+    external: true
+```
+
+The proxy reaches the game as `xblast:8787`. Use the two files also for the other commands
+(`logs`, `exec`, `down`); `backup.sh` does it when `XBLAST_COMPOSE` says so (see below).
+
+### Building on another machine
+
+The image has no compiled code of its own: only Java files. Run `sbt server/dist` where sbt
+is, copy `target/dist` and `deploy` to the server with the same layout, and build there:
+
+```sh
+rsync -aR target/dist deploy SERVER:xblast/
+```
 
 `XBLAST_PROXY=1` tells the server to trust `X-Forwarded-For`. Use it only when nobody can reach
 the server without going through the proxy, as here.
@@ -67,6 +105,12 @@ The other commands are `games NAME`, `password NAME` (the new password is asked 
 
 ```sh
 deploy/backup.sh /var/backups/xblast
+```
+
+With a proxy in a container, say which compose files are used:
+
+```sh
+XBLAST_COMPOSE="-f deploy/compose.yaml -f deploy/compose.proxy.yaml" deploy/backup.sh /var/backups/xblast
 ```
 
 This writes `accounts-DAY.db` and `replays-DAY.tar.gz`, and keeps the last 14 days. To go back

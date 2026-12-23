@@ -3,7 +3,11 @@
 #   sbt server/dist
 #   docker compose -f deploy/compose.yaml up -d --build
 #
-# Change the name of the site below first.
+# Give the name of the site first: a file ".env" next to this one with the line
+#
+#   XBLAST_ORIGINS=https://xblast.example.org
+#
+# If the proxy runs in a container too, see compose.proxy.yaml.
 services:
   xblast:
     image: xblast-server:local
@@ -27,7 +31,7 @@ services:
 
     environment:
       # the site of the game: only its pages may connect
-      XBLAST_ORIGINS: "https://xblast.example.org"
+      XBLAST_ORIGINS: "${XBLAST_ORIGINS:-https://xblast.example.org}"
       # the address of a client is the one that the proxy gives
       XBLAST_PROXY: "1"
 

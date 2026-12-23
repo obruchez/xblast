@@ -11,7 +11,8 @@ set -eu
 to=${1:?usage: backup.sh DIRECTORY}
 here=$(cd "$(dirname "$0")" && pwd)
 day=$(date +%Y-%m-%d)
-compose="docker compose -f $here/compose.yaml"
+# XBLAST_COMPOSE: the compose files of the server, if they are not compose.yaml alone
+compose="docker compose ${XBLAST_COMPOSE:--f $here/compose.yaml}"
 
 mkdir -p "$to"
 $compose exec -T xblast rm -f /data/backup.db
