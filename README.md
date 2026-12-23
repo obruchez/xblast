@@ -18,7 +18,7 @@ exactly the same gameplay as the original.
 | `reference/` | source code of XBlast TNT 2.10.4, not modified |
 | `assets/levels/` | the 1188 original levels |
 | `oracle/` | the original game compiled without display: it records the state of every frame, to check the port against it |
-| `sim/` | the rules of the game in Scala, for the JVM and the browser (in progress) |
+| `sim/` | the rules of the game in Scala, for the JVM and the browser |
 | `fidelity/` | tests that compare `sim/` with the traces of the oracle |
 | `tools/` | scripts that write Scala code from the original source |
 | `docs/` | plan |
@@ -32,6 +32,16 @@ sbt test
 This needs sbt, a JDK (17 or later) and Node.js (for the tests in JavaScript). The tests
 read the reference results in `oracle/`; they do not need Docker. Docker is only needed
 to run the oracle again.
+
+The tests replay the 32 reference games of `oracle/golden/` frame by frame. To replay the
+4749 games of the sweep too (about 10 seconds), and to see which lines of the rules these
+games use:
+
+```sh
+oracle/sweep.sh /tmp/sweep                      # needs Docker, a few minutes
+XBLAST_SWEEP_DIR=/tmp/sweep sbt fidelity/test
+XBLAST_SWEEP_DIR=/tmp/sweep sbt clean coverage fidelity/test simJVM/coverageReport
+```
 
 ## Fidelity
 

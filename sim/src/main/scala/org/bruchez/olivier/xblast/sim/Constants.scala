@@ -12,6 +12,13 @@ object Geom:
   val MazeH = 13
   val MaxPlayer = 6
 
+  /** Size of the level in pixels. */
+  val PixW = MazeW * BlockWidth
+  val PixH = MazeH * BlockHeight
+
+  /** Frames a player takes to die. */
+  val DeadTime = 8
+
   /** Length of a level in frames: 60 * 48 + 8. */
   val GameTime = 2888
 
@@ -113,6 +120,23 @@ object BombTime:
   val BombVx = 2 * Geom.BaseX
   val BombVy = 2 * Geom.BaseY
   val MaxBombAnime = 17
+  val BombStunX = 4 * Geom.BaseX
+  val BombStunY = 4 * Geom.BaseY
+
+  /** BOMB_SEARCH_X and BOMB_SEARCH_Y: 2.5 squares */
+  val BombSearchX = 160
+  val BombSearchY = 120
+
+  /** one bomb out of 32 goes wrong, and waits 2 to 6 fuse times more */
+  val BombErrorProb = 32
+  val BombDelay = 5
+
+  /** BMBurnOut: the directions where an explosion is finished */
+  val BoRight = 1
+  val BoLeft = 2
+  val BoUp = 4
+  val BoDown = 8
+  val BoTotal = 15
   val HauntNone = 0
   val HauntFast = 10
   val HauntSlow = 35
@@ -210,10 +234,45 @@ object PlayerFlags:
   /** The original only looks at the low 22 bits: (0xffffff) >> 2. */
   val Mask = 0xffffff >> 2
 
-/** Other numbers of player.h and sprite.h. */
+/** Other numbers of player.h, player.c and sprite.h. */
 object PlayerConst:
   val NewInvincible = 64
+  val ExtraInvincible = 160
+  val ExtraInvisible = 256
+  val ExtraGhostTime = 256
+  val ExtraThroughTime = 64
   val ExtraElectrifyCount = 4
+  val TeleportTime = 20
+  val StunTime = 16
+  val SmellyTime = 30
+  val DaleifTime = 5
+  val BonusEvil = 2 * ExtraInvisible
+  val IllDeathTime = Geom.GameTime / 8
+  val StepHori = Geom.BaseX
+  val StepVert = Geom.BaseY
+  val MaxRange = 10
+  val IllTime = 256
+  val IllX = 4 * Geom.BaseX
+  val IllY = 5 * Geom.BaseY
+  val JunkieIllTime = IllTime
+  val JunkieStunTime = 12
+  val JunkieTime1 = 360
+  val JunkieTime2 = 210
+  val JunkieTime3 = 60
+
+  /** distance from the edge of a square where a player meets a bomb, in steps */
+  val BombStep = 2
+
+  /** MAX_ILL: the number of values of BMHealth. A random illness is "1 + random(MAX_ILL)", so it
+    * can be MAX_ILL itself: an illness without any effect.
+    */
+  val MaxIll = 11
   val AbortNone = 0
+  val AbortTrue = 1
+  val AbortCancel = 2
   val SpmUnmapped = 0
   val SpmMapped = 1 << 1
+
+  /** network.h: nobody won, or several teams are left */
+  val TeamNoWinner = 255
+  val TeamLocalAsync = 254

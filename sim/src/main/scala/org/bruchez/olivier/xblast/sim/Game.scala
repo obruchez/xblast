@@ -14,6 +14,8 @@ import Geom.*
   *   use the number of lives that the level recommends, if it has one
   * @param welcomeMessages
   *   how many players have a welcome message: the original draws one random number for each
+  * @param turnStep
+  *   the "turn step" option of the players, 0 by default
   * @param choiceDefaultBomb
   *   the default bomb type of the level played before, 0 for the first level: the original uses it
   *   for the start extra "choicebombtype"
@@ -23,9 +25,14 @@ final case class GameSetup(
     lives: Int,
     useRecLives: Boolean = false,
     welcomeMessages: Int = 0,
-    choiceDefaultBomb: Int = 0
+    choiceDefaultBomb: Int = 0,
+    turnStep: Int = 0
 ):
   def numPlayers: Int = teams.length
+
+  /** How far from the middle of a square a player can still turn back at once (game.c). */
+  def turnX: Int = turnStep * BaseX
+  def turnY: Int = turnStep * BaseY
 
 object GameSetup:
   /** A game without teams. */
@@ -40,16 +47,198 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
   val players: Array[Player] = Array.tabulate(setup.numPlayers)(new Player(_))
   val map: MapState = new MapState(this)
   val bombs: Bombs = new Bombs(this)
+  val logic: PlayerLogic = new PlayerLogic(this)
+  val specials: Specials = new Specials(this)
 
-  // shrink.c: the next step of the shrink
-  private val shrinkPtr = 0
+  // shrink.c: the next step of the shrink. The two sound flags do nothing in the game, but the
+  // oracle writes the first one in the state.
+  private var shrinkPtr = 0
   private val shrinkPtr1 = 0
-  private val soundFlipflop = true
+  private var soundFlipflop = true
+  private var playShrink = true
+
+  /** The number of the frame played last; 0 before the first one. */
+  var gameTime: Int = 0
+
+  /** How many teams are still in the game. */
+  var numActive: Int = 0
 
   initPlayers()
   configLevelPlayers()
   map.configLevel()
   welcomePlayers()
+  numActive = players.filter(_.inActive == 0).map(_.team).distinct.length
+
+  /** Plays one frame.
+    *
+    * @param actions
+    *   one byte for each player, in the format of the original (action.c): bits 0 to 2 for the
+    *   direction, 0x08 for a bomb, 0x10 for the special key
+    */
+  def step(actions: IndexedSeq[Int]): Unit =
+    require(actions.length == players.length)
+    gameTime += 1
+    turn()
+    evalActions(actions)
+    map.clearRedrawMap()
+
+  /** True when the level is over: time is up, or one team at most is left and nothing burns. */
+  def finished: Boolean =
+    !(gameTime < GameTime && numActive > 0 && (numActive > 1 || bombs.numberOfExplosions != 0))
+
+  /** LevelResult: ends the level and gives the team that won, or TeamNoWinner. */
+  def result(): Int =
+    var lastTeam = PlayerConst.TeamNoWinner
+    var numWinners = 0
+    var i = 0
+    while i < players.length do
+      val ps = players(i)
+      if ps.dying != 0 then
+        ps.dying = 0
+        ps.lives -= 1
+      if ps.lives > 0 then
+        numWinners += 1
+        if lastTeam == PlayerConst.TeamNoWinner then lastTeam = ps.team
+        else if lastTeam != PlayerConst.TeamLocalAsync && lastTeam != ps.team then
+          lastTeam = PlayerConst.TeamLocalAsync
+      i += 1
+    // with several winners of one team, the original draws who says the winning message
+    if gameTime < GameTime - 1 && lastTeam != PlayerConst.TeamNoWinner &&
+      lastTeam != PlayerConst.TeamLocalAsync && numWinners != 1
+    then rng.number(numWinners)
+    lastTeam
+
+  /** GameTurn */
+  private def turn(): Unit =
+    logic.doAllPlayers(gameTime)
+    doShrink()
+    doScramble()
+    bombs.doNastyWalls(gameTime)
+    bombs.doBombs()
+    bombs.doExplosions()
+    bombs.igniteBombs()
+    bombs.stunPlayers()
+    logic.infectOtherPlayers()
+    logic.doEvilIll()
+    logic.doJunkie()
+    logic.checkPlayerHit()
+
+  /** DoShrink */
+  private def doShrink(): Unit =
+    val table = level.shrinkTable
+    while gameTime == table(shrinkPtr).time do
+      val s = table(shrinkPtr)
+      map.setMazeBlock(s.x, s.y, s.block)
+      if playShrink then
+        if soundFlipflop then
+          soundFlipflop = false
+          playShrink = false
+        else soundFlipflop = true
+      // a solid block kills the players and removes the bomb
+      if s.block == Tile.Void || s.block == Tile.Block || s.block == Tile.Extra then
+        logic.killPlayerAtGhost(s.block, s.x, s.y)
+        bombs.deleteBombAt(s.x, s.y)
+      shrinkPtr += 1
+    playShrink = true
+
+  /** DoScramble */
+  private def doScramble(): Unit =
+    if gameTime == level.scrambleDraw.time - Scramble.Raise then
+      doSingleScramble(level.scrambleDraw, Tile.BlockRise)
+    else if gameTime == level.scrambleDraw.time then
+      doSingleScramble(level.scrambleDraw, Tile.Block)
+    if gameTime == level.scrambleDel.time then doSingleScramble(level.scrambleDel, Tile.Free)
+
+  /** DoSingleScramble */
+  private def doSingleScramble(scramble: ScrambleData, block: Int): Unit =
+    var y = 0
+    while y < MazeH do
+      val row = scramble.rows(y)
+      if row != 0 then
+        var x = 0
+        while x < MazeW do
+          if (row & (1 << x)) != 0 then
+            map.setMazeBlock(x, y, block)
+            if block != Tile.Free then logic.killPlayerAt(x, y)
+          x += 1
+      y += 1
+
+  /** GameEvalAction: what the keys of the players do. */
+  private def evalActions(actions: IndexedSeq[Int]): Unit =
+    import PlayerConst.*
+    var checkAbort = false
+    var player = 0
+    while player < players.length do
+      val ps = players(player)
+      val value = actions(player)
+      if ps.lives > 0 then
+        // PlayerActionFromByte
+        val suicide = (value & 0x07) == 0x07
+        var dir = (value & 0x07) match
+          case 1 => Dir.Stop
+          case 2 => Dir.Up
+          case 3 => Dir.Left
+          case 4 => Dir.Down
+          case 5 => Dir.Right
+          case _ => Dir.Default
+        val looser = (value & 0xc0) == 0xc0
+        val abort =
+          if looser then AbortNone
+          else if (value & 0xc0) == 0x80 then AbortCancel
+          else if (value & 0xc0) == 0x40 then AbortTrue
+          else AbortNone
+        if suicide && ps.dying == 0 then
+          ps.dying = DeadTime
+          ps.lives = 1
+        if (value & 0x08) != 0 then logic.dropBomb(ps, BombType.Default)
+        if (value & 0x10) != 0 then specials.key(ps)
+        if (value & 0x20) != 0 then ps.laola = 6
+        if looser then ps.looser = 10
+        if abort == AbortCancel then ps.abort = AbortNone
+        else if abort == AbortTrue then
+          ps.abort = AbortTrue
+          checkAbort = true
+        if dir != Dir.Default then
+          if ps.illness == Health.IllReverse then
+            dir = dir match
+              case Dir.Up    => Dir.Down
+              case Dir.Down  => Dir.Up
+              case Dir.Left  => Dir.Right
+              case Dir.Right => Dir.Left
+              case other     => other
+          if ps.illness == Health.IllReverse2 then
+            dir = dir match
+              case Dir.Down  => Dir.Left
+              case Dir.Up    => Dir.Right
+              case Dir.Left  => Dir.Up
+              case Dir.Right => Dir.Down
+              case other     => other
+          ps.dSoll = dir
+          // turn back at once
+          val sideways = dir == Dir.Right || dir == Dir.Left
+          val upDown = dir == Dir.Up || dir == Dir.Down
+          ps.dIst match
+            case Dir.Up =>
+              if (sideways && ps.y % BlockHeight >= BlockHeight - setup.turnY) || dir == Dir.Down
+              then ps.dIst = Dir.Down
+            case Dir.Down =>
+              if (sideways && ps.y % BlockHeight <= setup.turnY) || dir == Dir.Up then
+                ps.dIst = Dir.Up
+            case Dir.Right =>
+              if (upDown && ps.x % BlockWidth <= setup.turnX) || dir == Dir.Left then
+                ps.dIst = Dir.Left
+            case Dir.Left =>
+              if (upDown && ps.x % BlockWidth >= BlockWidth - setup.turnX) || dir == Dir.Right
+              then ps.dIst = Dir.Right
+            case _ => ()
+      player += 1
+    // the level stops when all the players who are alive ask for it
+    if checkAbort && players.forall(ps => ps.lives <= 0 || ps.abort != AbortNone) then
+      players.foreach { ps =>
+        if ps.lives > 0 then
+          ps.lives = 1
+          ps.dying = DeadTime
+      }
 
   /** InitPlayerStat */
   private def initPlayers(): Unit =
@@ -145,9 +334,7 @@ final class Game(val level: LevelConfig, val setup: GameSetup, seed: Int):
       ps.frogger = has(LfFrogger)
       if LfChoice == flags then
         // the first bomb type with a name, from the default bomb of the level played before
-        var h = setup.choiceDefaultBomb
-        while !BombType.hasChoiceName(h) do h = (h + 1) % BombType.Count
-        ps.choiceBombType = h
+        ps.choiceBombType = logic.choiceBombFrom(setup.choiceDefaultBomb)
       else ps.choiceBombType = BombType.Count
       i += 1
 

@@ -61,6 +61,11 @@ final class Player(val index: Int):
   var through = 0
   var phantom = 0
 
+  /** which player's colours the sprite shows (the "swapcolor" extra changes it); display only, so
+    * it is not part of the state of the oracle
+    */
+  var color: Int = index
+
   /** The state, as the oracle writes it. */
   private[sim] def dump(out: StateBuffer): Unit =
     out.put(y)
