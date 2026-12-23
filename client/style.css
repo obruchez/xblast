@@ -19,7 +19,7 @@ p { color: #9a968a; }
 #online p { margin: 8px 0 0; }
 #online b { color: #ffd700; font-weight: normal; }
 #online .notice { color: #ff9a6a; }
-#online a { color: #ffd700; }
+#online a, footer a { color: #ffd700; }
 #online table.ranking { border-collapse: collapse; margin-top: 12px; }
 #online table.ranking th, #online table.ranking td { padding: 2px 16px 2px 0; text-align: left; }
 #online table.ranking th { color: #ffd700; font-weight: normal; }

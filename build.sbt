@@ -136,6 +136,23 @@ lazy val dist =
 
 /** The files of the browser client: the code, the page, and the packs of images, levels and sounds.
   */
+// where the source code of the game is: the page says it (GPL). Change it for a version of your own.
+val sourceUrl = "https://github.com/obruchez/xblast"
+
+/** The commit that the page is built from, as a link: empty if git does not know, or if files were
+  * changed since the commit.
+  */
+def sourceVersion(base: File): String = {
+  import scala.sys.process._
+  def git(args: String*): Option[String] =
+    scala.util.Try(Process("git" +: args, base).!!(ProcessLogger(_ => ())).trim).toOption
+  (git("rev-parse", "HEAD"), git("status", "--porcelain")) match {
+    case (Some(commit), Some("")) if commit.matches("[0-9a-f]{40}") =>
+      s""" (version <a href="$sourceUrl/tree/$commit" rel="noopener">${commit.take(7)}</a>)"""
+    case _ => ""
+  }
+}
+
 def webFiles(optimized: Boolean) = Def.taskDyn {
   val base = (ThisBuild / baseDirectory).value
   val out = target.value / (if (optimized) "web-opt" else "web")
@@ -152,7 +169,11 @@ def webFiles(optimized: Boolean) = Def.taskDyn {
     IO.copyFile(js / "main.js", out / "main.js")
     if (!optimized && (js / "main.js.map").exists)
       IO.copyFile(js / "main.js.map", out / "main.js.map")
-    IO.copyFile(baseDirectory.value / "index.html", out / "index.html")
+    val page = IO
+      .read(baseDirectory.value / "index.html")
+      .replace("@SOURCE@", sourceUrl)
+      .replace("@VERSION@", sourceVersion(base))
+    IO.write(out / "index.html", page)
     IO.copyFile(baseDirectory.value / "style.css", out / "style.css")
     streams.value.log.info(s"Browser client written to $out")
     out

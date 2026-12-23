@@ -128,4 +128,6 @@ the replays stay. Build the image again from time to time also without a change 
 the base image gets security fixes.
 
 XBlast is under the GPL. If the server is open to others, the page must say where the source
-code of this version is.
+code of this version is: the foot of the page has a link to the repository, and to the commit
+when the page is built from files without changes. For a version of your own, change
+`sourceUrl` in `build.sbt`.
