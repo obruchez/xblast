@@ -345,6 +345,7 @@ typedef struct
 	int specialpct;
 	int quiet;
 	int rare;
+	int scene;
 	int reclives;				/* 1: the lives that the level recommends, if it does */
 	char then[1024];			/* the levels played after the first one, with commas */
 	char drop[128];				/* LEVEL:PLAYER with commas: who leaves the game before a level */
@@ -416,6 +417,9 @@ ParseJob (char *line, Job * job)
 		else if (0 == strcmp (tok, "quiet")) {
 			job->quiet = atoi (eq);
 		}
+		else if (0 == strcmp (tok, "scene")) {
+			job->scene = atoi (eq);
+		}
 		else if (0 == strcmp (tok, "rare")) {
 			job->rare = atoi (eq);
 		}
@@ -478,6 +482,7 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 	int i, gameTime, numActive, lastTeam;
 	unsigned seed = job->seed + (unsigned)index;
 	uint64_t h = 0;
+	uint64_t hScene = 14695981039346656037ULL;
 	const char *s;
 
 	/* players who leave the game before this level: as UpdatePlayerLink of game_server.c
@@ -540,6 +545,9 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 	if (job->reclives) {
 		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen, "reclives=1\n");
 	}
+	if (job->scene) {
+		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen, "scene=1\n");
+	}
 	if (series) {
 		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen,
 							   "index=%d\nfirst=%s\nthen=%s\ndropped=%s\n", index, job->level,
@@ -566,6 +574,7 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 	PutU32 (fp, 0);
 	hStart = PutState (fp, job->full);
 	/* the level, frame by frame */
+	Oracle_ClearSounds ();
 	gameTime = 0;
 	do {
 		ClearPlayerAction (action);
@@ -588,6 +597,14 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 		GameUpdateWindow ();
 		CollectState (job->players);
 		h = PutState (fp, job->full);
+		if (job->scene) {
+			/* what the screen shows after this frame */
+			stateLen = 0;
+			Oracle_DumpScene ();
+			PutU8 (fp, 'D');
+			PutU32 (fp, (uint32_t) gameTime);
+			hScene = hScene * 1099511628211ULL ^ PutState (fp, job->full);
+		}
 	} while (gameTime < GAME_TIME && gameTime < job->maxframes &&
 			 numActive > 0 && (numActive > 1 || NumberOfExplosions () != 0));
 	/* result */
@@ -609,9 +626,13 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 	}
 	fclose (fp);
 	rename (part, out);
-	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx config=%016llx start=%016llx%s\n",
+	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx config=%016llx start=%016llx",
 			levelName, gameTime, lastTeam, (unsigned long long)h, (unsigned long long)hConfig,
-			(unsigned long long)hStart, series ? " series" : "");
+			(unsigned long long)hStart);
+	if (job->scene) {
+		printf (" scene=%016llx", (unsigned long long)hScene);
+	}
+	printf ("%s\n", series ? " series" : "");
 	if (series) {
 		/* the levels played before a crash keep their line and their trace */
 		fflush (stdout);

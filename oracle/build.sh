@@ -11,7 +11,7 @@ OBJ=$(mktemp -d)
 
 # Files of the original compiled as they are (everything but the X11, SDL and
 # Windows back ends, and xblast.c, which holds main).
-ORIGINAL="util str_util intro introdat sprite color status action event image
+ORIGINAL="util str_util intro introdat color status action event image
 info ini_file atom scramble demo debug level game_local game_demo game_server
 game_client game menu menu_player menu_level menu_control menu_game menu_network
 menu_extras mi_tool mi_base mi_button mi_color mi_combo mi_cyclic mi_host mi_int
@@ -24,7 +24,7 @@ cfg_xblast chat menu_edit version"
 
 # Files of the original included by a wrapper that adds a dump function
 # (w_NAME.c includes NAME.c), and the files of the oracle itself.
-ORACLE="w_random w_map w_shrink w_bomb w_player w_func w_bot null_gui oracle_main"
+ORACLE="w_random w_map w_shrink w_bomb w_player w_func w_bot w_sprite null_gui oracle_main"
 
 # -O0, no contraction of floating point operations and wrapping integers: the
 # behaviour must not depend on the optimiser.

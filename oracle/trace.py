@@ -33,6 +33,8 @@ class Trace:
                 self.config_schema.append((name, int(off)))
         self.config = None
         self.records = []
+        # what the screen shows after each frame, if the job had scene=1: time -> (hash, values)
+        self.scenes = {}
         pos = 12 + hlen
         while pos < len(data):
             kind = chr(data[pos]); pos += 1
@@ -50,6 +52,8 @@ class Trace:
                 values = struct.unpack_from(f"<{count}i", data, pos); pos += 4 * count
             if kind == "C":
                 self.config = (h, values)
+            elif kind == "D":
+                self.scenes[time] = (h, values)
             else:
                 self.records.append((kind, time, actions, last_team, h, count, values))
 
@@ -103,6 +107,53 @@ def frames(path, name=None):
         print(line)
 
 
+SPRITE_TYPES = {1: "player", 2: "bomb", 3: "text", 4: "icon"}
+
+
+def scene(path, time):
+    """Prints what the screen shows after one frame (trace with scene=1 and full=1)."""
+    t = Trace(path)
+    if time not in t.scenes or t.scenes[time][1] is None:
+        print("no scene with values for this frame")
+        return 1
+    v = list(t.scenes[time][1])
+    pos = 0
+
+    def take(n):
+        nonlocal pos
+        part = v[pos:pos + n]
+        pos += n
+        return part
+
+    print("map (block, or e + explosion):")
+    for y in range(13):
+        row = take(15)
+        print("  " + " ".join(f"e{b - 256:<2d}" if b >= 256 else f"{b:<3d}" for b in row))
+    print("status bar:")
+    for y in range(2):
+        print("  " + " ".join(f"{b:2d}" for b in take(20)))
+    print("time leds: " + "".join(str(b) if b >= 0 else "-" for b in take(60)))
+    for _ in range(take(1)[0]):
+        x, y, w, h, flags, n = take(6)
+        text = bytes(take(n)).decode("latin-1")
+        print(f"text box x={x} y={y} w={w} h={h} flags={flags:#x}: {text!r}")
+    for _ in range(take(1)[0]):
+        kind, mode, x, y, ysort, anime = take(6)
+        line = f"sprite {SPRITE_TYPES.get(kind, kind)} mode={mode} x={x} y={y} ysort={ysort} anime={anime}"
+        if kind in (1, 2):
+            line += f" index={take(1)[0]}"
+        elif kind == 3:
+            w, h, n = take(3)
+            line += f" w={w} h={h} text={bytes(take(max(n, 0))).decode('latin-1')!r}"
+        print(line)
+    for _ in range(take(1)[0]):
+        kind, sound, position = take(3)
+        print(f"sound {'play' if kind else 'stop'} id={sound} position={position}")
+    if pos != len(v):
+        print(f"{len(v) - pos} values left")
+    return 0
+
+
 def diff(path1, path2):
     a, b = Trace(path1), Trace(path2)
     for ra, rb in zip(a.records, b.records):
@@ -135,6 +186,8 @@ if __name__ == "__main__":
         config(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "frames":
         frames(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    elif len(sys.argv) == 4 and sys.argv[1] == "scene":
+        sys.exit(scene(sys.argv[2], int(sys.argv[3])))
     elif len(sys.argv) == 4 and sys.argv[1] == "diff":
         sys.exit(diff(sys.argv[2], sys.argv[3]))
     else:

@@ -10,11 +10,13 @@ plays exactly like the original.
 - The game logic is the C code of `reference/xblast-2.10.4`, **not modified**, with one
   exception about memory (see "Memory around the tables" below).
 - `src/null_gui.c` implements the three interfaces of the original to the machine
-  (`gui.h`, `snd.h`, `socket.h`) with functions that do nothing.
+  (`gui.h`, `snd.h`, `socket.h`) with functions that do nothing, or that only remember
+  what the game asked to draw and to play.
 - `src/oracle_main.c` replaces `xblast.c` (menus, event loop). It plays one level per job.
-- `src/w_random.c`, `w_map.c`, `w_shrink.c`, `w_bomb.c`, `w_player.c` and `w_func.c` each
-  include the original file of the same name and add functions that read its `static`
-  variables. `w_bot.c` includes `bot.c` and gives its tables a fixed place in memory.
+- `src/w_random.c`, `w_map.c`, `w_shrink.c`, `w_bomb.c`, `w_player.c`, `w_func.c` and
+  `w_sprite.c` each include the original file of the same name and add functions that read
+  its `static` variables. `w_bot.c` includes `bot.c` and gives its tables a fixed place in
+  memory.
 - Everything is built in a Debian container (`Dockerfile`, `build.sh`) with
   `-O0 -fwrapv -ffp-contract=off`, so that the result does not depend on the optimiser.
 
@@ -74,6 +76,7 @@ One job per line, as `key=value` pairs:
 | `drop` | | `LEVEL:PLAYER` with commas: this player leaves the game just before this level (the first level is 0) |
 | `maxframes` | 2888 | stop earlier |
 | `full` | 0 | 1: write the whole state of every frame, 0: only its hash |
+| `scene` | 0 | 1: also write what the screen shows after every frame (see "The scene") |
 
 Each job runs in its own process (`fork`), so a job never depends on the jobs before it.
 
@@ -107,6 +110,7 @@ level configuration and `schema` for the state. This is version 2 of the format
 | `F` | u32 gameTime, u8 number of players, one action byte per player, state |
 | `E` | u32 gameTime, i32 winning team, state: after `LevelResult` |
 | `R` | u32 gameTime, i32 winning team, state: after the second `LevelResult`, which counts the victory. Only in a game of several levels |
+| `D` | u32 gameTime, the scene after this frame, in the layout of a state. Only with `scene=1`, after each `F` record |
 
 A state is: u64 hash, u32 number of values, then the values (i32) if `full=1`.
 
@@ -147,12 +151,33 @@ The map itself is not there: it is in `map.maze` of the first state.
 
 Not in the state:
 
-- sprites, status bar, messages, sounds: display only;
+- sprites, status bar, messages, sounds: display only. They are in the scene;
 - `kexplMaze` in `map.c`: written but never read;
 - the level configuration: it does not change during a level, so it is written once,
   in the `C` record;
 - the memory of the bots. What the bots choose is in the trace: the action bytes of each
   frame.
+
+## The scene
+
+The oracle has no screen, but the original still decides what to draw: the game calls its
+drawing functions, and `null_gui.c` remembers the last call for each place. With `scene=1`,
+a `D` record gives what the screen would show after the frame, as numbers:
+
+| Part | Values |
+|---|---|
+| map | 13 rows of 15 squares: the block drawn last (`GUI_DrawBlock`), or 256 + the picture of an explosion (`GUI_DrawExplosion`) |
+| status bar | 2 rows of 20 tiles (`GUI_DrawScoreBlock`), then the 60 time leds (`GUI_DrawTimeLed`) |
+| text boxes | their number, then for each one: x, y, width, height, flags, length of the text, its characters. One box per place, in the order of their first use |
+| sprites | their number, then for each one: type (1 player, 2 bomb, 3 text, 4 icon), mode (0 hidden, 2 shown, 6 shown as a mask), x, y, `ysort`, animation, then the player or the kind of bomb. The order is the one of the list of `sprite.c`: the original draws them in this order |
+| sounds | their number, then for each one: 1 play or 0 stop, the sound, its position. These are the sounds asked since the scene before |
+
+-1 means that nothing was drawn there yet. The line of a job with `scene=1` ends with
+`scene=` and a hash of all its scenes. `trace.py scene FILE FRAME` prints one scene (the
+job needs `full=1` too).
+
+The game states are the same with and without `scene=1`: the oracle makes the same calls,
+it only writes more.
 
 ## Memory around the tables
 

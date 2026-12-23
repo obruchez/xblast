@@ -12,6 +12,7 @@
  */
 
 #include "xblast.h"
+#include "oracle.h"
 
 /*
  * atoms (same behaviour as sdl_atom.c)
@@ -310,14 +311,150 @@ GUI_DrawTextSprite (const Sprite * spl)
 {
 }
 
+/*
+ * the scene: what the screen of the original shows, as far as its drawing calls say.
+ * The functions below only remember their last call for each place.
+ */
+#define SCENE_ROWS (MAZE_H + 4)
+#define SCENE_BOXES 64
+#define SCENE_TEXT 128
+#define SCENE_SOUNDS 256
+#define SCENE_NONE (-1)
+
+static XBBool sceneReady = XBFalse;
+static int sceneBlock[MAZE_W][SCENE_ROWS];
+static int sceneScore[STAT_W][4];
+static int sceneLed[4 * MAZE_W];
+static struct
+{
+	int x, y, w, h;
+	unsigned flags;
+	char text[SCENE_TEXT];
+} sceneBox[SCENE_BOXES];
+static int sceneBoxes = 0;
+static int sceneSound[SCENE_SOUNDS][3];
+static int sceneSounds = 0;
+
+static void
+SceneInit (void)
+{
+	int x, y;
+
+	if (sceneReady) {
+		return;
+	}
+	for (x = 0; x < MAZE_W; x++) {
+		for (y = 0; y < SCENE_ROWS; y++) {
+			sceneBlock[x][y] = SCENE_NONE;
+		}
+	}
+	for (x = 0; x < STAT_W; x++) {
+		for (y = 0; y < 4; y++) {
+			sceneScore[x][y] = SCENE_NONE;
+		}
+	}
+	for (x = 0; x < 4 * MAZE_W; x++) {
+		sceneLed[x] = SCENE_NONE;
+	}
+	sceneReady = XBTrue;
+}
+
+static void
+SceneText (const char *text, unsigned flags, const BMRectangle * rect)
+{
+	int i;
+
+	SceneInit ();
+	for (i = 0; i < sceneBoxes; i++) {
+		if (sceneBox[i].x == rect->x && sceneBox[i].y == rect->y &&
+			sceneBox[i].w == rect->w && sceneBox[i].h == rect->h) {
+			break;
+		}
+	}
+	if (i == sceneBoxes) {
+		assert (sceneBoxes < SCENE_BOXES);
+		sceneBoxes++;
+		sceneBox[i].x = rect->x;
+		sceneBox[i].y = rect->y;
+		sceneBox[i].w = rect->w;
+		sceneBox[i].h = rect->h;
+	}
+	sceneBox[i].flags = flags;
+	snprintf (sceneBox[i].text, SCENE_TEXT, "%s", text != NULL ? text : "");
+}
+
+static void
+SceneSound (int kind, int id, int position)
+{
+	if (sceneSounds < SCENE_SOUNDS) {
+		sceneSound[sceneSounds][0] = kind;
+		sceneSound[sceneSounds][1] = id;
+		sceneSound[sceneSounds][2] = position;
+		sceneSounds++;
+	}
+}
+
+/* the sounds asked since the last scene are forgotten: to call when a level starts */
+void
+Oracle_ClearSounds (void)
+{
+	sceneSounds = 0;
+}
+
+/* the scene as numbers: the squares of the map, the status bar, the text boxes, the sprites
+   and the sounds asked since the last scene */
+void
+Oracle_DumpScene (void)
+{
+	int x, y, i;
+	const char *c;
+
+	SceneInit ();
+	for (y = 0; y < MAZE_H; y++) {
+		for (x = 0; x < MAZE_W; x++) {
+			Oracle_Put (sceneBlock[x][y]);
+		}
+	}
+	for (y = 0; y < STAT_H; y++) {
+		for (x = 0; x < STAT_W; x++) {
+			Oracle_Put (sceneScore[x][y]);
+		}
+	}
+	for (x = 0; x < 4 * MAZE_W; x++) {
+		Oracle_Put (sceneLed[x]);
+	}
+	Oracle_Put (sceneBoxes);
+	for (i = 0; i < sceneBoxes; i++) {
+		Oracle_Put (sceneBox[i].x);
+		Oracle_Put (sceneBox[i].y);
+		Oracle_Put (sceneBox[i].w);
+		Oracle_Put (sceneBox[i].h);
+		Oracle_Put ((int)sceneBox[i].flags);
+		Oracle_Put ((int)strlen (sceneBox[i].text));
+		for (c = sceneBox[i].text; *c != '\0'; c++) {
+			Oracle_Put ((unsigned char)*c);
+		}
+	}
+	Oracle_DumpSprites ();
+	Oracle_Put (sceneSounds);
+	for (i = 0; i < sceneSounds; i++) {
+		Oracle_Put (sceneSound[i][0]);
+		Oracle_Put (sceneSound[i][1]);
+		Oracle_Put (sceneSound[i][2]);
+	}
+	sceneSounds = 0;
+}
+
 void
 GUI_DrawSimpleTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 {
+	SceneText (text, flags, rect);
 }
 
 void
 GUI_DrawTextbox (const char *text, unsigned flags, const BMRectangle * rect)
 {
+	SceneText (text, flags, rect);
 }
 
 void
@@ -329,11 +466,20 @@ GUI_DrawPolygon (int x, int y, int w, int h, int lw, const BMPoint * points, int
 void
 GUI_DrawBlock (int x, int y, int block)
 {
+	SceneInit ();
+	if (x >= 0 && x < MAZE_W && y >= 0 && y < SCENE_ROWS) {
+		sceneBlock[x][y] = block;
+	}
 }
 
+/* an explosion: 256 more than its picture, to tell it from a block */
 void
 GUI_DrawExplosion (int x, int y, int block)
 {
+	SceneInit ();
+	if (x >= 0 && x < MAZE_W && y >= 0 && y < SCENE_ROWS) {
+		sceneBlock[x][y] = 256 + block;
+	}
 }
 
 void
@@ -374,11 +520,19 @@ GUI_LoadPlayerScoreTiles (int player, const CFGPlayerGraphics * config)
 void
 GUI_DrawScoreBlock (int x, int y, int block)
 {
+	SceneInit ();
+	if (x >= 0 && x < STAT_W && y >= 0 && y < 4) {
+		sceneScore[x][y] = block;
+	}
 }
 
 void
 GUI_DrawTimeLed (int x, int block)
 {
+	SceneInit ();
+	if (x >= 0 && x < 4 * MAZE_W) {
+		sceneLed[x] = block;
+	}
 }
 
 void
@@ -412,12 +566,14 @@ SND_Init (const CFGSoundSetup * setup)
 XBBool
 SND_Stop (SND_Id id)
 {
+	SceneSound (0, (int)id, 0);
 	return XBTrue;
 }
 
 XBBool
 SND_Play (SND_Id id, int position)
 {
+	SceneSound (1, (int)id, position);
 	return XBTrue;
 }
 

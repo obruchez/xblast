@@ -28,6 +28,11 @@ extern void Oracle_InitMapMemory (void);
 extern void Oracle_InitBombMemory (void);
 extern void Oracle_InitBotMemory (void);
 
+/* what the screen shows and the sounds (null_gui.c, w_sprite.c) */
+extern void Oracle_DumpScene (void);
+extern void Oracle_DumpSprites (void);
+extern void Oracle_ClearSounds (void);
+
 /* configuration of the level: what ConfigLevel computed from the level file */
 extern void Oracle_DumpPlayerConfig (void);
 extern void Oracle_DumpMapConfig (void);
