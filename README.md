@@ -82,7 +82,8 @@ to the levels won. Somebody who leaves a match before its end gets nothing from 
 
 Under the settings of the page, "Level editor" opens an editor for levels: start from an
 empty level, from a level of the original or from a file, click on the map, try the level
-against the bots, and keep it as a file.
+against the bots, and keep it as a file. The first player of a room can give this level to
+the room: its matches are then played on it, and do not count for the ranking.
 
 To run the server on a machine of your own, in a container with as few rights as possible
 and behind a reverse proxy, see `deploy/README.md`.

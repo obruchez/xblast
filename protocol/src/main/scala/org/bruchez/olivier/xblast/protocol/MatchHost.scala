@@ -20,12 +20,15 @@ import org.bruchez.olivier.xblast.sim.{Bots, Game}
   *   one of `levels` and must be readable
   * @param botSeed
   *   for the random choices of the bots
+  * @param texts
+  *   the levels of `levels` that the clients do not have: their text goes out when the match starts
   */
 final class MatchHost(
     val setup: MatchSetup,
     levels: String => Option[LevelFile],
     choose: Int => (String, Int),
-    botSeed: Int
+    botSeed: Int,
+    texts: Vector[LevelFile] = Vector.empty
 ):
   import MatchHost.*
   import ServerMessage.*
@@ -96,7 +99,10 @@ final class MatchHost(
   /** The match starts: its first level. */
   def start(): Vector[ServerMessage] =
     require(state == MatchPhase.Idle, "the match has started")
-    startLevel()
+    val sent = texts.map(file => LevelText(file.name, file.text))
+    // a part of the history: somebody who comes later, or a replay, needs the texts too
+    past ++= sent
+    sent ++ startLevel()
 
   private def waiting(player: Int): Boolean =
     !setup.bots(player) && !dropped(player) && present(player) && !ready(player)

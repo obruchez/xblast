@@ -3,7 +3,7 @@ package org.bruchez.olivier.xblast.server
 import scala.collection.mutable
 
 import org.bruchez.olivier.xblast.protocol.*
-import org.bruchez.olivier.xblast.sim.{GameSetup, Rules}
+import org.bruchez.olivier.xblast.sim.{GameSetup, LevelEdit, Rules}
 
 /** One client, as the hub sees it. Both calls must come back at once: the network is slow, the hub
   * is not.
@@ -81,6 +81,9 @@ final class Hub(
     var members = Vector.empty[Session]
     var settings = RoomSettings.Default
     var running: Option[Running] = None
+    // the level that the first player gave for the matches of the room
+    var own: Option[LevelFile] = None
+    def ownName: String = own.fold("")(Hub.levelName)
     def players: Vector[Session] = members.take(Protocol.MaxPlayers)
     def names(sessions: Vector[Session]): Vector[String] = sessions.flatMap(_.name)
     def state: ServerMessage =
@@ -182,6 +185,7 @@ final class Hub(
       case None       => lobbyChanged = true
       case Some(room) =>
         send(known, room.state)
+        if room.own.nonEmpty then send(known, RoomLevel(room.ownName))
         present(known, true)
         room.running.foreach(again(known, _))
 
@@ -324,7 +328,13 @@ final class Hub(
             room.settings = settings
             sendAll(room, room.state)
         }
-      case (Start, _) => owned(session).foreach(start)
+      case (Start, _)          => owned(session).foreach(start)
+      case (SetLevel(text), _) =>
+        // a level is work to read: a few at once, then one per second
+        if session.asks < AskTicks then fail(session, "too many questions: wait a moment")
+        else
+          session.asks -= AskTicks
+          owned(session).foreach(setLevel(session, _, text))
 
   private def fail(session: Session, reason: String): Unit = send(session, Failed(reason))
 
@@ -365,10 +375,24 @@ final class Hub(
       else Some(room)
     }
 
+  /** The first player of a room gives a level for its matches, or takes it back. */
+  private def setLevel(session: Session, room: Room, text: String): Unit =
+    if text.isEmpty then
+      if room.own.nonEmpty then
+        room.own = None
+        sendAll(room, RoomLevel(""))
+    else
+      LevelEdit.problems(text).headOption match
+        case Some(problem) => fail(session, s"this level cannot be played: $problem")
+        case None          =>
+          room.own = Some(new LevelFile(Protocol.OwnLevel, text))
+          sendAll(room, RoomLevel(room.ownName))
+
   private def enter(session: Session, room: Room): Unit =
     room.members :+= session
     session.room = Some(room)
     sendAll(room, room.state)
+    if room.own.nonEmpty then send(session, RoomLevel(room.ownName))
     // somebody who comes during a match watches it from where it is
     room.running.foreach(again(session, _))
     lobbyChanged = true
@@ -396,9 +420,16 @@ final class Hub(
     val bots = math.min(settings.bots, Protocol.MaxPlayers - humans.length)
     val players = humans.length + bots
     val teams = settings.teams != 0
+    val own = room.own
+    // the players that the level of the room has a place for
+    val places = own
+      .flatMap(_.config.toOption)
+      .map(level => math.min(level.startPositions.length, level.playersAllowed))
     if players < 2 then
       fail(humans.head, "a match needs two players: wait for somebody, or take a bot")
-    else if levels.suitable(players, teams).isEmpty then
+    else if places.exists(_ < players) then
+      fail(humans.head, s"the level of the room has no place for $players players")
+    else if own.isEmpty && levels.suitable(players, teams).isEmpty then
       fail(humans.head, "there is no level for this match")
     else
       val setup = MatchSetup(
@@ -410,14 +441,21 @@ final class Hub(
       )
       val host = new MatchHost(
         setup,
-        levels.get,
-        _ => (levels.choose(players, teams, random()).get, random()),
-        random()
+        name => own.filter(_.name == name).orElse(levels.get(name)),
+        _ =>
+          own match
+            case Some(file) => (file.name, random())
+            case None       => (levels.choose(players, teams, random()).get, random())
+        ,
+        random(),
+        own.toVector
       )
+      // a match on a level that somebody made does not count for the ranking: nobody has an
+      // account in it
       val running = new Running(
         host,
         Array.tabulate(players)(p => humans.lift(p)),
-        Vector.tabulate(players)(p => humans.lift(p).flatMap(_.account))
+        Vector.tabulate(players)(p => humans.lift(p).flatMap(_.account).filter(_ => own.isEmpty))
       )
       room.running = Some(running)
       sendAll(room, room.state)
@@ -529,6 +567,11 @@ object Hub:
     */
   val AskBurst = 5
   val AskTicks = 20
+
+  /** The name of a level that somebody made, as the room shows it. */
+  def levelName(file: LevelFile): String =
+    val name = file.config.toOption.fold("")(_.name).filter(c => c >= ' ' && c < 0x7f).trim
+    if name.isEmpty then "a level without a name" else name.take(40)
 
   /** a client that does not give its name in 5 seconds is closed */
   val HelloTicks = 100

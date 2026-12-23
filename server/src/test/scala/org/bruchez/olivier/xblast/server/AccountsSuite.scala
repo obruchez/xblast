@@ -107,11 +107,15 @@ class AccountsSuite extends munit.FunSuite:
   /** A room with these clients, a match with these settings, played to its end; then everybody
     * leaves the room.
     */
-  private def play(hub: Hub, settings: RoomSettings, clients: Client*)(during: Int => Unit): Unit =
+  private def play(hub: Hub, settings: RoomSettings, clients: Client*)(
+      during: Int => Unit,
+      level: Option[String] = None
+  ): Unit =
     clients.head.say(Create)
     val code = clients.head.room.get.code
     clients.tail.foreach(_.say(Enter(code)))
     clients.head.say(Configure(settings))
+    level.foreach(text => clients.head.say(SetLevel(text)))
     clients.head.say(Start)
     assert(clients.head.room.exists(_.playing))
     val keys = new scala.util.Random(2)
@@ -356,4 +360,18 @@ class AccountsSuite extends munit.FunSuite:
     f.accounts.release()
     assert(!ann.news().exists(_.isInstanceOf[Ranked]))
     assertEquals(f.accounts.store.games("Ann", 10).length, 1)
+  }
+
+  test("a match on a level that a player made does not count") {
+    val f = new Fixture
+    val ann = member(f.hub, "Ann")
+    val bob = member(f.hub, "Bob")
+    val settings = RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0)
+    play(f.hub, settings, ann, bob)(_ => (), Some(org.bruchez.olivier.xblast.sim.LevelEdit.Empty))
+    val news = ann.news()
+    assert(news.exists(_.isInstanceOf[LevelText]))
+    assert(news.contains(MatchEnd))
+    assert(!news.exists(_.isInstanceOf[Ranked]))
+    assertEquals(f.accounts.store.games("Ann", 10), Vector.empty)
+    assertEquals(f.accounts.store.standings(10).map(_.points), Vector(1000, 1000))
   }

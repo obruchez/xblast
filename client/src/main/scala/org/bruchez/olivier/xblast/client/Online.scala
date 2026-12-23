@@ -14,7 +14,7 @@ import scala.scalajs.js.typedarray.{
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.protocol.*
-import org.bruchez.olivier.xblast.sim.Rules
+import org.bruchez.olivier.xblast.sim.{LevelEdit, Rules}
 
 /** The games with other people: the connection to the server of this page, the lobby, the room, and
   * the match on the screen.
@@ -43,6 +43,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   private var myName = ""
   private var lobby: Option[LobbyState] = None
   private var room: Option[RoomState] = None
+  // the name of the level that the first player gave to the room, if the room has one
+  private var ownLevel: Option[String] = None
   private var game: Option[OnlineGame] = None
   private var notice = ""
   private var delay: Option[Int] = None
@@ -303,6 +305,9 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         myName = standing.name
         remember()
         render()
+      case RoomLevel(name) =>
+        ownLevel = Option.when(name.nonEmpty)(name)
+        render()
       case Standings(list) =>
         standings = Some(list)
         render()
@@ -328,6 +333,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         game = None
         render()
       case m: RoomState =>
+        // another room: nothing is known about its level yet
+        if !room.exists(_.code == m.code) then ownLevel = None
         room = Some(m)
         // the match is over: its last picture stays until something else takes the screen
         if !m.playing then
@@ -432,6 +439,25 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         }
       )
     )
+    for name <- ownLevel do
+      root.appendChild(
+        element(
+          "p",
+          s"This room plays the level \"$name\", made with the level editor. " +
+            "Its matches do not count for the ranking."
+        )
+      )
+    if free then
+      // the level of the editor of this browser, if it can be played
+      val mine = Editor.storedLevel().filter(LevelEdit.problems(_).isEmpty)
+      root.appendChild(
+        row(
+          button("Play my level of the editor", mine.nonEmpty) {
+            mine.foreach(text => send(SetLevel(text)))
+          },
+          button("Play the levels of the game", ownLevel.nonEmpty)(send(SetLevel("")))
+        )
+      )
     for id <- lastReplay do
       val again = dom.window.location.href.takeWhile(_ != '#') + "#replay=" + id
       val field = element("input").asInstanceOf[dom.html.Input]

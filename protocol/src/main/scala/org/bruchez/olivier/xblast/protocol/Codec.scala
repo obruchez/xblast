@@ -33,6 +33,13 @@ object Codec:
       require(bytes.length <= 255, "text too long for a message")
       u8(bytes.length)
       out.write(bytes, 0, bytes.length)
+
+    /** a long text with one byte per character, like a level file */
+    def text(s: String): Unit =
+      require(s.length <= Protocol.MaxLevelText, "text too long for a message")
+      require(s.forall(_ <= 0xff), "not a text of bytes")
+      i32(s.length)
+      for c <- s do u8(c)
     def result: Array[Byte] = out.toByteArray
 
   private final class Reader(bytes: Array[Byte]):
@@ -44,6 +51,13 @@ object Codec:
       bytes(at - 1) & 0xff
     def i32(): Int = (u8() << 24) | (u8() << 16) | (u8() << 8) | u8()
     def i64(): Long = (i32().toLong << 32) | (i32().toLong & 0xffffffffL)
+    def text(): String =
+      val length = i32()
+      if length < 0 || length > Protocol.MaxLevelText then bad("text too long")
+      if length > left then bad("message too short")
+      val s = new String(Array.tabulate(length)(i => (bytes(at + i) & 0xff).toChar))
+      at += length
+      s
     def string(maxChars: Int): String =
       val length = u8()
       if length > left then bad("message too short")
@@ -109,6 +123,9 @@ object Codec:
       case ClientMessage.AskGames(name) =>
         w.u8(12)
         w.string(name)
+      case ClientMessage.SetLevel(text) =>
+        w.u8(13)
+        w.text(text)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
@@ -127,6 +144,7 @@ object Codec:
           ClientMessage.Login(r.i32(), r.i32(), name(r), r.string(Protocol.MaxPassword), flag(r))
         case 11 => ClientMessage.AskStandings
         case 12 => ClientMessage.AskGames(name(r))
+        case 13 => ClientMessage.SetLevel(r.text())
         case _  => bad("unknown message")
     }
 
@@ -263,6 +281,13 @@ object Codec:
         w.u8(16)
         w.u8(list.length)
         list.foreach(writeStanding(w, _))
+      case ServerMessage.RoomLevel(name) =>
+        w.u8(19)
+        w.string(name)
+      case ServerMessage.LevelText(name, text) =>
+        w.u8(20)
+        w.string(name)
+        w.text(text)
       case ServerMessage.Games(name, games) =>
         require(games.length <= Protocol.MaxGames, "too many games for a message")
         w.u8(18)
@@ -338,6 +363,8 @@ object Codec:
           val lines = r.u8()
           if lines > Protocol.MaxStandings then bad("too many lines")
           ServerMessage.Standings(Vector.fill(lines)(readStanding(r)))
+        case 19 => ServerMessage.RoomLevel(r.string(Protocol.MaxLevelName))
+        case 20 => ServerMessage.LevelText(r.string(Protocol.MaxLevelName), r.text())
         case 18 =>
           val player = name(r)
           val games = r.u8()

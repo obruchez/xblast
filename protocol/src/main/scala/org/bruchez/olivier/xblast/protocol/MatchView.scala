@@ -24,6 +24,8 @@ final class MatchView(levels: String => Option[LevelFile]):
   private var winner = PlayerConst.TeamNoWinner
   private var trouble: Option[String] = None
   private var answer: Option[Int] = None
+  // the levels that came with the match
+  private var own = Map.empty[String, LevelFile]
 
   def setup: Option[MatchSetup] = matchSetup
 
@@ -55,7 +57,7 @@ final class MatchView(levels: String => Option[LevelFile]):
     else if state == MatchPhase.Intro || state == MatchPhase.Playing then
       stop("a level before the end of the last one")
     else
-      levels(m.level) match
+      own.get(m.level).orElse(levels(m.level)) match
         case None       => stop(s"no level ${m.level}")
         case Some(file) =>
           if file.hash != m.levelHash then stop(s"another text for the level ${m.level}")
@@ -107,6 +109,11 @@ final class MatchView(levels: String => Option[LevelFile]):
           else
             matchSetup = Some(setup)
             me = you
+        case LevelText(name, text) =>
+          if matchSetup.isEmpty then stop("the text of a level before the match")
+          else if index >= 0 then stop("the text of a level after the first level")
+          else if own.size >= MatchView.MaxTexts then stop("too many texts of levels")
+          else own += name -> new LevelFile(name, text)
         case m: LevelStart     => levelStart(m)
         case m: Frames         => frames(m)
         case Check(time, hash) =>
@@ -127,4 +134,8 @@ final class MatchView(levels: String => Option[LevelFile]):
         case Refused(reason) => stop(s"refused: $reason")
         // not about the match
         case _: Welcome | _: Failed | _: LobbyState | _: RoomState | _: ReplaySaved => ()
-        case _: Signed | _: Standings | _: Ranked | _: Games                        => ()
+        case _: Signed | _: Standings | _: Ranked | _: Games | _: RoomLevel         => ()
+
+object MatchView:
+  /** the texts of levels that can come with a match */
+  val MaxTexts = 4

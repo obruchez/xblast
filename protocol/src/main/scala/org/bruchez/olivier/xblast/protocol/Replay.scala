@@ -100,8 +100,10 @@ object Replay:
             case _ => Left("not the messages of a match")
 
   private def inMatch(message: ServerMessage): Boolean = message match
-    case _: LevelStart | _: Frames | _: Check | _: LevelEnd | _: Dropped | MatchEnd => true
-    case _                                                                          => false
+    case _: LevelText | _: LevelStart | _: Frames | _: Check | _: LevelEnd | _: Dropped |
+        MatchEnd =>
+      true
+    case _ => false
 
 /** Gives the messages of a replay back at the pace of the match: one frame per call, with a pause
   * before each level (to read what the level is like) and after it (for the winners and the score

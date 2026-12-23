@@ -36,10 +36,6 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
   // the paragraph with what is wrong with the level
   private var verdict: Option[dom.html.Element] = None
 
-  private def stored: Option[String] =
-    try Option(dom.window.localStorage.getItem(StorageKey)).filter(_.length <= LevelEdit.MaxBytes)
-    catch case _: Throwable => None
-
   private def store(level: String): Unit =
     try dom.window.localStorage.setItem(StorageKey, level)
     catch case _: Throwable => ()
@@ -239,7 +235,7 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
     text match
       case None =>
         root.appendChild(
-          row(button("Level editor")(open(stored.getOrElse(LevelEdit.Empty))))
+          row(button("Level editor")(open(storedLevel().getOrElse(LevelEdit.Empty))))
         )
       case Some(_) =>
         val title = element("b", "Level editor")
@@ -351,6 +347,11 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
 
 object Editor:
   val StorageKey = "xblast.editor.level"
+
+  /** The level that the editor of this browser keeps, if there is one. */
+  def storedLevel(): Option[String] =
+    try Option(dom.window.localStorage.getItem(StorageKey)).filter(_.length <= LevelEdit.MaxBytes)
+    catch case _: Throwable => None
 
   /** What a click on the map puts there. */
   enum Tool:

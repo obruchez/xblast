@@ -3,6 +3,7 @@ package org.bruchez.olivier.xblast.server
 import scala.collection.mutable
 
 import org.bruchez.olivier.xblast.protocol.*
+import org.bruchez.olivier.xblast.sim.LevelEdit
 import org.bruchez.olivier.xblast.sim.ReferenceData
 
 /** The hub with clients that are objects of the test: no network. */
@@ -666,4 +667,72 @@ class HubSuite extends munit.FunSuite:
     ann.say(Leave)
     bob.say(Leave)
     assertEquals(kept.length, 1)
+  }
+
+  test("a room plays the level that its first player gave: the clients get its text") {
+    val hub = newHub()
+    val (code, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    // only the first player, and only a level that can be played
+    bob.say(SetLevel(LevelEdit.Empty))
+    assertEquals(bob.news(), Vector[ServerMessage](Failed("the first player of the room decides")))
+    ann.say(SetLevel("hello"))
+    assertEquals(
+      ann.news(),
+      Vector[ServerMessage](Failed("this level cannot be played: section [info] is missing"))
+    )
+    val forTwo = LevelEdit.set(LevelEdit.Empty, "info", "gameMode", "R2----STDL")
+    ann.say(SetLevel(forTwo))
+    assertEquals(ann.news(), Vector[ServerMessage](RoomLevel("New level")))
+    assertEquals(bob.news(), Vector[ServerMessage](RoomLevel("New level")))
+    // somebody who comes later hears it too
+    val cid = client(hub, "Cid")
+    cid.say(Enter(code))
+    assert(cid.news().contains(RoomLevel("New level")))
+    Vector(ann, bob).foreach(_.news())
+    // three people and the two bots of a new room
+    ann.say(Start)
+    assertEquals(
+      ann.news(),
+      Vector[ServerMessage](Failed("the level of the room has no place for 5 players"))
+    )
+    // the levels of the game again, then another level
+    ann.say(SetLevel(""))
+    assertEquals(bob.news(), Vector[ServerMessage](RoomLevel("")))
+    ann.say(SetLevel(""))
+    assertEquals(bob.news(), Vector.empty)
+    val mine = LevelEdit.set(LevelEdit.Empty, "info", "name", " Mine <b> \u00e9 ")
+    ann.say(SetLevel(mine))
+    assertEquals(bob.news(), Vector[ServerMessage](RoomLevel("Mine <b>")))
+    Vector(ann, cid).foreach(_.news())
+    ann.say(Start)
+    val got = bob.news()
+    val at = got.indexWhere(_.isInstanceOf[LevelText])
+    assertEquals(got(at), LevelText(Protocol.OwnLevel, mine))
+    got(at + 1) match
+      case LevelStart(0, Protocol.OwnLevel, hash, _) =>
+        assertEquals(hash, new LevelFile("", mine).hash)
+      case other => fail(other.toString)
+    // not during a match (a second later: she gave five levels in a row)
+    for _ <- 0 until Hub.AskTicks do hub.tick()
+    ann.say(SetLevel(""))
+    assert(ann.news().contains(Failed("a match is on")))
+    for _ <- 0 until 200 do
+      Vector(ann, bob, cid).foreach(_.say(Input(0x08)))
+      hub.tick()
+    for c <- Vector(ann, bob, cid) do
+      assertEquals(c.view.get.problem, None)
+      assert(c.view.get.game.get.level.name.contains("Mine"))
+      assert(c.view.get.game.get.gameTime > 50)
+    // somebody who comes during the match gets the text with the rest
+    val dan = client(hub, "Dan")
+    dan.say(Enter(code))
+    assert(dan.news().contains(RoomLevel("Mine <b>")))
+    assertEquals(dan.view.get.problem, None)
+    assertEquals(dan.view.get.game.get.gameTime, ann.view.get.game.get.gameTime)
+    // too many levels in a short time
+    val (_, Vector(eve)) = room(hub, "Eve"): @unchecked
+    for _ <- 0 until Hub.AskBurst do eve.say(SetLevel(LevelEdit.Empty))
+    assertEquals(eve.news().count(_.isInstanceOf[RoomLevel]), Hub.AskBurst)
+    eve.say(SetLevel(LevelEdit.Empty))
+    assertEquals(eve.news(), Vector[ServerMessage](Failed("too many questions: wait a moment")))
   }

@@ -29,6 +29,9 @@ class CodecSuite extends munit.FunSuite:
     ClientMessage.Login(1, 1, "a", "", false),
     ClientMessage.AskStandings,
     ClientMessage.AskGames("Ann"),
+    ClientMessage.SetLevel(""),
+    ClientMessage.SetLevel("[info]\nname=Caf\u00e9\n"),
+    ClientMessage.SetLevel("x" * Protocol.MaxLevelText),
     ClientMessage.Create,
     ClientMessage.Enter("ABC234"),
     ClientMessage.Leave,
@@ -69,6 +72,10 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.Ranked(Vector(RankChange("Ann", 1000, 1024), RankChange("Bob", 1000, 976))),
     ServerMessage.Ranked(Vector.empty),
     ServerMessage.Games("Ann", Vector.empty),
+    ServerMessage.RoomLevel(""),
+    ServerMessage.RoomLevel("My level"),
+    ServerMessage.LevelText(Protocol.OwnLevel, "[info]\nname=Caf\u00e9\n"),
+    ServerMessage.LevelText(Protocol.OwnLevel, "x" * Protocol.MaxLevelText),
     ServerMessage.Games(
       "Ann",
       Vector(
@@ -200,6 +207,15 @@ class CodecSuite extends munit.FunSuite:
     assertEquals(server(17, 7), Left("too many players"))
     // the games of a player: too many, and a replay whose name could be a path
     assertEquals(server(18, 1, 65, 21), Left("too many games"))
+    // the text of a level: its length is checked before anything is read
+    assertEquals(server(20, 1, 43, 0, 0, 0x40, 1), Left("text too long"))
+    assertEquals(server(20, 1, 43, 0x7f, 0xff, 0xff, 0xff), Left("text too long"))
+    assertEquals(server(20, 1, 43, 0xff, 0xff, 0xff, 0xff), Left("text too long"))
+    assertEquals(server(20, 1, 43, 0, 0, 0, 5, 65), Left("message too short"))
+    intercept[IllegalArgumentException](Codec.encode(ClientMessage.SetLevel("\u20ac")))
+    intercept[IllegalArgumentException] {
+      Codec.encode(ClientMessage.SetLevel("x" * (Protocol.MaxLevelText + 1)))
+    }
     assertEquals(
       server((Seq(18, 1, 65, 1) ++ Seq.fill(8)(0) ++ Seq(3, 46, 46, 47))*),
       Left("wrong replay")
@@ -232,7 +248,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(18)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(20)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)

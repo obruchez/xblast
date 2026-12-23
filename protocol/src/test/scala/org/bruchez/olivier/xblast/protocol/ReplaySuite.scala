@@ -7,6 +7,7 @@ import org.bruchez.olivier.xblast.sim.ReferenceData
 class ReplaySuite extends munit.FunSuite:
 
   import ServerMessage.*
+  import org.bruchez.olivier.xblast.sim.LevelEdit
 
   private val names = ReferenceData.levels.keys.toVector.sorted
   private val files: Map[String, LevelFile] =
@@ -193,4 +194,66 @@ class ReplaySuite extends munit.FunSuite:
     assertEquals(ticks, replay.frames + replay.levels * (ReplayPlayer.IntroFrames + 181) + 1)
     import MatchScreen.Stage.*
     assertEquals(stages.toVector, Vector(Intro, Playing, Jump, Scores, Winner))
+  }
+
+  test("a match on a level that the clients do not have: its text is in the replay") {
+    val mine = LevelEdit.set(LevelEdit.Empty, "info", "name", "Mine")
+    val own = new LevelFile(Protocol.OwnLevel, mine)
+    val setup = MatchSetup(
+      Vector("Ann", "Olli", "Norbert"),
+      Vector.fill(3)(0),
+      Vector(false, true, true),
+      lives = 1,
+      wins = 2
+    )
+    val host =
+      new MatchHost(
+        setup,
+        name => Option.when(name == own.name)(own),
+        i => (own.name, 7 + i),
+        5,
+        Vector(own)
+      )
+    val first = host.start()
+    assertEquals(first.head, LevelText(Protocol.OwnLevel, mine))
+    first(1) match
+      case LevelStart(0, Protocol.OwnLevel, hash, 7) => assertEquals(hash, own.hash)
+      case other                                     => fail(other.toString)
+    val random = new Random(4)
+    var ticks = 0
+    while host.phase != MatchPhase.Over && ticks < 300000 do
+      ticks += 1
+      if random.nextInt(3) == 0 then
+        host.input(0, if random.nextBoolean() then 0x08 else 1 + random.nextInt(5))
+      host.tick()
+    assertEquals(host.phase, MatchPhase.Over)
+    // somebody who comes in the middle gets the text with the history
+    assertEquals(host.history.head, LevelText(Protocol.OwnLevel, mine))
+    val kept = Replay.read(Replay.write(Replay.of(host))).toOption.get
+    assertEquals(kept.messages.head, LevelText(Protocol.OwnLevel, mine))
+    assert(kept.levels >= 2)
+    // the reader has none of the levels of the game: the replay is enough
+    assertEquals(kept.verify(_ => None), None)
+    // from a later level too
+    val player = new ReplayPlayer(kept)
+    val view = new MatchView(_ => None)
+    player.skipTo(1).foreach(view.receive)
+    while !player.finished do player.next().foreach(view.receive)
+    assertEquals(view.problem, None)
+    assertEquals(view.phase, MatchPhase.Over)
+    assertEquals(view.game.get.level.name, "Mine")
+    // a text that comes at the wrong time, or too many of them
+    val late = new MatchView(_ => None)
+    late.receive(LevelText(Protocol.OwnLevel, mine))
+    assertEquals(late.problem, Some("the text of a level before the match"))
+    val many = new MatchView(_ => None)
+    many.receive(MatchStart(setup, 0))
+    for i <- 0 to MatchView.MaxTexts do many.receive(LevelText(s"+$i", mine))
+    assertEquals(many.problem, Some("too many texts of levels"))
+    // another text than the one that the server plays
+    val other = new MatchView(_ => None)
+    other.receive(MatchStart(setup, 0))
+    other.receive(LevelText(Protocol.OwnLevel, mine + "; changed\n"))
+    other.receive(first(1))
+    assertEquals(other.problem, Some("another text for the level +"))
   }

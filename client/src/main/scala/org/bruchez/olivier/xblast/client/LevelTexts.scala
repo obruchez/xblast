@@ -7,7 +7,9 @@ object LevelTexts:
 
   /** The lines over the map: the name of the level, its author, its hint. */
   def banner(level: LevelConfig): Vector[String] =
-    Vector(level.name, s"created by ${level.author}", level.hint).filter(_.trim.nonEmpty)
+    // a level of the editor can have no author
+    val author = if level.author.trim.isEmpty then "" else s"created by ${level.author}"
+    Vector(level.name, author, level.hint).filter(_.trim.nonEmpty)
 
   /** The three boxes of the original: what the players start with, how the level behaves, and its
     * extras.

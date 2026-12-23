@@ -1,14 +1,20 @@
 package org.bruchez.olivier.xblast.protocol
 
-import org.bruchez.olivier.xblast.sim.{GameSetup, LevelConfig}
+import org.bruchez.olivier.xblast.sim.{GameSetup, LevelConfig, LevelEdit}
 
 object Protocol:
   /** The version of the messages: a server and a client must have the same. */
-  val Version = 1
+  val Version = 2
 
   val MaxPlayers = 6
   val MaxName = 16
   val MaxLevelName = 64
+
+  /** the name, in a match, of the level that the room got from one of its players */
+  val OwnLevel = "+"
+
+  /** the largest text of a level, in bytes */
+  val MaxLevelText: Int = LevelEdit.MaxBytes
   val MaxReason = 120
 
   /** the people in one room who only watch */
@@ -52,7 +58,7 @@ object Protocol:
   val OfficialGames = 10
 
   /** the largest message of a client, and of the server, in bytes */
-  val MaxClientMessage = 256
+  val MaxClientMessage: Int = MaxLevelText + 64
   val MaxServerMessage: Int = 4 << 20
 
 /** A match: a game of several levels with the same players, until one has enough victories.
@@ -130,7 +136,7 @@ final case class RoomSummary(code: String, players: Vector[String], playing: Boo
 /** A level file that the server and the clients both have. The server names the level and gives the
   * hash of its text: a client with another text must not play.
   */
-final class LevelFile(val name: String, text: String):
+final class LevelFile(val name: String, val text: String):
   lazy val config: Either[String, LevelConfig] = LevelConfig.parse(text)
 
   /** FNV-1a 64 of the text, one byte per character */
@@ -182,6 +188,11 @@ enum ClientMessage:
   /** asks for the last games of a player with an account: `Games` */
   case AskGames(name: String)
 
+  /** The first player of a room gives a level for its matches: the text of a level file, one byte
+    * per character. An empty text: the levels of the game again.
+    */
+  case SetLevel(text: String)
+
   /** the client lost its way in the match: the server sends the match again */
   case Resync
 
@@ -220,6 +231,16 @@ enum ServerMessage:
 
   /** the ranking list: the official rankings first, the best first */
   case Standings(list: Vector[Standing])
+
+  /** The room plays a level that one of its players gave, with this name; or the levels of the game
+    * again, if the name is empty.
+    */
+  case RoomLevel(name: String)
+
+  /** The text of a level that the clients do not have, for the match that just started. It comes
+    * before the first `LevelStart`, which names it.
+    */
+  case LevelText(name: String, text: String)
 
   /** the last games of a player that counted for the ranking, the latest first */
   case Games(name: String, games: Vector[PlayedGame])
