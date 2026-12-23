@@ -1,3 +1,5 @@
+import org.scalajs.linker.interface.ModuleKind
+
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / version := "0.1.0"
 ThisBuild / organization := "org.bruchez.olivier"
@@ -58,7 +60,46 @@ lazy val fidelity = project
     Test / baseDirectory := (ThisBuild / baseDirectory).value
   )
 
+/** Writes the packs of files that the browser client loads (see `Pack`). */
+lazy val packer = project
+  .in(file("packer"))
+  .dependsOn(media.jvm)
+  .settings(name := "xblast-packer", publish / skip := true)
+
+lazy val web = taskKey[File]("Builds the browser client and its data into client/target/web")
+
+/** The game in the browser: canvas, keyboard, Web Audio. */
+lazy val client = project
+  .in(file("client"))
+  .enablePlugins(ScalaJSPlugin)
+  .dependsOn(sim.js, media.js)
+  .settings(
+    name := "xblast-client",
+    scalaJSUseMainModuleInitializer := true,
+    scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.NoModule)),
+    libraryDependencies += "org.scala-js" %%% "scalajs-dom" % "2.8.1",
+    web := Def.taskDyn {
+      val base = (ThisBuild / baseDirectory).value
+      val out = target.value / "web"
+      val packs = Seq("images" -> "image", "levels" -> "levels", "sounds" -> "sounds")
+        .map { case (pack, dir) => s"${out / s"$pack.pack"} ${base / "assets" / dir}" }
+        .mkString(" ")
+      Def.task {
+        (packer / Compile / runMain)
+          .toTask(" org.bruchez.olivier.xblast.packer.PackMain " + packs)
+          .value
+        (Compile / fastLinkJS).value
+        val js = (Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value
+        IO.copyFile(js / "main.js", out / "main.js")
+        if ((js / "main.js.map").exists) IO.copyFile(js / "main.js.map", out / "main.js.map")
+        IO.copyFile(baseDirectory.value / "index.html", out / "index.html")
+        streams.value.log.info(s"Browser client written to $out")
+        out
+      }
+    }.value
+  )
+
 lazy val root = project
   .in(file("."))
-  .aggregate(sim.jvm, sim.js, media.jvm, media.js, fidelity)
+  .aggregate(sim.jvm, sim.js, media.jvm, media.js, fidelity, packer, client)
   .settings(name := "xblast", publish / skip := true)

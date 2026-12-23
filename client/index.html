@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XBlast</title>
+<style>
+  html, body { margin: 0; background: #101014; color: #d8d4c8;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 12px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  h1 { font-size: 18px; letter-spacing: .2em; color: #ffd700; margin: 0 0 8px; }
+  #status { color: #ffd700; min-height: 1.5em; }
+  canvas { display: block; width: 100%; aspect-ratio: 960 / 688; background: #000; outline: none; }
+  .keys { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin-top: 12px; }
+  .keys b { color: #ffd700; font-weight: normal; }
+  p { color: #9a968a; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>XBLAST</h1>
+    <span id="status">Loading...</span>
+  </header>
+  <canvas id="screen" width="960" height="688" tabindex="0"></canvas>
+  <div class="keys">
+    <b>Arrows, or W A S D</b><span>walk (release the key to stop)</span>
+    <b>Space, or Enter</b><span>drop a bomb</span>
+    <b>Shift, or X</b><span>special key (remote control, kick, and so on)</span>
+    <b>P</b><span>pause</span>
+    <b>N</b><span>next level</span>
+  </div>
+  <p>A local game against three bots of the original. Work in progress: see the plan in the
+  repository.</p>
+</main>
+<script src="main.js"></script>
+</body>
+</html>

@@ -20,9 +20,23 @@ exactly the same gameplay as the original.
 | `oracle/` | the original game compiled without display: it records the state of every frame, and what the screen would show, to check the port against it |
 | `sim/` | the rules of the game in Scala, and what to draw and play after each frame, for the JVM and the browser |
 | `media/` | Scala code that reads the original image files and gives them their colours |
+| `client/` | the game in the browser: canvas, keyboard, sounds. For now, a local game against bots |
+| `packer/` | writes the packs of files that the client loads |
 | `fidelity/` | tests that compare `sim/` and `media/` with the results of the oracle |
 | `tools/` | scripts that write Scala code from the original source |
 | `docs/` | plan |
+
+## Play in the browser
+
+```sh
+sbt client/web
+python3 -m http.server 8000 --bind 127.0.0.1 --directory client/target/web
+```
+
+Then open `http://127.0.0.1:8000/`. This is a local game: you against three bots of the
+original, on levels chosen at random. Arrows or W A S D to walk, space to drop a bomb,
+shift for the special key, P for pause, N for the next level. There is no menu, no network
+game and no score board yet.
 
 ## Build and test
 
