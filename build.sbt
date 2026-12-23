@@ -49,6 +49,16 @@ lazy val media = crossProject(JVMPlatform, JSPlatform)
     }.taskValue
   )
 
+/** The messages between the server and the clients, and the match that both sides play from them:
+  * no network in here.
+  */
+lazy val protocol = crossProject(JVMPlatform, JSPlatform)
+  .crossType(CrossType.Pure)
+  .in(file("protocol"))
+  .dependsOn(sim % "compile->compile;test->test")
+  .settings(commonSettings)
+  .settings(name := "xblast-protocol")
+
 /** Compares the Scala code with the results of the original game (see oracle/README.md). */
 lazy val fidelity = project
   .in(file("fidelity"))
@@ -102,5 +112,15 @@ lazy val client = project
 
 lazy val root = project
   .in(file("."))
-  .aggregate(sim.jvm, sim.js, media.jvm, media.js, fidelity, packer, client)
+  .aggregate(
+    sim.jvm,
+    sim.js,
+    media.jvm,
+    media.js,
+    protocol.jvm,
+    protocol.js,
+    fidelity,
+    packer,
+    client
+  )
   .settings(name := "xblast", publish / skip := true)

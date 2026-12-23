@@ -1,0 +1,132 @@
+package org.bruchez.olivier.xblast.protocol
+
+import scala.util.Random
+
+class CodecSuite extends munit.FunSuite:
+
+  private val setup = MatchSetup(
+    Vector("Ann", "Bj\u00f6rn", "\u6f22\u5b57", "Bot 4", "Bot 5", "sixteen letters!"),
+    Vector(0, 1, 2, 3, 0, 1),
+    Vector(false, false, false, true, true, false),
+    lives = 9,
+    wins = 1,
+    recLives = true
+  )
+
+  private val clientMessages = Vector[ClientMessage](
+    ClientMessage.Hello(1, 1, "Ann"),
+    ClientMessage.Hello(-1, Int.MaxValue, ""),
+    ClientMessage.Hello(7, 8, "sixteen letters!"),
+    ClientMessage.Input(0),
+    ClientMessage.Input(0xff),
+    ClientMessage.Ping(Int.MinValue),
+    ClientMessage.Ping(123456)
+  )
+
+  private val serverMessages = Vector[ServerMessage](
+    ServerMessage.Welcome(1, 1),
+    ServerMessage.Refused("the room is full"),
+    ServerMessage.Refused(""),
+    ServerMessage.MatchStart(setup, 0),
+    ServerMessage.MatchStart(setup, 5),
+    ServerMessage.MatchStart(setup.copy(recLives = false), -1),
+    ServerMessage
+      .MatchStart(MatchSetup(Vector("a", "b"), Vector(0, 0), Vector(false, true), 1, 9), 1),
+    ServerMessage.Dropped(5),
+    ServerMessage.LevelStart(0, "aqua", 0x8000000000000001L, -5),
+    ServerMessage.LevelStart(Int.MaxValue, "x" * 64, -1L, Int.MaxValue),
+    ServerMessage.Frames(1, Vector.empty),
+    ServerMessage.Frames(77, Vector(0, 1, 2, 0xff, 0x80, 8)),
+    ServerMessage.Check(0, 0L),
+    ServerMessage.Check(4000, 0xfedcba9876543210L),
+    ServerMessage.LevelEnd(255),
+    ServerMessage.LevelEnd(0),
+    ServerMessage.MatchEnd,
+    ServerMessage.Pong(-1)
+  )
+
+  test("each message comes back from its bytes") {
+    for m <- clientMessages do assertEquals(Codec.decodeClient(Codec.encode(m)), Right(m))
+    for m <- serverMessages do assertEquals(Codec.decodeServer(Codec.encode(m)), Right(m))
+  }
+
+  test("a message that is cut, or that goes on, is refused") {
+    for m <- clientMessages do
+      val bytes = Codec.encode(m)
+      for cut <- 0 until bytes.length do assert(Codec.decodeClient(bytes.take(cut)).isLeft, m)
+      assert(Codec.decodeClient(bytes :+ 0.toByte).isLeft, m)
+    for m <- serverMessages do
+      val bytes = Codec.encode(m)
+      for cut <- 0 until bytes.length do
+        // a cut message can be another, shorter message of the same kind, but never this one
+        assertNotEquals(Codec.decodeServer(bytes.take(cut)), Right(m))
+      assert(Codec.decodeServer(bytes :+ 0.toByte).isLeft, m)
+  }
+
+  test("what a client must not send") {
+    def client(bytes: Int*) = Codec.decodeClient(bytes.map(_.toByte).toArray)
+    assertEquals(client(), Left("message too short"))
+    assertEquals(client(0), Left("unknown message"))
+    assertEquals(client(99), Left("unknown message"))
+    // a name of 17 letters
+    assertEquals(
+      client((Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, 17) ++ Seq.fill(17)(65))*),
+      Left("text too long")
+    )
+    // a name that says that it is longer than the message
+    assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 65), Left("message too short"))
+    assertEquals(client(Seq.fill(65)(2)*), Left("message too large"))
+    // a name that is not a text (a broken UTF-8 sequence)
+    assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0xc3, 0x28), Left("not a text"))
+    // a message of the server is not a message of a client
+    assert(Codec.decodeClient(Codec.encode(ServerMessage.Check(1, 2L))).isLeft)
+  }
+
+  test("what a server must not send") {
+    def server(bytes: Int*) = Codec.decodeServer(bytes.map(_.toByte).toArray)
+    // frames: a count that is not the number of bytes that follow, however large it says it is
+    assertEquals(server(6, 0, 0, 0, 1, 0x7f, 0xff, 0xff, 0xff, 1, 2), Left("wrong frames"))
+    assertEquals(server(6, 0, 0, 0, 1, 0, 0, 0, 3, 1, 2), Left("wrong frames"))
+    assertEquals(server(6, 0, 0, 0, 0, 0, 0, 0, 0), Left("wrong frames"))
+    // a match of one player, of seven, with a team 4, without a name, with 0 lives
+    def start(change: MatchSetup => MatchSetup) =
+      val w = Codec.encode(ServerMessage.MatchStart(setup, 0))
+      val wrong = change(setup)
+      // the encoder does not check: it is the decoder that must refuse
+      Codec.decodeServer(Codec.encode(ServerMessage.MatchStart(wrong, 0))).isLeft && w.nonEmpty
+    assert(start(_.copy(teams = setup.teams.updated(0, 4))))
+    assert(start(_.copy(names = setup.names.updated(2, ""))))
+    assert(start(_.copy(lives = 0)))
+    assert(start(_.copy(wins = 10)))
+    assertEquals(server(3, 1, 1, 65, 0, 0, 3, 3, 0, 0), Left("wrong number of players"))
+    assertEquals(server(3, 7), Left("wrong number of players"))
+    // a player that is not in the match
+    val two = MatchSetup(Vector("a", "b"), Vector(0, 0), Vector(false, false), 3, 3)
+    val bytes = Codec.encode(ServerMessage.MatchStart(two, 1))
+    bytes(bytes.length - 1) = 2
+    assertEquals(Codec.decodeServer(bytes), Left("wrong player"))
+    assertEquals(server(4, 6), Left("wrong player"))
+    assertEquals(
+      server(5, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+      Left("wrong level number")
+    )
+  }
+
+  test("random bytes: never an exception, and what is accepted is exactly what is written") {
+    val random = new Random(20261223)
+    var accepted = 0
+    for _ <- 0 until 30000 do
+      val bytes = new Array[Byte](random.nextInt(40))
+      random.nextBytes(bytes)
+      // most random messages have an unknown tag: give half of them a real one
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(10)).toByte
+      Codec.decodeClient(bytes).foreach { m =>
+        accepted += 1
+        assertEquals(Codec.encode(m).toSeq, bytes.toSeq)
+      }
+      Codec.decodeServer(bytes).foreach { m =>
+        accepted += 1
+        assertEquals(Codec.encode(m).toSeq, bytes.toSeq)
+      }
+    assert(accepted > 100, accepted)
+  }
