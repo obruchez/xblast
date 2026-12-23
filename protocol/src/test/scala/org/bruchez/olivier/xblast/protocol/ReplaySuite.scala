@@ -132,6 +132,42 @@ class ReplaySuite extends munit.FunSuite:
       Replay.read(broken).foreach(_.verify(files.get))
   }
 
+  test("the player can start at any level of the match") {
+    val last = replay.levels - 1
+    val player = new ReplayPlayer(replay)
+    val screen = new MatchScreen(files.get, 1)
+    val before = player.skipTo(last)
+    assertEquals(before.count(_.isInstanceOf[LevelStart]), last)
+    before.foreach(screen.receive)
+    assertEquals(screen.view.problem, None)
+    assertEquals(screen.view.levelIndex, last - 1)
+    // the scores are those of the levels that were skipped: all the wins but the last one
+    val wins = screen.view.game.get.players.map(_.victories).sum
+    assertEquals(wins, played.game.get.players.map(_.victories).sum - 1)
+    var ticks = 0
+    while !player.finished && ticks < 100000 do
+      ticks += 1
+      player.next().foreach(screen.receive)
+      screen.tick()
+    assertEquals(screen.view.problem, None)
+    assertEquals(screen.view.phase, MatchPhase.Over)
+    // (the screen of the winner changes the state: the time and the scores are compared)
+    assertEquals(screen.view.game.get.gameTime, played.game.get.gameTime)
+    assertEquals(
+      screen.view.game.get.players.map(_.victories).toVector,
+      played.game.get.players.map(_.victories).toVector
+    )
+    // a level that the match does not have, or the first one: nothing to skip
+    assertEquals(new ReplayPlayer(replay).skipTo(replay.levels), Vector.empty)
+    assertEquals(new ReplayPlayer(replay).skipTo(-1), Vector.empty)
+    val first = new ReplayPlayer(replay)
+    assertEquals(first.skipTo(0), Vector(MatchStart(replay.setup, -1)))
+    // not in the middle of the replay
+    val late = new ReplayPlayer(replay)
+    for _ <- 0 until 100 do late.next()
+    assertEquals(late.skipTo(last), Vector.empty)
+  }
+
   test("the player gives the match back frame by frame, with its pauses") {
     val player = new ReplayPlayer(replay)
     val screen = new MatchScreen(files.get, 1)

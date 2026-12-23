@@ -118,6 +118,23 @@ final class ReplayPlayer(replay: Replay):
 
   def finished: Boolean = rest.isEmpty && actions.isEmpty
 
+  /** Before the first frame: gives at once everything that comes before a level of the match, to
+    * start the replay there. Nothing if the match has no such level.
+    *
+    * @param level
+    *   the index of the level in the match, from 0
+    */
+  def skipTo(level: Int): Vector[ServerMessage] =
+    val at = rest.indexWhere {
+      case LevelStart(index, _, _, _) => index == level
+      case _                          => false
+    }
+    if at <= 0 || actions.nonEmpty || pause > 0 then Vector.empty
+    else
+      val before = rest.take(at)
+      rest = rest.drop(at)
+      before
+
   /** The messages of the next frame of time (50 milliseconds at the speed of the match). */
   def next(): Vector[ServerMessage] =
     if pause > 0 then

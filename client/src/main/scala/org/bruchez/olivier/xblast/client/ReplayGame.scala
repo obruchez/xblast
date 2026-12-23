@@ -11,13 +11,20 @@ import org.bruchez.olivier.xblast.protocol.{LevelFile, MatchScreen, Replay, Repl
   * @param levels
   *   the level files of this client, by name
   * @param onChange
-  *   called when the replay stops by itself (its end, or something wrong with it)
+  *   called when the replay comes to another level, and when it stops by itself (its end, or
+  *   something wrong with it)
+  * @param from
+  *   the level of the match to start at, from 0
+  * @param times
+  *   the speed to start with
   */
 final class ReplayGame(
     stage: Stage,
     levels: String => Option[LevelFile],
-    replay: Replay,
-    onChange: () => Unit
+    val replay: Replay,
+    onChange: () => Unit,
+    from: Int = 0,
+    times: Int = 1
 ):
   import stage.{keys, status}
 
@@ -27,6 +34,13 @@ final class ReplayGame(
   private var fast = 1
   private var held = false
   private var done = false
+  private var shown = -1
+
+  /** The level that is on the screen, from 0. */
+  def level: Int = math.max(0, screen.view.levelIndex)
+
+  /** How many levels the match has. */
+  def levelCount: Int = replay.levels
 
   def paused: Boolean = held
   def speed: Int = fast
@@ -65,8 +79,9 @@ final class ReplayGame(
         player.next().foreach(message => canvas.handle(screen.receive(message)))
         canvas.handle(screen.tick())
       val over = player.finished
-      if over != done || problem.nonEmpty then
+      if over != done || problem.nonEmpty || level != shown then
         done = over
+        shown = level
         onChange()
       say()
 
@@ -78,7 +93,9 @@ final class ReplayGame(
       stage = screen.stage.toString,
       problem = problem.getOrElse(""),
       level = screen.view.levelIndex,
+      levels = levelCount,
       gameTime = game.fold(0)(_.gameTime),
+      victories = js.Array(game.fold(Seq.empty)(_.players.toSeq.map(_.victories))*),
       speed = fast,
       paused = held,
       finished = done,
@@ -92,7 +109,11 @@ final class ReplayGame(
       case _       => ()
     }
     dom.window.asInstanceOf[js.Dynamic].xblastDebug = (() => debug()): js.Function0[js.Any]
-    say()
+    // the levels before the one to start at are played at once, without their pictures and
+    // sounds
+    player.skipTo(from).foreach(screen.receive)
+    shown = level
+    speed(times)
     canvas.start(() => step())
   }
 

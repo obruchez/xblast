@@ -69,8 +69,16 @@ directory with the files of the browser client, to give them out too), `XBLAST_O
 directory to keep the replays in).
 
 With `XBLAST_REPLAYS`, the server keeps the replay of each match that ended (the last 500).
-The room shows a link to watch the match again, with a pause and a speed. A replay is a small
-file: the keys of each frame, about 1 kilobyte for a short match.
+The room shows a link to watch the match again, with a pause, a speed, and a jump to any
+level. A replay is a small file: the keys of each frame, about 1 kilobyte for a short match.
+The page can also play a replay file from your computer.
+
+The replays of real matches in `replays/` are part of the tests: they must always be played
+the same way. To check replay files by hand:
+
+```sh
+sbt "server/runMain org.bruchez.olivier.xblast.server.ReplayCheck assets/levels replays"
+```
 
 The server has no TLS and no accounts: it is made to run behind a reverse proxy. Do not put
 it on the Internet as it is.

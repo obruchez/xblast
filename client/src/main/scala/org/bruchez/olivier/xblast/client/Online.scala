@@ -97,19 +97,44 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         .filterOrElse(_.rules == Rules.Version, "it is for other rules")
         .fold(why => throw new RuntimeException(why), identity)
     loaded.onComplete {
-      case Success(match_) =>
-        onMatch()
-        game.foreach(_.stop())
-        game = None
-        endReplay()
-        notice = ""
-        replay = Some(new ReplayGame(stage, level, match_, () => render()))
-        toGame()
-        render()
+      case Success(saved)   => play(saved, 0, 1)
       case Failure(problem) =>
         notice = s"This replay cannot be played: ${problem.getMessage}."
         render()
     }
+
+  /** Reads a replay file of the visitor, and plays it. */
+  private def open(file: dom.File): Unit =
+    if file.size > Replay.MaxBytes then
+      notice = "This replay cannot be played: the file is too large."
+      render()
+    else
+      file.arrayBuffer().toFuture.onComplete { result =>
+        val read = result.toEither.left
+          .map(_ => "the file cannot be read")
+          .flatMap(buffer => Replay.read(int8Array2ByteArray(new Int8Array(buffer))))
+          .filterOrElse(_.rules == Rules.Version, "it is for other rules")
+        read match
+          case Right(saved) => play(saved, 0, 1)
+          case Left(why)    =>
+            notice = s"This replay cannot be played: $why."
+            render()
+      }
+
+  /** A replay takes the screen.
+    *
+    * @param from
+    *   the level of the match to start at
+    */
+  private def play(saved: Replay, from: Int, speed: Int): Unit =
+    onMatch()
+    game.foreach(_.stop())
+    game = None
+    endReplay()
+    notice = ""
+    replay = Some(new ReplayGame(stage, level, saved, () => render(), from, speed))
+    toGame()
+    render()
 
   private def send(message: ClientMessage): Unit =
     for s <- socket if s.readyState == dom.WebSocket.OPEN do
@@ -339,7 +364,10 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       field.onfocus = _ => field.select()
       val label = element("label", "The last match again ")
       label.appendChild(field)
-      root.appendChild(row(label, button("Watch it", !state.playing)(watch(id))))
+      val keep = element("a", "Keep the file").asInstanceOf[dom.html.Anchor]
+      keep.href = s"replay/$id"
+      keep.setAttribute("download", s"xblast-$id.xbr")
+      root.appendChild(row(label, button("Watch it", !state.playing)(watch(id)), keep))
     val who =
       if state.playing then "A match is on."
       else if first then "You are the first player: you choose, and you start the match."
@@ -410,6 +438,16 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         render()
       }
       root.appendChild(row(controls*))
+      if playing.problem.isEmpty then
+        def to(level: Int): Unit = play(playing.replay, level, playing.speed)
+        root.appendChild(
+          row(
+            element("span", s"Level ${playing.level + 1} of ${playing.levelCount}"),
+            button("Level before", playing.level > 0)(to(playing.level - 1)),
+            button("This level again")(to(playing.level)),
+            button("Next level", playing.level + 1 < playing.levelCount)(to(playing.level + 1))
+          )
+        )
     val title = element("b", "With others")
     if socket.isEmpty && known then
       root.appendChild(row(title, element("span", s"You are $myName"), button("Give up")(giveUp())))
@@ -424,6 +462,14 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       room match
         case Some(state) => showRoom(state)
         case None        => showLobby()
+    if room.forall(!_.playing) then
+      val file = element("input").asInstanceOf[dom.html.Input]
+      file.`type` = "file"
+      file.accept = ".xbr"
+      file.onchange = _ => if file.files.length > 0 then open(file.files(0))
+      val label = element("label", "Watch a replay file ")
+      label.appendChild(file)
+      root.appendChild(row(label))
     if notice.nonEmpty then
       val line = element("p", notice)
       line.className = "notice"
