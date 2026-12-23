@@ -23,6 +23,7 @@ class HubSuite extends munit.FunSuite:
   private final class Client(hub: Hub) extends Connection:
     private val got = mutable.ArrayBuffer.empty[ServerMessage]
     var closed = false
+    var token = 0L
     var view: Option[MatchView] = None
     var room: Option[RoomState] = None
     var lobby: Option[LobbyState] = None
@@ -54,7 +55,11 @@ class HubSuite extends munit.FunSuite:
   private def client(hub: Hub, name: String): Client =
     val c = new Client(hub)
     c.say(Hello(Protocol.Version, 1, name))
-    assertEquals(c.news(), Vector[ServerMessage](Welcome(Protocol.Version, 1)))
+    c.news() match
+      case Vector(Welcome(Protocol.Version, 1, token)) =>
+        assert(token != 0)
+        c.token = token
+      case other => fail(s"no welcome: $other")
     c
 
   /** A room with these people, the first one decides. */
@@ -347,8 +352,12 @@ class HubSuite extends munit.FunSuite:
     assertEquals(carl.room.get.settings, RoomSettings(0, 1, 1, 0))
     late.say(Enter(code))
     assertEquals(late.room.map(_.watchers.last), Some("Late"))
-    // a connection that is lost is like somebody who leaves
+    // a connection that is lost: the place is kept for 30 seconds, then it is like somebody
+    // who leaves
     hub.disconnected(bob)
+    for _ <- 0 until Hub.GraceTicks do hub.tick()
+    assertEquals(carl.room.get.players.head, "Bob")
+    hub.tick()
     assertEquals(carl.room.get.players.head, "Carl")
     // the last one leaves: the room is gone
     (Vector(carl, late) ++ more).foreach(_.say(Leave))
@@ -378,8 +387,8 @@ class HubSuite extends munit.FunSuite:
     dora.say(Enter(code))
     Vector(ann, bob, carl, dora).foreach(_.news())
     for _ <- 0 until 5 do hub.tick()
-    // Bob's connection is lost: his player stands still until the level is over
-    hub.disconnected(bob)
+    // Bob leaves: his player stands still until the level is over
+    bob.say(Leave)
     assertEquals(
       ann.news().head,
       RoomState(code, Vector("Ann", "Carl", "Dora"), Vector.empty, ann.room.get.settings, true)
@@ -400,7 +409,7 @@ class HubSuite extends munit.FunSuite:
     // the two other players leave: the match stops, and Dora has the room
     ann.say(Leave)
     assertEquals(hub.matches, 1)
-    hub.disconnected(carl)
+    carl.say(Leave)
     assertEquals(hub.matches, 0)
     assertEquals(
       dora.news().last,
@@ -412,9 +421,146 @@ class HubSuite extends munit.FunSuite:
       Some(Vector("Dora", "Olli"))
     )
     // the last one leaves in the middle of the match: nothing is left
-    hub.disconnected(dora)
+    dora.say(Leave)
     assertEquals(hub.roomCount, 0)
-    assertEquals(hub.connections, 1)
+    assertEquals(hub.matches, 0)
     hub.tick()
-    assertEquals(ann.lobby, Some(new LobbyState(Vector("Ann"), Vector.empty)))
+    assertEquals(
+      ann.lobby,
+      Some(new LobbyState(Vector("Ann", "Bob", "Carl", "Dora"), Vector.empty))
+    )
+  }
+
+  test("a lost connection: the place is kept for 30 seconds, and the token gives it back") {
+    val hub = newHub(5)
+    val (code, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    val settings = RoomSettings(bots = 1, lives = 3, wins = 9, teams = 0)
+    ann.say(Configure(settings))
+    ann.say(Start)
+    for c <- Vector(ann, bob) do c.say(Input(0x08))
+    for _ <- 0 until 30 do hub.tick()
+    Vector(ann, bob).foreach(_.news())
+    val setup = ann.view.get.setup.get
+
+    // Bob's connection is lost. Nobody is told: he may come back
+    hub.disconnected(bob)
+    assertEquals((hub.connections, hub.away), (1, 1))
+    assertEquals(ann.news(), Vector.empty)
+    // his name is still his, and a wrong token is worth nothing
+    for token <- Seq(0L, bob.token + 1) do
+      val thief = new Client(hub)
+      thief.say(Hello(Protocol.Version, 1, "Bob", token))
+      assert(thief.news().head.isInstanceOf[Refused])
+      assert(thief.closed)
+    for _ <- 0 until 100 do hub.tick()
+    ann.news()
+
+    // he comes back with his token: the room, his player, and the match from its start
+    val back = new Client(hub)
+    back.say(Hello(Protocol.Version, 1, "Bob", bob.token))
+    val news = back.news()
+    assertEquals(
+      news.take(3),
+      Vector(
+        Welcome(Protocol.Version, 1, bob.token),
+        RoomState(code, Vector("Ann", "Bob"), Vector.empty, settings, true),
+        MatchStart(setup, 1)
+      )
+    )
+    assert(!news.contains(Dropped(1)))
+    assertEquals(back.view.get.problem, None)
+    assertEquals(back.view.get.game.get.gameTime, ann.view.get.game.get.gameTime)
+    assertEquals(back.view.get.game.get.state.hash, ann.view.get.game.get.state.hash)
+    assertEquals((hub.connections, hub.away), (2, 0))
+    // his keys count again
+    back.say(Input(5))
+    hub.tick()
+    assertEquals(ann.news().collectFirst { case Frames(_, actions) => actions(1) }, Some(5))
+
+    // Ann's network changes: her new connection is there before the server sees that the old
+    // one is dead. The new one takes the place, the old one is closed
+    val ann2 = new Client(hub)
+    ann2.say(Hello(Protocol.Version, 1, "Ann", ann.token))
+    assert(ann.closed)
+    assertEquals(ann2.news().head, Welcome(Protocol.Version, 1, ann.token))
+    assertEquals(ann2.view.get.you, 0)
+    hub.disconnected(ann)
+    assertEquals((hub.connections, hub.away), (2, 0))
+    back.news()
+    ann2.say(Input(3))
+    hub.tick()
+    assertEquals(back.news().collectFirst { case Frames(_, actions) => actions(0) }, Some(3))
+    assertEquals(ann2.view.get.problem, None)
+
+    // Bob is away for more than 30 seconds: his place is free, and so is his name
+    hub.disconnected(back)
+    for _ <- 0 until Hub.GraceTicks do hub.tick()
+    assertEquals(hub.away, 1)
+    assertEquals(ann2.room.get.players, Vector("Ann", "Bob"))
+    hub.tick()
+    assertEquals(hub.away, 0)
+    assertEquals(ann2.room.get.players, Vector("Ann"))
+    // his old token is worth nothing now: he is somebody new, in the lobby
+    val again = new Client(hub)
+    again.say(Hello(Protocol.Version, 1, "Bob", bob.token))
+    val welcome = again.news()
+    assertEquals(welcome.length, 1)
+    assert(welcome.head.isInstanceOf[Welcome])
+    assertNotEquals(welcome.head, Welcome(Protocol.Version, 1, bob.token))
+    hub.tick()
+    assertEquals(again.lobby.map(_.rooms.map(_.players)), Some(Vector(Vector("Ann"))))
+  }
+
+  test(
+    "somebody in the lobby whose connection is lost is gone at once; a match can start without somebody who is away"
+  ) {
+    val hub = newHub()
+    val ann = client(hub, "Ann")
+    hub.disconnected(ann)
+    assertEquals((hub.connections, hub.away), (0, 0))
+    val (_, Vector(bob, carl)) = room(hub, "Bob", "Carl"): @unchecked
+    hub.disconnected(carl)
+    bob.say(Configure(RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0)))
+    bob.say(Start)
+    assertEquals(bob.view.get.setup.get.names, Vector("Bob", "Carl"))
+    // the level does not wait for Carl
+    bob.say(Input(0x08))
+    hub.tick()
+    hub.tick()
+    assert(bob.news().exists(_.isInstanceOf[Frames]))
+    // Carl comes back in the middle of it, with his player
+    val back = new Client(hub)
+    back.say(Hello(Protocol.Version, 1, "Carl", carl.token))
+    assertEquals(back.view.get.you, 1)
+    assertEquals(back.view.get.problem, None)
+  }
+
+  test("a client that lost its way gets the match again, a few times") {
+    val hub = newHub(2)
+    val (_, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    bob.say(Resync)
+    assert(bob.news().head.isInstanceOf[Failed])
+    ann.say(Start)
+    for c <- Vector(ann, bob) do c.say(Input(0x08))
+    for _ <- 0 until 50 do hub.tick()
+    bob.news()
+    for _ <- 0 until Hub.MaxResyncs do
+      val old = bob.view.get
+      bob.news()
+      bob.say(Resync)
+      val news = bob.news()
+      assertEquals(news.head, MatchStart(old.setup.get, 1))
+      assert(bob.view.get ne old)
+      assertEquals(bob.view.get.problem, None)
+      assertEquals(bob.view.get.game.get.state.hash, ann.view.get.game.get.state.hash)
+      hub.tick()
+      hub.tick()
+    bob.news()
+    bob.say(Resync)
+    assertEquals(bob.news().map(_.isInstanceOf[Failed]), Vector(true))
+    // the others are not concerned, and the match goes on
+    assertEquals(ann.view.get.problem, None)
+    ann.news()
+    ann.say(Resync)
+    assert(ann.news().head.isInstanceOf[MatchStart])
   }

@@ -85,6 +85,9 @@ class NetSuite extends munit.FunSuite:
     def until[A](pick: PartialFunction[ServerMessage, A]): A =
       Iterator.continually(next()).collectFirst(pick).get
 
+    /** The connection is cut, without a word. */
+    def cut(): Unit = socket.abort()
+
     def status(): Int = closed.get(20, TimeUnit.SECONDS)
     def leave(): Unit = socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(10, TimeUnit.SECONDS)
 
@@ -100,8 +103,8 @@ class NetSuite extends munit.FunSuite:
       val bob = new Client(net)
       ann.say(Hello(Protocol.Version, 1, "Ann"))
       bob.say(Hello(Protocol.Version, 1, "Bob"))
-      assertEquals(ann.next(), Welcome(Protocol.Version, 1))
-      assertEquals(bob.next(), Welcome(Protocol.Version, 1))
+      assert(ann.next().isInstanceOf[Welcome])
+      assert(bob.next().isInstanceOf[Welcome])
       ann.say(Create)
       val code = ann.until { case RoomState(code, _, _, _, _) => code }
       bob.say(Enter(code))
@@ -142,11 +145,46 @@ class NetSuite extends munit.FunSuite:
       assertEquals(views.map(_.you), Vector(0, 1))
       assert(views.head.game.get.gameTime > 20)
       assertEquals(net.counts(), (2, 1, 0))
-      // they leave: nothing is left in the hub
+      // they leave the room, then the server: nothing is left in the hub
+      ann.say(Leave)
+      bob.say(Leave)
       ann.leave()
       bob.leave()
       connections(net, 0)
       assertEquals(net.counts(), (0, 0, 0))
+    }
+  }
+
+  test("a client whose connection is cut comes back to its room with its token") {
+    withServer() { net =>
+      val ann = new Client(net)
+      ann.say(Hello(Protocol.Version, 1, "Ann"))
+      val token = ann.until { case Welcome(_, _, token) => token }
+      ann.say(Create)
+      val code = ann.until { case RoomState(code, _, _, _, _) => code }
+      ann.say(Start)
+      ann.until { case _: LevelStart => () }
+      ann.cut()
+      val end = System.nanoTime + 10.seconds.toNanos
+      while net.counts()._1 != 0 && System.nanoTime < end do Thread.sleep(10)
+      // the connection is gone, the room and its match are still there
+      assertEquals(net.counts(), (0, 1, 1))
+      val back = new Client(net)
+      back.say(Hello(Protocol.Version, 1, "Ann", token))
+      assertEquals(back.next(), Welcome(Protocol.Version, 1, token))
+      assertEquals(
+        back.until { case RoomState(c, players, _, _, playing) => (c, players, playing) },
+        (code, Vector("Ann"), true)
+      )
+      val view = new MatchView(files.get)
+      view.receive(back.until { case m: MatchStart => m })
+      assertEquals(view.you, 0)
+      // the match from its start, then the frames of now
+      while view.game.forall(_.gameTime < 40) do
+        view.receive(back.next())
+        assertEquals(view.problem, None)
+      back.leave()
+      connections(net, 0)
     }
   }
 
@@ -168,7 +206,7 @@ class NetSuite extends munit.FunSuite:
       // the longest message is fine
       val fine = new Client(net)
       fine.say(Hello(Protocol.Version, 1, "sixteen letters."))
-      assertEquals(fine.next(), Welcome(Protocol.Version, 1))
+      assert(fine.next().isInstanceOf[Welcome])
       // a client that sends much too fast
       val fast = new Client(net)
       fast.say(Hello(Protocol.Version, 1, "Fast"))
@@ -183,7 +221,7 @@ class NetSuite extends munit.FunSuite:
     withServer(origins = Set("https://xblast.example")) { net =>
       val good = new Client(net, Some("https://xblast.example"))
       good.say(Hello(Protocol.Version, 1, "Ann"))
-      assertEquals(good.next(), Welcome(Protocol.Version, 1))
+      assert(good.next().isInstanceOf[Welcome])
       intercept[Exception](new Client(net, Some("https://other.example")))
       intercept[Exception](new Client(net))
       connections(net, 1)

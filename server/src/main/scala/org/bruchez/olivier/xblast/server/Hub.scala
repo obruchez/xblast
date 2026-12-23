@@ -18,26 +18,35 @@ trait Connection:
   * Everything happens in the four calls below, and they must all come from the same thread: no lock
   * in here. `tick` must be called 20 times per second.
   *
+  * Somebody whose connection is lost while in a room keeps the place for 30 seconds: with the token
+  * of the `Welcome`, a new connection takes it again, in the room and in the match.
+  *
   * The hub trusts no client. Anything that is not allowed ends the connection (`Refused`) or is
   * answered by `Failed`; everything has a limit: the connections, the rooms, the people in a room,
   * the messages per second.
   *
   * @param random
-  *   random numbers: for the codes of the rooms, the levels and their seeds
+  *   random numbers: for the tokens, the codes of the rooms, the levels and their seeds
   */
 final class Hub(levels: LevelSet, random: () => Int):
   import Hub.*
   import ServerMessage.*
 
-  private final class Session(val connection: Connection):
+  private final class Session(var connection: Option[Connection]):
     var name: Option[String] = None
+    var token = 0L
     var room: Option[Room] = None
     var age = 0
     var budget = Burst
     var failures = 0
+    // the frames since the connection was lost
+    var away = 0
+    def send(bytes: Array[Byte]): Unit = connection.foreach(_.send(bytes))
 
   private final class Running(val host: MatchHost, val seats: Array[Option[Session]]):
     var over = 0
+    val resyncs: mutable.Map[Session, Int] = mutable.Map.empty[Session, Int].withDefaultValue(0)
+    def seat(session: Session): Int = seats.indexWhere(_.contains(session))
 
   private final class Room(val code: String):
     var members = Vector.empty[Session]
@@ -54,40 +63,98 @@ final class Hub(levels: LevelSet, random: () => Int):
         running.nonEmpty
       )
 
-  // in the order in which they came
+  // the connections, in the order in which they came
   private val sessions = mutable.LinkedHashMap.empty[Connection, Session]
+  // the people with a name, by their token: connected, or away for a short time
+  private val named = mutable.LinkedHashMap.empty[Long, Session]
   private val rooms = mutable.LinkedHashMap.empty[String, Room]
   private var lobbyChanged = false
 
   def connections: Int = sessions.size
+
+  /** The people whose connection is lost, and who still have their place in a room. */
+  def away: Int = named.values.count(_.connection.isEmpty)
+
   def roomCount: Int = rooms.size
   def matches: Int = rooms.values.count(_.running.nonEmpty)
 
   private def send(session: Session, message: ServerMessage): Unit =
-    session.connection.send(Codec.encode(message))
+    session.send(Codec.encode(message))
 
   private def sendAll(room: Room, message: ServerMessage): Unit =
     val bytes = Codec.encode(message)
-    room.members.foreach(_.connection.send(bytes))
+    room.members.foreach(_.send(bytes))
 
   /** Somebody connects. */
   def connected(connection: Connection): Unit =
     if sessions.size >= MaxConnections then
       connection.send(Codec.encode(Refused("the server is full")))
       connection.close()
-    else sessions(connection) = new Session(connection)
+    else sessions(connection) = new Session(Some(connection))
+
+  /** The session is over: its place in a room and its name are free. */
+  private def forget(session: Session): Unit =
+    leave(session)
+    if named.remove(session.token).nonEmpty then lobbyChanged = true
+
+  /** The player of this session in the match of its room, if it has one, is here or not. */
+  private def present(session: Session, here: Boolean): Unit =
+    for
+      room <- session.room
+      running <- room.running
+    do
+      val seat = running.seat(session)
+      if seat >= 0 then running.host.connect(seat, here)
 
   /** The connection is over, for any reason. */
   def disconnected(connection: Connection): Unit =
     sessions.remove(connection).foreach { session =>
-      leave(session)
-      if session.name.nonEmpty then lobbyChanged = true
+      session.connection = None
+      // in a room, the place is kept for a while: the connection can come back
+      if session.room.isEmpty then forget(session)
+      else
+        session.away = 0
+        present(session, false)
     }
 
   private def refuse(session: Session, reason: String): Unit =
     send(session, Refused(reason))
-    session.connection.close()
-    disconnected(session.connection)
+    session.connection.foreach { connection =>
+      connection.close()
+      sessions.remove(connection)
+    }
+    session.connection = None
+    forget(session)
+
+  private def newToken(): Long =
+    Iterator
+      .continually((random().toLong << 32) | (random().toLong & 0xffffffffL))
+      .find(token => token != 0 && !named.contains(token))
+      .get
+
+  /** A new connection takes the place of a session that is known by its token. */
+  private def resume(fresh: Session, known: Session): Unit =
+    val connection = fresh.connection.get
+    // the old connection, if the server has not seen yet that it is dead
+    known.connection.foreach { old =>
+      sessions.remove(old)
+      old.close()
+    }
+    known.connection = Some(connection)
+    known.away = 0
+    sessions(connection) = known
+    send(known, Welcome(Protocol.Version, Rules.Version, known.token))
+    known.room match
+      case None       => lobbyChanged = true
+      case Some(room) =>
+        send(known, room.state)
+        present(known, true)
+        room.running.foreach(again(known, _))
+
+  /** The match from its start, for one client. */
+  private def again(session: Session, running: Running): Unit =
+    send(session, MatchStart(running.host.setup, running.seat(session)))
+    running.host.history.foreach(send(session, _))
 
   /** A message of a client. */
   def received(connection: Connection, bytes: Array[Byte]): Unit =
@@ -100,17 +167,25 @@ final class Hub(levels: LevelSet, random: () => Int):
           case Right(message) => handle(session, message)
     }
 
+  private def hello(session: Session, name: String, token: Long): Unit =
+    named.get(token).filter(_ => token != 0) match
+      case Some(known) => resume(session, known)
+      case None        =>
+        if taken(name) then refuse(session, "somebody has this name already")
+        else
+          session.name = Some(name)
+          session.token = newToken()
+          named(session.token) = session
+          send(session, Welcome(Protocol.Version, Rules.Version, session.token))
+          lobbyChanged = true
+
   private def handle(session: Session, message: ClientMessage): Unit =
     import ClientMessage.*
     (message, session.name) match
-      case (Hello(protocol, rules, name), None) =>
+      case (Hello(protocol, rules, name, token), None) =>
         if protocol != Protocol.Version || rules != Rules.Version then
           refuse(session, "another version of the game: load the page again")
-        else if taken(name) then refuse(session, "somebody has this name already")
-        else
-          session.name = Some(name)
-          send(session, Welcome(Protocol.Version, Rules.Version))
-          lobbyChanged = true
+        else hello(session, name, token)
       case (_, None) | (_: Hello, _) => refuse(session, "a message at the wrong time")
       case (Ping(time), _)           => send(session, Pong(time))
       case (Input(action), _)        =>
@@ -118,8 +193,17 @@ final class Hub(levels: LevelSet, random: () => Int):
           room <- session.room
           running <- room.running
         do
-          val seat = running.seats.indexWhere(_.contains(session))
+          val seat = running.seat(session)
           if seat >= 0 then running.host.input(seat, action)
+      case (Resync, _) =>
+        session.room.flatMap(_.running) match
+          case None          => fail(session, "there is no match")
+          case Some(running) =>
+            // the whole match is a long answer to a short question: not too often
+            running.resyncs(session) += 1
+            if running.resyncs(session) > MaxResyncs then
+              fail(session, "the match cannot be sent again")
+            else again(session, running)
       case (Create, _) =>
         if session.room.nonEmpty then fail(session, "you are in a room")
         else if rooms.size >= MaxRooms then fail(session, "there are too many rooms")
@@ -156,16 +240,15 @@ final class Hub(levels: LevelSet, random: () => Int):
 
   private def taken(name: String): Boolean =
     val lower = name.toLowerCase
-    sessions.values.exists(_.name.exists(_.toLowerCase == lower)) ||
+    named.values.exists(_.name.exists(_.toLowerCase == lower)) ||
     // the names of the bots are theirs
     GameSetup.DefaultNames.exists(_.toLowerCase == lower)
 
   private def newCode(): String =
     val letters = Protocol.CodeLetters
+    def letter(): Char = letters((random() >>> 8) % letters.length)
     Iterator
-      .continually(
-        String(Array.fill(Protocol.CodeLength)(letters((random() >>> 8) % letters.length)))
-      )
+      .continually(String(Array.fill(Protocol.CodeLength)(letter())))
       .find(code => !rooms.contains(code))
       .get
 
@@ -186,10 +269,7 @@ final class Hub(levels: LevelSet, random: () => Int):
     session.room = Some(room)
     sendAll(room, room.state)
     // somebody who comes during a match watches it from where it is
-    room.running.foreach { running =>
-      send(session, MatchStart(running.host.setup, -1))
-      running.host.history.foreach(send(session, _))
-    }
+    room.running.foreach(again(session, _))
     lobbyChanged = true
 
   private def leave(session: Session): Unit =
@@ -197,7 +277,7 @@ final class Hub(levels: LevelSet, random: () => Int):
       session.room = None
       room.members = room.members.filter(_ ne session)
       room.running.foreach { running =>
-        val seat = running.seats.indexWhere(_.contains(session))
+        val seat = running.seat(session)
         if seat >= 0 then
           running.seats(seat) = None
           running.host.connect(seat, false)
@@ -233,22 +313,26 @@ final class Hub(levels: LevelSet, random: () => Int):
         _ => (levels.choose(players, teams, random()).get, random()),
         random()
       )
-      val running =
-        new Running(host, Array.tabulate(players)(p => humans.lift(p)))
+      val running = new Running(host, Array.tabulate(players)(p => humans.lift(p)))
       room.running = Some(running)
       sendAll(room, room.state)
-      for member <- room.members do
-        send(member, MatchStart(setup, running.seats.indexWhere(_.contains(member))))
+      for member <- room.members do send(member, MatchStart(setup, running.seat(member)))
+      // somebody whose connection is lost at this moment has a player all the same
+      room.members.filter(_.connection.isEmpty).foreach(present(_, false))
       host.start().foreach(sendAll(room, _))
       lobbyChanged = true
 
   /** One frame of time: 50 milliseconds. */
   def tick(): Unit =
-    // the list is copied: a session that is refused leaves it
+    // the lists are copied: a session that is refused or forgotten leaves them
     for session <- sessions.values.toVector do
       session.age += 1
       session.budget = math.min(Burst, session.budget + PerTick)
       if session.name.isEmpty && session.age > HelloTicks then refuse(session, "no name was given")
+    // the people whose connection does not come back lose their place
+    for session <- named.values.toVector if session.connection.isEmpty do
+      session.away += 1
+      if session.away > GraceTicks then forget(session)
     for room <- rooms.values.toVector; running <- room.running do
       running.host.tick().foreach(sendAll(room, _))
       if running.host.phase == MatchPhase.Over then
@@ -260,16 +344,16 @@ final class Hub(levels: LevelSet, random: () => Int):
           lobbyChanged = true
     if lobbyChanged then
       lobbyChanged = false
-      val named = sessions.values.toVector.filter(_.name.nonEmpty)
+      val all = named.values.toVector
       val state = Codec.encode(
         LobbyState(
-          named.flatMap(_.name),
+          all.flatMap(_.name),
           rooms.values.toVector.map(r =>
             RoomSummary(r.code, r.names(r.players), r.running.nonEmpty)
           )
         )
       )
-      named.filter(_.room.isEmpty).foreach(_.connection.send(state))
+      all.filter(_.room.isEmpty).foreach(_.send(state))
 
 object Hub:
   val MaxConnections = 200
@@ -286,6 +370,12 @@ object Hub:
 
   /** wrong codes of rooms before the connection is closed */
   val MaxFailures = 20
+
+  /** how long somebody whose connection is lost keeps the place in a room: 30 seconds */
+  val GraceTicks = 600
+
+  /** how often one client can ask for the whole match again, in one match */
+  val MaxResyncs = 5
 
   /** how long the winner of a match is shown: 10 seconds */
   val WinnerTicks = 200

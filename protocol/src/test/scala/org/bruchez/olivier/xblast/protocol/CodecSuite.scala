@@ -16,7 +16,14 @@ class CodecSuite extends munit.FunSuite:
   private val clientMessages = Vector[ClientMessage](
     ClientMessage.Hello(1, 1, "Ann"),
     ClientMessage.Hello(-1, Int.MaxValue, "x"),
-    ClientMessage.Hello(7, 8, "sixteen letters."),
+    ClientMessage.Hello(7, 8, "sixteen letters.", Long.MinValue),
+    ClientMessage.Hello(
+      1,
+      1,
+      "\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9\u00c9\u00e9",
+      -1L
+    ),
+    ClientMessage.Resync,
     ClientMessage.Create,
     ClientMessage.Enter("ABC234"),
     ClientMessage.Leave,
@@ -30,7 +37,7 @@ class CodecSuite extends munit.FunSuite:
   )
 
   private val serverMessages = Vector[ServerMessage](
-    ServerMessage.Welcome(1, 1),
+    ServerMessage.Welcome(1, 1, 0x0123456789abcdefL),
     ServerMessage.Refused("the room is full"),
     ServerMessage.Refused(""),
     ServerMessage.MatchStart(setup, 0),
@@ -94,19 +101,26 @@ class CodecSuite extends munit.FunSuite:
     assertEquals(client(99), Left("unknown message"))
     // a name of 17 letters
     assertEquals(
-      client((Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, 17) ++ Seq.fill(17)(65))*),
+      client((Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, 17) ++ Seq.fill(17)(65) ++ Seq.fill(8)(0))*),
       Left("text too long")
     )
+    // the longest message of a client has its place
+    assert(clientMessages.map(Codec.encode(_).length).max <= Protocol.MaxClientMessage)
     // a name that says that it is longer than the message
     assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 65), Left("message too short"))
     assertEquals(client(Seq.fill(65)(2)*), Left("message too large"))
     // a name that is not a text (a broken UTF-8 sequence)
-    assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0xc3, 0x28), Left("not a text"))
+    assertEquals(
+      client((Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0xc3, 0x28) ++ Seq.fill(8)(0))*),
+      Left("not a text")
+    )
     // a name with something of a web page in it, with a space at the end, a code of a room
     // with a letter that the codes do not have, settings that make no sense
     def hello(name: String) =
       Codec.decodeClient(
-        (Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, name.length) ++ name.map(_.toInt)).map(_.toByte).toArray
+        (Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, name.length) ++ name.map(_.toInt) ++ Seq.fill(8)(0))
+          .map(_.toByte)
+          .toArray
       )
     assertEquals(hello("Ann"), Right(ClientMessage.Hello(1, 1, "Ann")))
     for name <- Seq("<b>", "a&b", "Ann ", " Ann", "A  nn", "a\"b", "a'b", "a/b", "tab\tx", "") do

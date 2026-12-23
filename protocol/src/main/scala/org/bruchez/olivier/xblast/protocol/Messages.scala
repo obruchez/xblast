@@ -113,8 +113,16 @@ enum MatchPhase:
 
 /** What a client sends. */
 enum ClientMessage:
-  /** first message: the versions that the client speaks, and the name of the player */
-  case Hello(protocol: Int, rules: Int, name: String)
+  /** First message: the versions that the client speaks, and the name of the player.
+    *
+    * @param token
+    *   0, or the token of an earlier `Welcome`: a client whose connection was lost takes its place
+    *   again, in its room and in its match
+    */
+  case Hello(protocol: Int, rules: Int, name: String, token: Long = 0)
+
+  /** the client lost its way in the match: the server sends the match again */
+  case Resync
 
   /** opens a new room and goes in */
   case Create
@@ -140,7 +148,10 @@ enum ClientMessage:
 /** What the server sends. One connection gets its messages in the order in which they were sent.
   */
 enum ServerMessage:
-  case Welcome(protocol: Int, rules: Int)
+  /** @param token
+    *   a secret of this client: see `ClientMessage.Hello`
+    */
+  case Welcome(protocol: Int, rules: Int, token: Long)
 
   /** the server does not want this client: wrong version, full, and so on */
   case Refused(reason: String)

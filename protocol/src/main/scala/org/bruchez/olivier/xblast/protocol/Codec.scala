@@ -71,11 +71,12 @@ object Codec:
   def encode(message: ClientMessage): Array[Byte] =
     val w = new Writer
     message match
-      case ClientMessage.Hello(protocol, rules, name) =>
+      case ClientMessage.Hello(protocol, rules, name, token) =>
         w.u8(1)
         w.i32(protocol)
         w.i32(rules)
         w.string(name)
+        w.i64(token)
       case ClientMessage.Input(action) =>
         w.u8(2)
         w.u8(action)
@@ -94,12 +95,14 @@ object Codec:
         writeSettings(w, settings)
       case ClientMessage.Start =>
         w.u8(8)
+      case ClientMessage.Resync =>
+        w.u8(9)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
     decode(bytes, Protocol.MaxClientMessage) { r =>
       r.u8() match
-        case 1 => ClientMessage.Hello(r.i32(), r.i32(), name(r))
+        case 1 => ClientMessage.Hello(r.i32(), r.i32(), name(r), r.i64())
         case 2 => ClientMessage.Input(r.u8())
         case 3 => ClientMessage.Ping(r.i32())
         case 4 => ClientMessage.Create
@@ -107,6 +110,7 @@ object Codec:
         case 6 => ClientMessage.Leave
         case 7 => ClientMessage.Configure(readSettings(r))
         case 8 => ClientMessage.Start
+        case 9 => ClientMessage.Resync
         case _ => bad("unknown message")
     }
 
@@ -169,10 +173,11 @@ object Codec:
   def encode(message: ServerMessage): Array[Byte] =
     val w = new Writer
     message match
-      case ServerMessage.Welcome(protocol, rules) =>
+      case ServerMessage.Welcome(protocol, rules, token) =>
         w.u8(1)
         w.i32(protocol)
         w.i32(rules)
+        w.i64(token)
       case ServerMessage.Refused(reason) =>
         w.u8(2)
         w.string(reason)
@@ -230,7 +235,7 @@ object Codec:
   def decodeServer(bytes: Array[Byte]): Either[String, ServerMessage] =
     decode(bytes, Protocol.MaxServerMessage) { r =>
       r.u8() match
-        case 1 => ServerMessage.Welcome(r.i32(), r.i32())
+        case 1 => ServerMessage.Welcome(r.i32(), r.i32(), r.i64())
         case 2 => ServerMessage.Refused(r.string(Protocol.MaxReason))
         case 3 =>
           val setup = readSetup(r)

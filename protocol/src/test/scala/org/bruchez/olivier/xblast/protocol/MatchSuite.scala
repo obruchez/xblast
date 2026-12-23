@@ -355,7 +355,7 @@ class MatchSuite extends munit.FunSuite:
     val v = view(setup(humans = 2, bots = 0), 0)
     assertEquals(v.pong(), None)
     v.receive(Pong(42))
-    v.receive(Welcome(1, 1))
+    v.receive(Welcome(1, 1, 5L))
     assertEquals(v.pong(), Some(42))
     assertEquals(v.pong(), None)
     assertEquals(v.problem, None)
