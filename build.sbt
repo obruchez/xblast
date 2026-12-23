@@ -29,10 +29,27 @@ lazy val sim = crossProject(JVMPlatform, JSPlatform)
     }.taskValue
   )
 
-/** Compares the simulation with the traces of the original game (see oracle/README.md). */
+/** Reads the image files of the original and gives them their colours, like the original. */
+lazy val media = crossProject(JVMPlatform, JSPlatform)
+  .crossType(CrossType.Pure)
+  .in(file("media"))
+  .settings(commonSettings)
+  .settings(
+    name := "xblast-media",
+    Test / sourceGenerators += Def.task {
+      val base = (ThisBuild / baseDirectory).value
+      MediaTestData.generate(
+        (Test / sourceManaged).value,
+        base / "assets",
+        base / "oracle" / "media.sums"
+      )
+    }.taskValue
+  )
+
+/** Compares the Scala code with the results of the original game (see oracle/README.md). */
 lazy val fidelity = project
   .in(file("fidelity"))
-  .dependsOn(sim.jvm)
+  .dependsOn(sim.jvm, media.jvm % "compile->compile;test->test")
   .settings(commonSettings)
   .settings(
     name := "xblast-fidelity",
@@ -42,5 +59,5 @@ lazy val fidelity = project
 
 lazy val root = project
   .in(file("."))
-  .aggregate(sim.jvm, sim.js, fidelity)
+  .aggregate(sim.jvm, sim.js, media.jvm, media.js, fidelity)
   .settings(name := "xblast", publish / skip := true)
