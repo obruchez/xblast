@@ -577,6 +577,8 @@ main (int argc, char *argv[])
 	pid_t pid;
 	int status;
 
+	Oracle_InitMapMemory ();
+	Oracle_InitBombMemory ();
 	InitConfig ();
 	if (!Socket_Init ()) {
 		return 1;

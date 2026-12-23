@@ -7,12 +7,14 @@ plays exactly like the original.
 
 ## What is compiled
 
-- The game logic is the C code of `reference/xblast-2.10.4`, **not modified**.
+- The game logic is the C code of `reference/xblast-2.10.4`, **not modified**, with one
+  exception about memory (see "Memory around the tables" below).
 - `src/null_gui.c` implements the three interfaces of the original to the machine
   (`gui.h`, `snd.h`, `socket.h`) with functions that do nothing.
 - `src/oracle_main.c` replaces `xblast.c` (menus, event loop). It plays one level per job.
-- `src/w_random.c`, `w_map.c`, `w_shrink.c` and `w_bomb.c` each include the original file
-  of the same name and add one function that reads its `static` variables.
+- `src/w_random.c`, `w_map.c`, `w_shrink.c`, `w_bomb.c`, `w_player.c` and `w_func.c` each
+  include the original file of the same name and add functions that read its `static`
+  variables.
 - Everything is built in a Debian container (`Dockerfile`, `build.sh`) with
   `-O0 -fwrapv -ffp-contract=off`, so that the result does not depend on the optimiser.
 
@@ -39,6 +41,7 @@ left and no explosion is running. `LevelResult` then gives the winning team.
 ```sh
 python3 oracle/jobs.py golden | oracle/run.sh /tmp/golden   # the 32 traces of oracle/golden
 oracle/sweep.sh /tmp/sweep                                  # 4752 games, compared with sweep.sums
+XBLAST_SWEEP_DIR=/tmp/sweep sbt fidelity/test               # replays these games in Scala
 python3 oracle/trace.py info oracle/golden/Blitz.r4.trace.gz
 python3 oracle/trace.py config oracle/golden/Blitz.r4.trace.gz   # what the level file says
 python3 oracle/trace.py frames FILE player.list             # one line per frame
@@ -133,15 +136,38 @@ Not in the state:
   in the `C` record;
 - the memory of the bots.
 
+## Memory around the tables
+
+The original never checks the coordinates it uses with its tables (`maze`, `extra`,
+`explMaze`, `bombMaze`). Two examples:
+
+- an explosion at the edge of the map looks at the squares next to it, outside the map;
+- a player who walks out of the map on the left comes back on the right at x = 960, one
+  square after the last column, and can drop a bomb there.
+
+What the game finds outside a table depends on where the compiler puts the variables. With
+our first build, an explosion on the left edge read the flags that say which squares to
+draw again: the display decided how long the explosion lasted.
+
+So the oracle gives these tables a fixed place: `maze`, then `extra` right after it (as in
+the first build), with 1024 zeros before and after; zeros around `explMaze` and `oldExplMaze`;
+1024 empty entries around `bombMaze`. `w_map.c` and `w_bomb.c` do it with three `#define`,
+and `build.sh` gives them `map.c` and `bomb.c` without their `#include` line. No other line
+of the original changes.
+
+In the 4752 games of the sweep, this changed one game without bots (`FullPowerRingOFire.t6`:
+341 frames in place of 394). It also made the bots crash in two more games: they share
+their memory with `bomb.c`.
+
 ## What we learned
 
 - **The random generator uses doubles** (Marsaglia and Zaman). All its values are multiples
   of 2^-24, so the same operations give the same bits in C, on the JVM and in JavaScript.
 - **The bots are not part of the simulation.** They call `rand()` of the C library and keep
   their own memory. A trace records the actions they chose, and this is enough to replay it.
-- **The bots of the original can crash**: `TryItAndSee` with four bots stops with a
-  segmentation fault in `calc_laby_perf` (`bot.c`). The game logic itself never crashed
-  in the 4752 games of the sweep.
+- **The bots of the original can crash**: `TryItAndSee`, `TitleBombenhagel` and
+  `emperorofmouls` with four bots stop with a segmentation fault in `calc_laby_perf`
+  (`bot.c`). The game logic itself never crashed in the 4752 games of the sweep.
 - No level refused a game with 2, 3, 4 or 6 players (the numbers used by the sweep).
 - **The start of a level has a few surprises**, all kept by the Scala code:
   - the tables that turn a word of a level file into a number are searched from the top,
@@ -158,6 +184,17 @@ Not in the state:
     one level per process: there, the map before is empty;
   - the steps of the shrink are sorted by time with `qsort`. Steps with the same time keep
     their order with the C library of Linux, and this order decides who gets which extra.
+- **A frame has a few surprises too**, all kept by the Scala code:
+  - the order in which the players move is drawn again at every frame;
+  - `MAX_JUNKIE_TIME` is a macro that draws a random number each time it is used;
+  - a kick always draws a random number, even without the "daleif" illness;
+  - a random illness can be the number 11, which is no illness at all;
+  - a bomb only blinks and animates while it has a sprite: a bomb that explodes at once has
+    none. These two numbers are part of the state that the oracle writes;
+  - when a player dies, the choice of who laughs at him uses the random generator of the
+    game, up to six times;
+  - the level stops as soon as one team is left and no bomb is on the map. A player who is
+    dying at this moment loses this life, so the last player can still lose.
 
 ## Reference results
 
@@ -165,8 +202,8 @@ Not in the state:
   special keys and bomb types as possible. Each level has a game of 4 players with random
   inputs and a game of 3 "walkers" who only start to bomb when the level shrinks.
 - `sweep.sums`: frames, winning team, final hash, hash of the level configuration and hash
-  of the state before the first frame, for four games on each of the 1188 levels (4751
-  results and the crash above). Three runs gave the same results.
+  of the state before the first frame, for four games on each of the 1188 levels (4749
+  results and the three crashes above).
 
 ## Limits
 

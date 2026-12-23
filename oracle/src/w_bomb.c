@@ -1,6 +1,25 @@
 /* w_bomb.c - bomb.c of the original, plus the dump of its state (GPL-2.0-or-later). */
-#include "bomb.c"
+#include "xblast.h"
+
+/* "bombMaze" becomes a pointer to a table with zeros before and after (see w_map.c): a
+   player who walks out of the map on the left comes back on the right, one square after
+   the last column, and can drop a bomb there. The text of bomb.c is not modified. */
+#define bombMaze (*Oracle_bombMaze)
+#include "bomb_body.c"
 #include "oracle.h"
+
+static struct
+{
+	Explosion *before[ORACLE_GUARD];
+	Explosion *table[MAZE_W][MAZE_H];
+	Explosion *after[ORACLE_GUARD];
+} bombMemory;
+
+void
+Oracle_InitBombMemory (void)
+{
+	Oracle_bombMaze = &bombMemory.table;
+}
 
 void
 Oracle_DumpBombs (void)

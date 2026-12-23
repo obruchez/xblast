@@ -30,6 +30,15 @@ ORACLE="w_random w_map w_shrink w_bomb w_player w_func null_gui oracle_main"
 # behaviour must not depend on the optimiser.
 CFLAGS="-std=gnu89 -O0 -g -w -fcommon -fwrapv -ffp-contract=off -DHAVE_CONFIG_H -I$ORA -I$SRC"
 
+# map.c and bomb.c without their '#include "xblast.h"' line: w_map.c and w_bomb.c include
+# the headers themselves, give the tables of the map a fixed place in memory, then
+# include these bodies (see w_map.c).
+for f in map bomb; do
+  grep -v '^#include "xblast.h"$' "$SRC/$f.c" > "$OBJ/${f}_body.c"
+  [ "$(wc -l < "$SRC/$f.c")" -eq "$(($(wc -l < "$OBJ/${f}_body.c") + 1))" ]
+done
+CFLAGS="$CFLAGS -I$OBJ"
+
 for f in $ORIGINAL; do
   gcc $CFLAGS -c "$SRC/$f.c" -o "$OBJ/$f.o"
 done

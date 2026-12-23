@@ -1,6 +1,43 @@
 /* w_map.c - map.c of the original, plus the dump of its state (GPL-2.0-or-later). */
-#include "map.c"
+#include "xblast.h"
+
+/* The original reads and writes outside its tables (an explosion at the edge of the map
+   looks at the squares next to it). What it finds there depends on where the compiler
+   puts the variables. The oracle fixes it: "maze" and "extra" become pointers into one
+   block of memory, "maze", then "extra", with zeros before and after. The two tables of
+   the explosions get zeros around them too. The text of map.c is not modified. */
+#define maze (*Oracle_maze)
+#define extra (*Oracle_extra)
+/* map.c without its #include line (made by build.sh): the headers must come before the
+   two names above change */
+#include "map_body.c"
 #include "oracle.h"
+
+static struct
+{
+	BMMapTile before[ORACLE_GUARD];
+	BMMapTile mazeTable[MAZE_W + 1][MAZE_H + 1];
+	BMMapTile extraTable[MAZE_W][MAZE_H];
+	BMMapTile after[ORACLE_GUARD];
+} mapMemory;
+
+static struct
+{
+	col before[ORACLE_GUARD];
+	col first[MAZE_W];
+	col middle[ORACLE_GUARD];
+	col second[MAZE_W];
+	col after[ORACLE_GUARD];
+} explMemory;
+
+void
+Oracle_InitMapMemory (void)
+{
+	Oracle_maze = &mapMemory.mazeTable;
+	Oracle_extra = &mapMemory.extraTable;
+	explMaze = explMemory.first;
+	oldExplMaze = explMemory.second;
+}
 
 void
 Oracle_DumpMap (void)

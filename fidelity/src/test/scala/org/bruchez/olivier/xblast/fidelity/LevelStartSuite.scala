@@ -72,6 +72,6 @@ class LevelStartSuite extends munit.FunSuite:
         }
     val list = problems.result()
     assertEquals(list.take(20), Vector.empty[String], s"${list.length} of $compared games differ")
-    // one game of the sweep crashes in the original (its bots), so it has no hashes
-    assertEquals(compared, 4751)
+    // three games of the sweep crash in the original (its bots), so they have no hashes
+    assertEquals(compared, 4749)
   }

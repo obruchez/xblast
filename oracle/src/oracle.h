@@ -21,6 +21,12 @@ extern void Oracle_DumpMap (void);
 extern void Oracle_DumpShrink (void);
 extern void Oracle_DumpBombs (void);
 
+/* the tables of the map get a fixed place in memory, with this many zeros before and
+   after each of them (see w_map.c); to call once, before anything else */
+#define ORACLE_GUARD 1024
+extern void Oracle_InitMapMemory (void);
+extern void Oracle_InitBombMemory (void);
+
 /* configuration of the level: what ConfigLevel computed from the level file */
 extern void Oracle_DumpPlayerConfig (void);
 extern void Oracle_DumpMapConfig (void);
