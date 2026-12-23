@@ -37,6 +37,7 @@
 #include "cfg_level.h"
 #include "cfg_player.h"
 #include "game.h"
+#include "info.h"
 #include "level.h"
 #include "map.h"
 #include "player.h"
@@ -45,7 +46,7 @@
 
 #include "oracle.h"
 
-#define TRACE_VERSION 1
+#define TRACE_VERSION 2
 #define MAX_STATE 65536
 #define MAX_SCHEMA 16384
 
@@ -188,6 +189,20 @@ CollectState (int numPlayers)
 	Oracle_DumpShrink ();
 	DumpScramble ();
 	Oracle_DumpBombs ();
+}
+
+/* collect the configuration of the level; the shrink table comes last */
+static void
+CollectConfig (void)
+{
+	stateLen = 0;
+	Oracle_Field ("info.gameMode");
+	Oracle_Put ((int)GetGameModeInfo ());
+	Oracle_DumpPlayerConfig ();
+	Oracle_DumpMapConfig ();
+	Oracle_DumpFuncConfig ();
+	Oracle_DumpBombConfig ();
+	Oracle_DumpShrinkConfig ();
 }
 
 /* FNV-1a, 64 bits, over the values of the state as 4 bytes each, low byte first */
@@ -410,7 +425,9 @@ RunJob (const Job * job)
 	XBBool teamMode = XBFalse;
 	XBBool bots = (0 == strcmp (job->input, "bots"));
 	XBBool randomInput = (0 == strcmp (job->input, "random"));
-	char header[MAX_SCHEMA + 1024];
+	char header[2 * MAX_SCHEMA + 1024];
+	static char configSchema[MAX_SCHEMA];
+	uint64_t hConfig, hStart;
 	int headerLen;
 	int i, gameTime, numActive, lastTeam;
 	uint64_t h = 0;
@@ -463,8 +480,12 @@ RunJob (const Job * job)
 	WelcomePlayers ();
 	DrawMaze ();
 	numActive = CountActive (job->players, teamMode);
-	/* schema of the state, then header */
+	/* schemas of the configuration and of the state, then header */
 	buildSchema = XBTrue;
+	schemaLen = 0;
+	schema[0] = '\0';
+	CollectConfig ();
+	strcpy (configSchema, schema);
 	schemaLen = 0;
 	schema[0] = '\0';
 	CollectState (job->players);
@@ -472,10 +493,10 @@ RunJob (const Job * job)
 	headerLen = snprintf (header, sizeof (header),
 						  "version=%d\nsource=xblast-2.10.4\nlevel=%s\nseed=%u\nplayers=%d\n"
 						  "lives=%d\nteams=%s\nrandompos=%d\ninput=%s\ninputseed=%u\nfull=%d\n"
-						  "dirpct=%d\nbombpct=%d\nspecialpct=%d\nquiet=%d\nschema=%s\n",
+						  "dirpct=%d\nbombpct=%d\nspecialpct=%d\nquiet=%d\nconfigschema=%s\nschema=%s\n",
 						  TRACE_VERSION, job->level, job->seed, job->players, job->lives,
 						  job->teams, job->randompos, job->input, job->inputseed, job->full,
-						  job->dirpct, job->bombpct, job->specialpct, job->quiet, schema);
+						  job->dirpct, job->bombpct, job->specialpct, job->quiet, configSchema, schema);
 	fp = fopen (job->out, "wb");
 	if (NULL == fp) {
 		printf ("ERR open-out level=%s out=%s\n", job->level, job->out);
@@ -484,10 +505,16 @@ RunJob (const Job * job)
 	fwrite ("XBORACL1", 1, 8, fp);
 	PutU32 (fp, (uint32_t) headerLen);
 	fwrite (header, 1, (size_t) headerLen, fp);
+	/* configuration of the level: always written in full */
+	CollectConfig ();
+	PutU8 (fp, 'C');
+	PutU32 (fp, 0);
+	hConfig = PutState (fp, XBTrue);
 	/* state before the first frame */
+	CollectState (job->players);
 	PutU8 (fp, 'S');
 	PutU32 (fp, 0);
-	PutState (fp, job->full);
+	hStart = PutState (fp, job->full);
 	/* the level, frame by frame */
 	gameTime = 0;
 	do {
@@ -521,8 +548,9 @@ RunJob (const Job * job)
 	PutU32 (fp, (uint32_t) lastTeam);
 	h = PutState (fp, job->full);
 	fclose (fp);
-	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx\n", job->level, gameTime, lastTeam,
-			(unsigned long long)h);
+	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx config=%016llx start=%016llx\n",
+			job->level, gameTime, lastTeam, (unsigned long long)h, (unsigned long long)hConfig,
+			(unsigned long long)hStart);
   FinishLevelOnly:
 	FinishLevel ();
 	DeleteAllExplosions ();

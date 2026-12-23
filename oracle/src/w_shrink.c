@@ -15,3 +15,29 @@ Oracle_DumpShrink (void)
 	Oracle_Field ("shrink.soundFlipflop");
 	Oracle_Put ((int)soundFlipflop);
 }
+
+void
+Oracle_DumpShrinkConfig (void)
+{
+	const ShrinkGeneric *ptr;
+	int n = 0;
+
+	Oracle_Field ("shrink.type");
+	Oracle_Put (shrinkType);
+	/* the shrink table, up to and including its last entry (time = 2 * GAME_TIME) */
+	for (ptr = shrink_ptr; ptr != NULL; ptr++) {
+		n++;
+		if (ptr->time == 2 * GAME_TIME) {
+			break;
+		}
+	}
+	Oracle_Field ("shrink.tableSize");
+	Oracle_Put (n);
+	Oracle_Field ("shrink.table");
+	for (ptr = shrink_ptr; n > 0; ptr++, n--) {
+		Oracle_Put (ptr->time);
+		Oracle_Put ((int)ptr->block);
+		Oracle_Put (ptr->x);
+		Oracle_Put (ptr->y);
+	}
+}

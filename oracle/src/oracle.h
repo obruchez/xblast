@@ -21,4 +21,11 @@ extern void Oracle_DumpMap (void);
 extern void Oracle_DumpShrink (void);
 extern void Oracle_DumpBombs (void);
 
+/* configuration of the level: what ConfigLevel computed from the level file */
+extern void Oracle_DumpPlayerConfig (void);
+extern void Oracle_DumpMapConfig (void);
+extern void Oracle_DumpShrinkConfig (void);
+extern void Oracle_DumpFuncConfig (void);
+extern void Oracle_DumpBombConfig (void);
+
 #endif

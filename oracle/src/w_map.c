@@ -39,3 +39,16 @@ Oracle_DumpMap (void)
 	Oracle_Field ("map.distribExtras");
 	Oracle_Put (distribExtras);
 }
+
+void
+Oracle_DumpMapConfig (void)
+{
+	Oracle_Field ("map.extraProb");
+	Oracle_Put (extraProb.bomb);
+	Oracle_Put (extraProb.range);
+	Oracle_Put (extraProb.ill);
+	Oracle_Put (extraProb.invinc);
+	Oracle_Put (extraProb.evil);
+	Oracle_Field ("map.distribExtras");
+	Oracle_Put (distribExtras);
+}

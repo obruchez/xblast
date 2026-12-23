@@ -40,6 +40,7 @@ left and no explosion is running. `LevelResult` then gives the winning team.
 python3 oracle/jobs.py golden | oracle/run.sh /tmp/golden   # the 32 traces of oracle/golden
 oracle/sweep.sh /tmp/sweep                                  # 4752 games, compared with sweep.sums
 python3 oracle/trace.py info oracle/golden/Blitz.r4.trace.gz
+python3 oracle/trace.py config oracle/golden/Blitz.r4.trace.gz   # what the level file says
 python3 oracle/trace.py frames FILE player.list             # one line per frame
 python3 oracle/trace.py diff FILE1 FILE2                    # first frame and fields that differ
 ```
@@ -79,10 +80,13 @@ header                          text, one key=value per line
 records                         until the end of the file
 ```
 
-The header repeats the job and gives the `schema` of the state: a list of `name@offset`.
+The header repeats the job and gives two lists of `name@offset`: `configschema` for the
+level configuration and `schema` for the state. This is version 2 of the format
+(`version=2` in the header): version 1 had no `C` record.
 
 | Record | Content |
 |---|---|
+| `C` | u32 0, level configuration: same layout as a state, always with its values |
 | `S` | u32 0, state: before the first frame |
 | `F` | u32 gameTime, u8 number of players, one action byte per player, state |
 | `E` | u32 gameTime, i32 winning team, state: after `LevelResult` |
@@ -106,12 +110,27 @@ In this order (see `CollectState`):
 | `scramble.*` | time and rows of `scrambleDraw` and `scrambleDel` |
 | `bomb.*` | counters, then the list of bombs: 21 fields per bomb (`Explosion`). Variable length, so it comes last |
 
+## The level configuration
+
+What `ConfigLevel` read from the level file, in this order (see `CollectConfig`):
+
+| Part | Values |
+|---|---|
+| `info.gameMode` | one bit per letter of `R23456STDL` |
+| `player.*` | range, bombs, recommended lives, special bombs, illness at start and after a revive, extras at start and after a revive, largest number of players, start positions (before they are shuffled) |
+| `map.*` | the five limits of the extra probabilities, what happens to the extras of a dead player |
+| `func.*` | special extra and special key, as their position in `extraTable` and `keyTable` |
+| `bomb.*` | the three "click" functions (position in `bombClickTable`), start direction, fuse time, haunt, the three bomb types, nasty walls, `slowMotionBurst` |
+| `shrink.*` | shrink type, then the whole shrink table: time, tile, x, y for each step |
+
+The map itself is not there: it is in `map.maze` of the first state.
+
 Not in the state:
 
 - sprites, status bar, messages, sounds: display only;
 - `kexplMaze` in `map.c`: written but never read;
-- the level configuration (function pointers, start positions, probabilities): it does
-  not change during a level. Its effects are visible in the state;
+- the level configuration: it does not change during a level, so it is written once,
+  in the `C` record;
 - the memory of the bots.
 
 ## What we learned
@@ -124,14 +143,30 @@ Not in the state:
   segmentation fault in `calc_laby_perf` (`bot.c`). The game logic itself never crashed
   in the 4752 games of the sweep.
 - No level refused a game with 2, 3, 4 or 6 players (the numbers used by the sweep).
+- **The start of a level has a few surprises**, all kept by the Scala code:
+  - the tables that turn a word of a level file into a number are searched from the top,
+    and the search stops at the first name that sorts after the word. Three tables are not
+    sorted (`bombDirTable`, `fuseTimeTable`, `hauntFactorTable`): their last names are never
+    found, and the default happens to be the same value;
+  - the extras that a player has at the start (`initExtra`) are numbers, not bits, but
+    several words are combined with "or" and the result is compared with "==";
+  - the order of the welcome messages is drawn from the random generator of the game
+    (`WelcomePlayers`). The players of the oracle have no welcome message;
+  - the start extra `choicebombtype` uses the default bomb of the level played before;
+  - a hidden bomb that moves from the start looks at the square next to it while the map
+    is still being filled, so it sees the map of the level played before. The oracle plays
+    one level per process: there, the map before is empty;
+  - the steps of the shrink are sorted by time with `qsort`. Steps with the same time keep
+    their order with the C library of Linux, and this order decides who gets which extra.
 
 ## Reference results
 
 - `golden/`: 32 full traces on 16 levels, chosen to cover as many shrink types, extras,
   special keys and bomb types as possible. Each level has a game of 4 players with random
   inputs and a game of 3 "walkers" who only start to bomb when the level shrinks.
-- `sweep.sums`: frames, winning team and final hash of four games on each of the 1188
-  levels (4751 results and the crash above). Three runs gave the same file.
+- `sweep.sums`: frames, winning team, final hash, hash of the level configuration and hash
+  of the state before the first frame, for four games on each of the 1188 levels (4751
+  results and the crash above). Three runs gave the same results.
 
 ## Limits
 

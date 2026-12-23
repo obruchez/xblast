@@ -2,6 +2,7 @@
 """Reads the trace files written by the oracle (format: oracle/README.md), gzipped or not.
 
     trace.py info FILE              header and summary
+    trace.py config FILE            configuration of the level, field by field
     trace.py frames FILE [FIELD]    one line per frame (optionally the values of FIELD)
     trace.py diff FILE1 FILE2       first frame and first fields that differ
 """
@@ -25,6 +26,12 @@ class Trace:
             if "@" in item:
                 name, off = item.rsplit("@", 1)
                 self.schema.append((name, int(off)))
+        self.config_schema = []
+        for item in self.header.get("configschema", "").split(","):
+            if "@" in item:
+                name, off = item.rsplit("@", 1)
+                self.config_schema.append((name, int(off)))
+        self.config = None
         self.records = []
         pos = 12 + hlen
         while pos < len(data):
@@ -39,9 +46,12 @@ class Trace:
                 (last_team,) = struct.unpack_from("<i", data, pos); pos += 4
             h, count = struct.unpack_from("<QI", data, pos); pos += 12
             values = None
-            if self.full:
+            if self.full or kind == "C":
                 values = struct.unpack_from(f"<{count}i", data, pos); pos += 4 * count
-            self.records.append((kind, time, actions, last_team, h, count, values))
+            if kind == "C":
+                self.config = (h, values)
+            else:
+                self.records.append((kind, time, actions, last_team, h, count, values))
 
     def field(self, values, name):
         """Values of one field of the schema (the last field runs to the end)."""
@@ -59,10 +69,22 @@ class Trace:
         return f"{name}[{index - base}]"
 
 
+def config(path):
+    t = Trace(path)
+    if t.config is None:
+        print("no configuration record")
+        return
+    h, values = t.config
+    print(f"hash={h:016x}")
+    for i, (name, off) in enumerate(t.config_schema):
+        end = t.config_schema[i + 1][1] if i + 1 < len(t.config_schema) else len(values)
+        print(f"{name} = " + " ".join(str(v) for v in values[off:end]))
+
+
 def info(path):
     t = Trace(path)
     for k, v in t.header.items():
-        if k != "schema":
+        if k not in ("schema", "configschema"):
             print(f"{k}={v}")
     print("fields=" + " ".join(f"{n}@{o}" for n, o in t.schema))
     frames = [r for r in t.records if r[0] == "F"]
@@ -109,6 +131,8 @@ def diff(path1, path2):
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "info":
         info(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "config":
+        config(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "frames":
         frames(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif len(sys.argv) == 4 and sys.argv[1] == "diff":

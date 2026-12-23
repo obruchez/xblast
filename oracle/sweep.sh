@@ -1,6 +1,7 @@
 #!/bin/sh
 # Plays four games on each of the 1188 levels with the oracle and compares the
-# results (number of frames, winning team, hash of the final state) with
+# results (number of frames, winning team, hashes of the final state, of the
+# level configuration and of the state before the first frame) with
 # oracle/sweep.sums.
 #
 #   oracle/sweep.sh OUTDIR            compare with oracle/sweep.sums
@@ -16,9 +17,9 @@ mkdir -p "$OUTDIR"
 python3 "$REPO/oracle/jobs.py" sweep > "$OUTDIR/sweep.jobs"
 "$REPO/oracle/run.sh" "$OUTDIR" < "$OUTDIR/sweep.jobs" > "$OUTDIR/sweep.out"
 
-# one line per job: NAME FRAMES LASTTEAM HASH, or NAME CRASH
+# one line per job: NAME FRAMES LASTTEAM HASH CONFIG START, or NAME CRASH
 sed -e 's/.*out=\/out\/\([^ ]*\)\.trace.*/\1/' "$OUTDIR/sweep.jobs" > "$OUTDIR/sweep.names"
-sed -e 's/^OK level=[^ ]* frames=\([0-9]*\) lastTeam=\([-0-9]*\) hash=\([0-9a-f]*\)$/\1 \2 \3/' \
+sed -e 's/^OK level=[^ ]* frames=\([0-9]*\) lastTeam=\([-0-9]*\) hash=\([0-9a-f]*\) config=\([0-9a-f]*\) start=\([0-9a-f]*\)$/\1 \2 \3 \4 \5/' \
     -e 's/^CRASH .*/CRASH/' "$OUTDIR/sweep.out" > "$OUTDIR/sweep.results"
 paste -d' ' "$OUTDIR/sweep.names" "$OUTDIR/sweep.results" > "$OUTDIR/sweep.sums"
 
