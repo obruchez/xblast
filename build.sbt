@@ -76,9 +76,37 @@ lazy val server = project
       "org.xerial" % "sqlite-jdbc" % "3.55.0.0",
       "org.bouncycastle" % "bcprov-jdk18on" % "1.87"
     ),
+    Compile / mainClass := Some("org.bruchez.olivier.xblast.server.Main"),
     Test / fork := true,
     run / fork := true,
-    run / baseDirectory := (ThisBuild / baseDirectory).value
+    run / baseDirectory := (ThisBuild / baseDirectory).value,
+    dist := {
+      val base = (ThisBuild / baseDirectory).value
+      val out = base / "target" / "dist"
+      IO.delete(out)
+      val jars = (Runtime / fullClasspathAsJars).value.map(_.data)
+      jars.foreach(jar => IO.copyFile(jar, out / "lib" / jar.getName))
+      IO.copyDirectory((client / webOpt).value, out / "web")
+      IO.copyDirectory(base / "assets" / "levels", out / "levels")
+      IO.copyFile(base / "COPYING", out / "COPYING")
+      // the library of SQLite, out of its jar: a container whose files cannot be written has no
+      // place where the jar could unpack it
+      val sqlite = jars
+        .find(_.getName.startsWith("sqlite-jdbc"))
+        .getOrElse(sys.error("no jar of sqlite-jdbc"))
+      val machines = Seq("amd64" -> "x86_64", "arm64" -> "aarch64")
+      val entries = machines.map { case (_, machine) =>
+        s"org/sqlite/native/Linux/$machine/libsqlitejdbc.so"
+      }
+      IO.withTemporaryDirectory { unpacked =>
+        IO.unzip(sqlite, unpacked, new SimpleFilter(entries.contains))
+        machines.zip(entries).foreach { case ((docker, _), entry) =>
+          IO.copyFile(unpacked / entry, out / "native" / docker / "libsqlitejdbc.so")
+        }
+      }
+      streams.value.log.info(s"Server files written to $out")
+      out
+    }
   )
 
 /** Compares the Scala code with the results of the original game (see oracle/README.md). */
@@ -100,6 +128,37 @@ lazy val packer = project
 
 lazy val web = taskKey[File]("Builds the browser client and its data into client/target/web")
 
+lazy val webOpt =
+  taskKey[File]("Builds the browser client, with smaller code, into client/target/web-opt")
+
+lazy val dist =
+  taskKey[File]("Builds all the files of a server into target/dist: see deploy/README.md")
+
+/** The files of the browser client: the code, the page, and the packs of images, levels and sounds.
+  */
+def webFiles(optimized: Boolean) = Def.taskDyn {
+  val base = (ThisBuild / baseDirectory).value
+  val out = target.value / (if (optimized) "web-opt" else "web")
+  val packs = Seq("images" -> "image", "levels" -> "levels", "sounds" -> "sounds")
+    .map { case (pack, dir) => s"${out / s"$pack.pack"} ${base / "assets" / dir}" }
+    .mkString(" ")
+  val link = if (optimized) Compile / fullLinkJS else Compile / fastLinkJS
+  Def.task {
+    (packer / Compile / runMain)
+      .toTask(" org.bruchez.olivier.xblast.packer.PackMain " + packs)
+      .value
+    link.value
+    val js = (link / scalaJSLinkerOutputDirectory).value
+    IO.copyFile(js / "main.js", out / "main.js")
+    if (!optimized && (js / "main.js.map").exists)
+      IO.copyFile(js / "main.js.map", out / "main.js.map")
+    IO.copyFile(baseDirectory.value / "index.html", out / "index.html")
+    IO.copyFile(baseDirectory.value / "style.css", out / "style.css")
+    streams.value.log.info(s"Browser client written to $out")
+    out
+  }
+}
+
 /** The game in the browser: canvas, keyboard, Web Audio. */
 lazy val client = project
   .in(file("client"))
@@ -111,26 +170,8 @@ lazy val client = project
     scalaJSUseMainModuleInitializer := true,
     scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.NoModule)),
     libraryDependencies += "org.scala-js" %%% "scalajs-dom" % "2.8.1",
-    web := Def.taskDyn {
-      val base = (ThisBuild / baseDirectory).value
-      val out = target.value / "web"
-      val packs = Seq("images" -> "image", "levels" -> "levels", "sounds" -> "sounds")
-        .map { case (pack, dir) => s"${out / s"$pack.pack"} ${base / "assets" / dir}" }
-        .mkString(" ")
-      Def.task {
-        (packer / Compile / runMain)
-          .toTask(" org.bruchez.olivier.xblast.packer.PackMain " + packs)
-          .value
-        (Compile / fastLinkJS).value
-        val js = (Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value
-        IO.copyFile(js / "main.js", out / "main.js")
-        if ((js / "main.js.map").exists) IO.copyFile(js / "main.js.map", out / "main.js.map")
-        IO.copyFile(baseDirectory.value / "index.html", out / "index.html")
-        IO.copyFile(baseDirectory.value / "style.css", out / "style.css")
-        streams.value.log.info(s"Browser client written to $out")
-        out
-      }
-    }.value
+    web := webFiles(optimized = false).value,
+    webOpt := webFiles(optimized = true).value
   )
 
 lazy val root = project

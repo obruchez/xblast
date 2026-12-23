@@ -1,0 +1,13 @@
+# An example for Caddy as the reverse proxy on the same machine. Caddy gets the certificate,
+# passes the WebSocket on, and gives the address of the client in X-Forwarded-For (what a client
+# wrote there itself is dropped).
+xblast.example.org {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8787
+
+	# no list of who came from where
+	log {
+		output discard
+	}
+}

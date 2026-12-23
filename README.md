@@ -80,6 +80,9 @@ the ATP ranking of the XBlast players of the EPFL: everybody starts with 1000 po
 players of a match set their points in play, and the points are given out again in proportion
 to the levels won. Somebody who leaves a match before its end gets nothing from it.
 
+To run the server on a machine of your own, in a container with as few rights as possible
+and behind a reverse proxy, see `deploy/README.md`.
+
 There is no page for the administrator of a server. The accounts are managed from the
 command line, also while the server runs:
 
