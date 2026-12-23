@@ -8,7 +8,7 @@ import Geom.*
 
 /** One thing that moves on the screen: a player or a bomb. */
 final class Sprite private[sim] (
-    /** `Sprite.Player` or `Sprite.Bomb` */
+    /** `Sprite.Player`, `Sprite.Bomb` or `Sprite.Text` */
     val kind: Int,
     /** added to y to sort the sprites: the sprite with the larger sum is drawn on top */
     val ysort: Int,
@@ -20,8 +20,15 @@ final class Sprite private[sim] (
   var x = 0
   var y = 0
 
-  /** the picture: a value of `Anime` for a player, 0 to 16 for a bomb */
+  /** the picture: a value of `Anime` for a player, 0 to 16 for a bomb; for a text, its style (the
+    * flags of the original)
+    */
   var anime = 0
+
+  /** for a text: the text and the size of its box */
+  var text = ""
+  var w = 0
+  var h = 0
 
   /** `Sprite.Unmapped`, `Sprite.Mapped`, or `Sprite.Mapped | Sprite.Masked` */
   var mode = 0
@@ -35,6 +42,7 @@ final class Sprite private[sim] (
 object Sprite:
   val Player = 1
   val Bomb = 2
+  val Text = 3
 
   val BombNormal = 0
   val BombMini = 1
@@ -194,6 +202,18 @@ final class Display(val names: Vector[String]):
       Sprite.Mapped
     )
 
+  /** CreatePlayerSprite: one more sprite with the shape and the colours of a player */
+  private[sim] def createPlayer(player: Int, x: Int, y: Int, anime: Int): Sprite =
+    create(Sprite.Player, BlockHeight, player, x, y, anime, Sprite.Mapped)
+
+  /** CreateTextSprite */
+  private[sim] def createText(text: String, x: Int, y: Int, w: Int, h: Int, flags: Int): Sprite =
+    val s = create(Sprite.Text, 0, 0, x, y, flags, Sprite.Mapped)
+    s.text = text
+    s.w = w
+    s.h = h
+    s
+
   /** DeleteSprite */
   private[sim] def delete(s: Sprite): Unit =
     val i = indexOf(s)
@@ -238,6 +258,10 @@ final class Display(val names: Vector[String]):
   private[sim] def play(sound: Int, position: Int): Unit =
     soundList += SoundEvent(play = true, sound, position)
 
+  /** SND_Stop */
+  private[sim] def stopSound(sound: Int): Unit =
+    soundList += SoundEvent(play = false, sound, 0)
+
   /** SND_Stop (STOP_ALL_SOUNDS): a "stop" of the sound 0 stops them all */
   private[sim] def stopSounds(): Unit =
     soundList += SoundEvent(play = false, Display.StopAllSounds, 0)
@@ -261,6 +285,10 @@ final class Display(val names: Vector[String]):
           if (expl & 0x10) != 0 then Explosion + (expl & 0xf) else map.block(x, y)
         x += 1
       y += 1
+
+  /** ConfigScoreMap and DrawMaze: a map that is not the one of a level */
+  private[sim] def drawBlocks(block: (Int, Int) => Int): Unit =
+    for y <- 0 until MazeH; x <- 0 until MazeW do blocks(y * MazeW + x) = block(x, y)
 
   // ---- status bar (status.c) ----
 
@@ -403,6 +431,26 @@ final class Display(val names: Vector[String]):
       else if draw < 0 then mark(-draw, LedScrambleDel)
     gameNext = TimeStep
     ledCount = Leds
+
+  /** ResetStatusBar without its flag: between the levels. The large numbers show the victories, and
+    * the clock is full.
+    */
+  private[sim] def resetStatusBar(players: Array[Player], msg: String): Unit =
+    var p = 0
+    while p < numPlayer do
+      faceUsed(p) = SbPlayer + p
+      numUsed(p) = players(p).victories
+      setScoreBlock(FacePos(p), 0, faceUsed(p))
+      setStatusNumber(NumPos(p), numUsed(p))
+      setStatusNumber2(NumPos(p), players(p).victories)
+      p += 1
+    defaultMessage = msg
+    numMsg = 0
+    setStatusText(defaultMessage)
+    p = 0
+    while p < Leds do
+      setTimeLed(p, LedOn)
+      p += 1
 
   /** UpdateStatusBar: the faces, the lives, the clock and the messages, once per frame. */
   private[sim] def updateStatusBar(players: Array[Player], gameTime: Int): Unit =

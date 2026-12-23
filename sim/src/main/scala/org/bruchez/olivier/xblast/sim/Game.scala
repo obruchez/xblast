@@ -131,10 +131,14 @@ final class Game(
     * `storeResult`.
     */
   def next(level: LevelConfig, seed: Int): Game =
-    // FinishLevel: the bombs that are left go away, and each one still blasts the blocks next
-    // to it. The map of the next level starts from this one (see MapState).
-    bombs.deleteAllExplosions()
+    finish()
     new Game(level, setup, seed, Some(this))
+
+  /** FinishLevel: the bombs that are left go away, and each one still blasts the blocks next to it.
+    * The map of the next level starts from this one (see MapState). `next` does it; the score board
+    * does it before, to show a screen without bombs.
+    */
+  def finish(): Unit = bombs.deleteAllExplosions()
 
   /** The player leaves the game for good, between two levels (UpdatePlayerLink of the server of the
     * original, for a player whose connection is lost).
@@ -179,6 +183,15 @@ final class Game(
     else if lastTeam == PlayerConst.TeamNoWinner then resultMessage = "Draw Game"
     else resultMessage = "Local async"
     lastTeam
+
+  /** The most victories that a player has (RunLocalGame). */
+  def maxNumWins: Int = players.map(_.victories).max
+
+  /** RunLocalGame: the game of several levels is over when a player has `numWins` victories, or
+    * when one player at most is still in the game.
+    */
+  def gameOver(numWins: Int): Boolean =
+    players.count(_.inActive == 0) <= 1 || maxNumWins >= numWins
 
   /** The message of the last `result` or `storeResult`: who wins, "Draw Game" or "Out of Time".
     * (The players of the original can have their own winning message; not here yet.)
