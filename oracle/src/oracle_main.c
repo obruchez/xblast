@@ -347,6 +347,7 @@ typedef struct
 	int quiet;
 	int rare;
 	int scene;
+	int info;
 	int reclives;				/* 1: the lives that the level recommends, if it does */
 	char then[1024];			/* the levels played after the first one, with commas */
 	char drop[128];				/* LEVEL:PLAYER with commas: who leaves the game before a level */
@@ -420,6 +421,9 @@ ParseJob (char *line, Job * job)
 		}
 		else if (0 == strcmp (tok, "scene")) {
 			job->scene = atoi (eq);
+		}
+		else if (0 == strcmp (tok, "info")) {
+			job->info = atoi (eq);
 		}
 		else if (0 == strcmp (tok, "rare")) {
 			job->rare = atoi (eq);
@@ -515,6 +519,23 @@ RunLevel (const Job * job, int index, const char *levelName, const char *out,
 	SeedRandom (seed);
 	if (!ConfigLevel (level)) {
 		printf ("SKIP config-level level=%s\n", levelName);
+		goto Finish;
+	}
+	if (job->info) {
+		/* not a game: the lines that the original shows before the level, in its three
+		   boxes (player, level, extras), as ConfigLevel has just written them */
+		const char **lines;
+		int n, k;
+		printf ("%s", levelName);
+		for (k = 0; k < 3; k++) {
+			lines = (k == 0) ? GetPlayerInfo (&n) : (k == 1) ? GetLevelInfo (&n) : GetExtraInfo (&n);
+			printf ("\t");
+			for (i = 0; i < n; i++) {
+				printf ("%s%s", i ? "|" : "", lines[i]);
+			}
+		}
+		printf ("\n");
+		ok = XBTrue;
 		goto Finish;
 	}
 	ResetStatusBar (player_stat, GetLevelName (level), XBTrue);

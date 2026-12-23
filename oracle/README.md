@@ -374,6 +374,30 @@ lines (`MediaFilesSuite`).
 Not checked here: how the X11 code of the original turns the pixels into the colours of
 the screen. On a screen with 8 bits per channel, the pixels go to the screen as they are.
 
+## The texts before a level
+
+Before a level, the original shows three boxes of text: "Player Info" (what the players start
+with), "Level Info" (how the level shrinks, what the bombs do) and "Extra Info" (the special
+extra, and how often each extra is found). The functions that configure a level write these
+lines, seven per box at most.
+
+A job with `info=1` does not play: it prints one line for its level, with the name of the
+level and the lines of the three boxes, separated by tabs (and by `|` inside a box).
+`oracle/info.sh OUTDIR` does it for every level and compares the result with
+`oracle/info.tsv` (1290 lines); `--update` writes this file. `LevelInfo` in `sim/` gives the
+same lines, and `LevelInfoSuite` checks it for every level.
+
+One accident of the original shows here. Its table of bomb names has no entry for the last
+three bomb types (search, change of direction, snipe), and the code reads past the end of the
+table. As compiled for the oracle, it finds the table of the bomb directions there: a level
+with "change of direction" as its default bomb says "Bombs are going up as default". One
+level of the original is like this (`anti_gravity2`), and 25 test levels. The Scala code
+gives these lines only when asked (`asCompiled`), for the comparison: the client shows no
+line for a bomb without a name.
+
+The kick never gets its line ("Initial kick"): the original masks the bit of the kick away
+before it looks for it.
+
 ## Limits
 
 - A player only leaves a game between two levels, before the next level is set up. The

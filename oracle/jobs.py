@@ -6,6 +6,8 @@
     jobs.py series             games of six levels played one after the other
     jobs.py golden-series      three such games of four levels, full traces
     jobs.py sums JOBS OUTPUT   one line per level of a list of series and what the oracle said
+    jobs.py media              one line per image file (see media.c)
+    jobs.py info               one line per level: the texts shown before the level
 
 The seeds derive from the name of the level, so a list never changes by itself.
 """
@@ -153,6 +155,12 @@ def media():
                 print(f"media {ext[1:]} image/{directory} {stem}")
 
 
+def info():
+    """One line per level: the texts that the original shows before the level."""
+    for name in levels():
+        print(f"out=/out/unused level={name} seed=1 players=2 lives=1 info=1")
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "sweep":
         sweep("--full" in sys.argv)
@@ -164,6 +172,8 @@ if __name__ == "__main__":
         series(3, 4, True, "Golden")
     elif len(sys.argv) == 2 and sys.argv[1] == "media":
         media()
+    elif len(sys.argv) == 2 and sys.argv[1] == "info":
+        info()
     elif len(sys.argv) == 4 and sys.argv[1] == "sums":
         sums(sys.argv[2], sys.argv[3])
     else:
