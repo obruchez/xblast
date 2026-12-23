@@ -30,9 +30,16 @@ class NetSuite extends munit.FunSuite:
     Files.writeString(web.resolve("index.html"), "the page")
     Files.createDirectory(web.resolve("sub"))
     val random = new java.util.Random(7)
+    val store = new ReplayStore(Files.createTempDirectory("xblast-replays"))
     val net = new NetServer(
-      new Hub(new LevelSet(files), () => random.nextInt()),
-      NetServer.Config(port = 0, origins = origins, web = Some(web), tickMillis = 1)
+      new Hub(new LevelSet(files), () => random.nextInt(), keep = Some(store.save)),
+      NetServer.Config(
+        port = 0,
+        origins = origins,
+        web = Some(web),
+        tickMillis = 1,
+        replays = Some(store)
+      )
     )
     net.start()
     try test(net)
@@ -113,6 +120,7 @@ class NetSuite extends munit.FunSuite:
       ann.say(Start)
 
       // each client in its own thread: it follows the match, and presses keys all the time
+      val saved = new java.util.concurrent.ConcurrentLinkedQueue[String]
       def play(client: Client, seed: Int): CompletableFuture[MatchView] =
         CompletableFuture.supplyAsync { () =>
           val keys = new scala.util.Random(seed)
@@ -123,6 +131,7 @@ class NetSuite extends munit.FunSuite:
             client.next() match
               case RoomState(_, _, _, _, false) if view.phase == MatchPhase.Over => back = true
               case _: LobbyState | _: RoomState                                  => ()
+              case ReplaySaved(id)                                               => saved.add(id)
               case message                                                       =>
                 view.receive(message)
                 assertEquals(view.problem, None)
@@ -145,6 +154,35 @@ class NetSuite extends munit.FunSuite:
       assertEquals(views.map(_.you), Vector(0, 1))
       assert(views.head.game.get.gameTime > 20)
       assertEquals(net.counts(), (2, 1, 0))
+      // the replay of the match: both heard its name, and the server gives the file out
+      assertEquals(saved.size, 2)
+      val id = saved.peek()
+      assert(saved.stream.allMatch(_ == id))
+      def get(path: String): HttpResponse[Array[Byte]] =
+        val request =
+          HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:${net.port}$path")).build()
+        http.send(request, HttpResponse.BodyHandlers.ofByteArray())
+      // (the file is written in another thread: it can take a moment)
+      val end = System.nanoTime + 10.seconds.toNanos
+      while get(s"/replay/$id").statusCode != 200 && System.nanoTime < end do Thread.sleep(20)
+      val response = get(s"/replay/$id")
+      assertEquals(response.statusCode, 200)
+      assertEquals(
+        response.headers.firstValue("Content-Type").orElse(""),
+        "application/octet-stream"
+      )
+      val replay = Replay.read(response.body).fold(e => fail(e), identity)
+      assertEquals(replay.setup.names, Vector("Ann", "Bob", "Olli"))
+      assertEquals(replay.verify(files.get), None)
+      assertEquals(get("/replay/AAAAAAAAAA").statusCode, 404)
+      assertEquals(get("/replay/").statusCode, 404)
+      assertEquals(get(s"/replay/$id/").statusCode, 404)
+      assertEquals(get("/replay/..%2f..%2fetc%2fpasswd").statusCode / 100, 4)
+      val post = HttpRequest
+        .newBuilder(URI.create(s"http://127.0.0.1:${net.port}/replay/$id"))
+        .POST(HttpRequest.BodyPublishers.noBody())
+        .build()
+      assertEquals(http.send(post, HttpResponse.BodyHandlers.discarding()).statusCode, 404)
       // they leave the room, then the server: nothing is left in the hub
       ann.say(Leave)
       bob.say(Leave)

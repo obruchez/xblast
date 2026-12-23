@@ -32,6 +32,12 @@ object Protocol:
   def validCode(code: String): Boolean =
     code.length == CodeLength && code.forall(CodeLetters.indexOf(_) >= 0)
 
+  /** the name of a replay on the server: 10 of the letters of the codes */
+  val ReplayIdLength = 10
+
+  def validReplayId(id: String): Boolean =
+    id.length == ReplayIdLength && id.forall(CodeLetters.indexOf(_) >= 0)
+
   /** the largest message of a client, and of the server, in bytes */
   val MaxClientMessage = 64
   val MaxServerMessage: Int = 4 << 20
@@ -208,5 +214,8 @@ enum ServerMessage:
   case LevelEnd(lastTeam: Int)
 
   case MatchEnd
+
+  /** the match that just ended can be watched again: the server keeps it under this name */
+  case ReplaySaved(id: String)
 
   case Pong(time: Int)

@@ -11,11 +11,14 @@ import java.security.SecureRandom
   *   - `XBLAST_WEB`: a directory with the files of the browser client, to give them out too
   *   - `XBLAST_ORIGINS`: the sites whose pages may connect, with commas between them; without it,
   *     any site
+  *   - `XBLAST_REPLAYS`: a directory to keep the replays of the matches in; without it, no replays
   */
 object Main:
   def main(args: Array[String]): Unit =
     def env(name: String): Option[String] = sys.env.get(name).map(_.trim).filter(_.nonEmpty)
+    val replays = env("XBLAST_REPLAYS").map(directory => new ReplayStore(Paths.get(directory)))
     val config = NetServer.Config(
+      replays = replays,
       host = env("XBLAST_HOST").getOrElse("127.0.0.1"),
       port = env("XBLAST_PORT").fold(8787)(_.toInt),
       origins = env("XBLAST_ORIGINS").fold(Set.empty[String])(_.split(',').map(_.trim).toSet),
@@ -24,7 +27,8 @@ object Main:
     val levels = LevelSet.read(Paths.get(env("XBLAST_LEVELS").getOrElse("assets/levels")))
     require(levels.size > 0, "no level can be read")
     val random = new SecureRandom()
-    val net = new NetServer(new Hub(levels, () => random.nextInt()), config)
+    val hub = new Hub(levels, () => random.nextInt(), keep = replays.map(store => store.save))
+    val net = new NetServer(hub, config)
     net.start()
     println(s"XBlast server: ${levels.size} levels, ws://${config.host}:${net.port}/ws")
     net.join()

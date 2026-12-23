@@ -29,8 +29,15 @@ trait Connection:
   *   random numbers: for the tokens, the codes of the rooms, the levels and their seeds
   * @param maxMatchTicks
   *   how long a match can be, in frames
+  * @param keep
+  *   keeps the replay of a match that ended, under the name that the hub chose; or nothing
   */
-final class Hub(levels: LevelSet, random: () => Int, maxMatchTicks: Int = Hub.MaxMatchTicks):
+final class Hub(
+    levels: LevelSet,
+    random: () => Int,
+    maxMatchTicks: Int = Hub.MaxMatchTicks,
+    keep: Option[(String, Replay) => Unit] = None
+):
   import Hub.*
   import ServerMessage.*
 
@@ -253,9 +260,10 @@ final class Hub(levels: LevelSet, random: () => Int, maxMatchTicks: Int = Hub.Ma
     // the names of the bots are theirs
     GameSetup.DefaultNames.exists(_.toLowerCase == lower)
 
+  private def letter(): Char =
+    Protocol.CodeLetters((random() >>> 8) % Protocol.CodeLetters.length)
+
   private def newCode(): String =
-    val letters = Protocol.CodeLetters
-    def letter(): Char = letters((random() >>> 8) % letters.length)
     Iterator
       .continually(String(Array.fill(Protocol.CodeLength)(letter())))
       .find(code => !rooms.contains(code))
@@ -358,6 +366,12 @@ final class Hub(levels: LevelSet, random: () => Int, maxMatchTicks: Int = Hub.Ma
         lobbyChanged = true
       if stop.isEmpty && running.host.phase == MatchPhase.Over then
         running.over += 1
+        // the match just ended: it can be watched again
+        if running.over == 1 then
+          for save <- keep do
+            val id = String(Array.fill(Protocol.ReplayIdLength)(letter()))
+            save(id, Replay.of(running.host))
+            sendAll(room, ReplaySaved(id))
         // the winner is on the screens for a while, then everybody is back in the room
         if running.over >= WinnerTicks then
           room.running = None

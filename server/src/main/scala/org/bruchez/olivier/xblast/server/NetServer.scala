@@ -6,13 +6,9 @@ import java.time.Duration
 import java.util.concurrent.{CompletableFuture, Executors, ScheduledExecutorService, TimeUnit}
 import java.util.concurrent.atomic.AtomicInteger
 
-import org.eclipse.jetty.server.{
-  HttpConfiguration,
-  HttpConnectionFactory,
-  Response,
-  Server,
-  ServerConnector
-}
+import org.eclipse.jetty.server.{Handler, HttpConfiguration, HttpConnectionFactory, Request}
+import org.eclipse.jetty.server.{Response, Server, ServerConnector}
+import org.eclipse.jetty.util.Callback as JettyCallback
 import org.eclipse.jetty.server.handler.{ContextHandler, ResourceHandler}
 import org.eclipse.jetty.util.resource.ResourceFactory
 import org.eclipse.jetty.websocket.api.{Callback, Session, StatusCode}
@@ -127,6 +123,26 @@ final class NetServer(hub: Hub, config: NetServer.Config):
         )
     )
     context.setHandler(upgrade)
+    // the replays: GET /replay/NAME
+    val replays = new Handler.Wrapper:
+      override def handle(request: Request, response: Response, callback: JettyCallback): Boolean =
+        val path = Request.getPathInContext(request)
+        if !path.startsWith(ReplayPath) then super.handle(request, response, callback)
+        else
+          val bytes =
+            if request.getMethod != "GET" then None
+            else config.replays.flatMap(_.read(path.drop(ReplayPath.length)))
+          bytes match
+            case None       => Response.writeError(request, response, callback, 404)
+            case Some(file) =>
+              response.setStatus(200)
+              response.getHeaders.put("Content-Type", "application/octet-stream")
+              response.getHeaders.put("X-Content-Type-Options", "nosniff")
+              // a replay never changes
+              response.getHeaders.put("Cache-Control", "public, max-age=31536000, immutable")
+              response.write(true, ByteBuffer.wrap(file), callback)
+          true
+    upgrade.setHandler(replays)
     // the files of the browser client, if this server gives them out too
     config.web.foreach { directory =>
       val files = new ResourceHandler()
@@ -135,7 +151,7 @@ final class NetServer(hub: Hub, config: NetServer.Config):
       files.setDirAllowed(false)
       files.setWelcomeFiles("index.html")
       files.setCacheControl("no-cache")
-      upgrade.setHandler(files)
+      replays.setHandler(files)
     }
   }
 
@@ -174,14 +190,19 @@ object NetServer:
     *   a directory of files to give out, or none
     * @param tickMillis
     *   the time between two frames: 50 for a real game
+    * @param replays
+    *   the replays to give out at `/replay/NAME`, or none
     */
   final case class Config(
       host: String = "127.0.0.1",
       port: Int = 8787,
       origins: Set[String] = Set.empty,
       web: Option[Path] = None,
-      tickMillis: Int = 50
+      tickMillis: Int = 50,
+      replays: Option[ReplayStore] = None
   )
+
+  val ReplayPath = "/replay/"
 
   /** a connection that says nothing for this long is closed (the clients send a ping in time) */
   val IdleSeconds = 30

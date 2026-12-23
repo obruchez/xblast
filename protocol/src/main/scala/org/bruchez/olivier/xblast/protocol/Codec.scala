@@ -223,6 +223,9 @@ object Codec:
           w.string(room.code)
           writeNames(w, room.players)
           w.u8(if room.playing then 1 else 0)
+      case ServerMessage.ReplaySaved(id) =>
+        w.u8(14)
+        w.string(id)
       case ServerMessage.RoomState(code, players, watchers, settings, playing) =>
         w.u8(13)
         w.string(code)
@@ -270,6 +273,10 @@ object Codec:
             RoomSummary(code(r), readNames(r, Protocol.MaxPlayers), flag(r))
           }
           ServerMessage.LobbyState(online, rooms)
+        case 14 =>
+          val id = r.string(Protocol.ReplayIdLength)
+          if !Protocol.validReplayId(id) then bad("wrong replay")
+          ServerMessage.ReplaySaved(id)
         case 13 =>
           ServerMessage.RoomState(
             code(r),

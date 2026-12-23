@@ -57,6 +57,7 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.MatchEnd,
     ServerMessage.Pong(-1),
     ServerMessage.Failed("no such room"),
+    ServerMessage.ReplaySaved("ABCDEFGH23"),
     ServerMessage.LobbyState(Vector.empty, Vector.empty),
     ServerMessage.LobbyState(
       Vector("Ann", "Bj\u00f6rn"),
@@ -158,6 +159,8 @@ class CodecSuite extends munit.FunSuite:
     bytes(bytes.length - 1) = 2
     assertEquals(Codec.decodeServer(bytes), Left("wrong player"))
     assertEquals(server(4, 6), Left("wrong player"))
+    // a replay whose name could be a path
+    assertEquals(server((Seq(14, 10) ++ "../../etc/".map(_.toInt))*), Left("wrong replay"))
     // a room with seven players
     val room = Codec.encode(
       ServerMessage.RoomState(
@@ -184,7 +187,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(13)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(14)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)

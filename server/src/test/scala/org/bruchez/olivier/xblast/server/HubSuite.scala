@@ -632,3 +632,38 @@ class HubSuite extends munit.FunSuite:
     assertEquals(ticks, 2001)
     assertEquals(dora.room.map(_.playing), Some(false))
   }
+
+  test("the replay of a match that ended is kept, and the room hears its name") {
+    val random = new java.util.Random(8)
+    var kept = Vector.empty[(String, Replay)]
+    val hub =
+      new Hub(levels, () => random.nextInt(), keep = Some((id, replay) => kept :+= (id, replay)))
+    val (_, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    ann.say(Configure(RoomSettings(bots = 1, lives = 1, wins = 1, teams = 0)))
+    ann.say(Start)
+    val keys = new scala.util.Random(2)
+    var ticks = 0
+    while ann.room.exists(_.playing) && ticks < 200000 do
+      ticks += 1
+      for c <- Vector(ann, bob) do
+        if keys.nextInt(3) == 0 then
+          c.say(Input(if keys.nextBoolean() then 0x08 else 1 + keys.nextInt(5)))
+      hub.tick()
+    assertEquals(kept.length, 1)
+    val (id, replay) = kept.head
+    assert(Protocol.validReplayId(id), id)
+    // everybody in the room hears it once, right after the end of the match
+    val news = bob.news()
+    assertEquals(news.count(_.isInstanceOf[ReplaySaved]), 1)
+    assertEquals(news(news.indexOf(MatchEnd) + 1), ReplaySaved(id))
+    // and it is the match: the same players, the same end
+    assertEquals(replay.setup.names, Vector("Ann", "Bob", "Olli"))
+    assertEquals(replay.messages.last, MatchEnd)
+    assertEquals(replay.verify(files.get), None)
+    assertEquals(replay.levels, bob.view.get.levelIndex + 1)
+    // a match that is stopped leaves no replay
+    ann.say(Start)
+    ann.say(Leave)
+    bob.say(Leave)
+    assertEquals(kept.length, 1)
+  }
