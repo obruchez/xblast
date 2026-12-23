@@ -41,7 +41,8 @@ left and no explosion is running. `LevelResult` then gives the winning team.
 ```sh
 python3 oracle/jobs.py golden | oracle/run.sh /tmp/golden   # the 32 traces of oracle/golden
 oracle/sweep.sh /tmp/sweep                                  # 6450 games, compared with sweep.sums
-XBLAST_SWEEP_DIR=/tmp/sweep sbt fidelity/test               # replays these games in Scala
+oracle/series.sh /tmp/series                                # 300 games of six levels, compared with series.sums
+XBLAST_SWEEP_DIR=/tmp/sweep XBLAST_SERIES_DIR=/tmp/series sbt fidelity/test   # replays all these games in Scala
 python3 oracle/trace.py info oracle/golden/Blitz.r4.trace.gz
 python3 oracle/trace.py config oracle/golden/Blitz.r4.trace.gz   # what the level file says
 python3 oracle/trace.py frames FILE player.list             # one line per frame
@@ -68,10 +69,21 @@ One job per line, as `key=value` pairs:
 | `dirpct`, `bombpct`, `specialpct` | 12, 6, 3 | random inputs: chance per frame, in percent |
 | `quiet` | 0 | random inputs: no bomb and no special key before this frame |
 | `rare` | 0 | random inputs: chance per frame, out of 10000, of a key that is seldom used (suicide, laola, loser, abort, cancel the abort) |
+| `reclives` | 0 | 1: a level that recommends a number of lives gets it, in place of `lives` |
+| `then` | | names of more levels, with commas: the same players play them one after the other |
+| `drop` | | `LEVEL:PLAYER` with commas: this player leaves the game just before this level (the first level is 0) |
 | `maxframes` | 2888 | stop earlier |
 | `full` | 0 | 1: write the whole state of every frame, 0: only its hash |
 
 Each job runs in its own process (`fork`), so a job never depends on the jobs before it.
+
+With `then`, a job is a game of several levels, and each level has its own trace: `x.trace`
+for the first one, then `x+1.trace`, `x+2.trace`... The level number k uses the seed
+`seed + k`. Between two levels the oracle does what the original does (`game_local.c`,
+`game_server.c`): `LevelResult` a second time, to count the victory; `FinishLevel` and
+`DeleteAllExplosions`; then `ConfigLevel` for the next level. A player named by `drop`
+becomes inactive like a player whose connection is lost (`UpdatePlayerLink` of
+`game_server.c`): no lives, and no place on the map of the next levels.
 
 ## Trace file
 
@@ -94,12 +106,16 @@ level configuration and `schema` for the state. This is version 2 of the format
 | `S` | u32 0, state: before the first frame |
 | `F` | u32 gameTime, u8 number of players, one action byte per player, state |
 | `E` | u32 gameTime, i32 winning team, state: after `LevelResult` |
+| `R` | u32 gameTime, i32 winning team, state: after the second `LevelResult`, which counts the victory. Only in a game of several levels |
 
 A state is: u64 hash, u32 number of values, then the values (i32) if `full=1`.
 
 - The action byte is the one of the network protocol of the original (`PlayerActionToByte`).
 - The hash is FNV-1a, 64 bits, over the values as 4 bytes each, low byte first.
 - The winning team is 255 when nobody won (draw or out of time).
+- In a game of several levels, the header also has `index` (the place of the level, from
+  0), `first` and `then` (the levels of the game) and `dropped` (the players who left just
+  before this level).
 
 ## The state
 
@@ -209,8 +225,8 @@ three, and the Scala code does something simple in their place:
     (`WelcomePlayers`). The players of the oracle have no welcome message;
   - the start extra `choicebombtype` uses the default bomb of the level played before;
   - a hidden bomb that moves from the start looks at the square next to it while the map
-    is still being filled, so it sees the map of the level played before. The oracle plays
-    one level per process: there, the map before is empty;
+    is still being filled, so it sees the map of the level played before. In the first level
+    of a game, the map before is empty;
   - the steps of the shrink are sorted by time with `qsort`. Steps with the same time keep
     their order with the C library of Linux, and this order decides who gets which extra.
 - **A frame has a few surprises too**, all kept by the Scala code:
@@ -225,6 +241,20 @@ three, and the Scala code does something simple in their place:
   - the level stops as soon as one team is left and no bomb is on the map. A player who is
     dying at this moment loses this life, so the last player can still lose.
 
+- **A few things stay from one level to the next**, besides the victories. The Scala code
+  keeps them all (`Game.next`):
+  - the map: see the hidden bombs above. What the game wrote around the map (a bomb one
+    column after the last one, for example) stays too;
+  - the bombs that are left when a level ends are deleted one by one, and each one still
+    blasts the blocks next to it, as if it had exploded. This changes the map that the next
+    level starts from;
+  - the default bomb, for the start extra `choicebombtype` (see above);
+  - one of the two flags that choose the sound of the shrink. It does nothing in the game,
+    but it is part of the state that the oracle writes;
+  - the result of a level is computed twice, and with several winners in one team each
+    time draws a random number. The seed is set again before the next level, so this draw
+    changes nothing.
+
 ## Reference results
 
 - `golden/`: 32 full traces on 16 levels, chosen to cover as many shrink types, extras,
@@ -236,11 +266,19 @@ three, and the Scala code does something simple in their place:
   players in three teams (`t6`), three walkers (`w3`) and five players who also use the
   rare keys (`k5`). 6435 results and 15 crashes: 14 games with bots, and the game of the
   test levels that stops in the display code.
+- `golden-series/`: 12 full traces, three games of four levels. In two of them, players
+  leave on the way.
+- `series.sums`: the same numbers as `sweep.sums`, for 300 games of six levels (4 players,
+  or 6 players in three teams, with the rare keys; in two games out of three, one or two
+  players leave on the way). One game in four has a level that starts with the choice of
+  the bomb type, after a test level with another default bomb. 1796 results and one crash
+  (the display code again, in the third level of a game).
 
 ## Limits
 
-- One level per job: what stays from one level to the next (victories, players out of the
-  game) is not covered.
+- A player only leaves a game between two levels, before the next level is set up. The
+  server of the original can also drop a player after the level is set up; this is not
+  covered.
 - The inputs never use pause.
 - A job stops after 30 seconds (`HANG` in the results): the original can freeze.
 - All players use the default turn step of the keyboard.

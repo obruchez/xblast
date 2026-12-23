@@ -3,6 +3,9 @@
 
     jobs.py sweep [--full]     every level, five games each (see sweep below)
     jobs.py golden             the small set of full traces kept in the repository
+    jobs.py series             games of six levels played one after the other
+    jobs.py golden-series      three such games of four levels, full traces
+    jobs.py sums JOBS OUTPUT   one line per level of a list of series and what the oracle said
 
 The seeds derive from the name of the level, so a list never changes by itself.
 """
@@ -24,6 +27,24 @@ GOLDEN = [
 
 def levels():
     return sorted(f[:-4] for d in LEVELS for f in os.listdir(d) if f.endswith(".xal"))
+
+
+# levels with initExtra=choicebombtype, and test levels with every default bomb
+CHOICE_LEVELS = [
+    "ChooseYourWeapons", "DoomedToBomb", "LaBiblio3", "NothingShortOfWarfare", "SplitDecision",
+    "StarHazzard", "TestExtraFrogger", "TestExtraSpeed", "TestShrinkDown",
+]
+# the levels that recommend a number of lives
+REC_LEVELS = [
+    "DeepForest2GraalQuest", "DigDugNostalgy", "ICanSmellThatFromHere", "JAiFroidAuxPieds",
+    "TallPoppy", "tall_poppy",
+]
+BOMB_LEVELS = [
+    "TestBombBlastnow", "TestBombClose", "TestBombConstruction", "TestBombDestruction",
+    "TestBombFirecracker", "TestBombFungus", "TestBombGrenade", "TestBombNapalm",
+    "TestBombPyro", "TestBombRandom", "TestBombRenovation", "TestBombShort", "TestBombThreebombs",
+    "TestBombTrianglebombs", "TestBombSearch", "TestBombDiagional", "TestBombNuclear",
+]
 
 
 def seed(name, salt):
@@ -51,6 +72,57 @@ def sweep(full):
               f"input=random inputseed={seed(name, 'k5i')} bombpct=4 specialpct=6 rare=15")
 
 
+def series(count, levels_per_series, full, prefix):
+    """Games of several levels: what stays from one level to the next."""
+    names = levels()
+    for i in range(count):
+        name = f"{prefix}{i:03d}"
+        picked = [names[seed(name, k) % len(names)] for k in range(levels_per_series)]
+        if i % 4 == 3 and levels_per_series > 2:
+            # a level where the players start with the choice of their bomb type, after a
+            # level with another default bomb: the choice starts from the bomb of the level
+            # played before
+            picked[1] = BOMB_LEVELS[(i // 4) % len(BOMB_LEVELS)]
+            picked[2] = CHOICE_LEVELS[(i // 4) % len(CHOICE_LEVELS)]
+        reclives = ""
+        if i % 4 == 1 and levels_per_series > 2:
+            # the lives that the level recommends
+            picked[(i // 4) % 3] = REC_LEVELS[(i // 4) % len(REC_LEVELS)]
+            reclives = " reclives=1"
+        # half of the games in teams; in two games out of three, players leave on the way
+        players = "players=6 teams=112233 randompos=1" if i % 2 else "players=4"
+        drop = ["", " drop=2:1", " drop=1:0,3:2"][i % 3]
+        print(f"out=/out/{name}.trace level={picked[0]} then={','.join(picked[1:])} "
+              f"full={1 if full else 0} seed={seed(name, 's')} {players} lives=2 input=random "
+              f"inputseed={seed(name, 'si')} bombpct=4 specialpct=6 rare=10{drop}{reclives}")
+
+
+def sums(jobs_path, output_path):
+    """NAME LEVEL FRAMES LASTTEAM HASH CONFIG START for each level of each series."""
+    with open(output_path) as f:
+        lines = [l.split() for l in f if l.split() and l.split()[0] in
+                 ("OK", "CRASH", "HANG", "SKIP", "ERR")]
+    at = 0
+    with open(jobs_path) as f:
+        for job in f:
+            fields = dict(item.split("=", 1) for item in job.split())
+            name = os.path.basename(fields["out"])[:-len(".trace")]
+            count = 1 + len(fields["then"].split(","))
+            for k in range(count):
+                if at >= len(lines):
+                    break
+                line = lines[at]
+                at += 1
+                label = name if k == 0 else f"{name}+{k}"
+                if line[0] != "OK":
+                    # the game stops here
+                    print(label, line[0])
+                    break
+                values = dict(item.split("=", 1) for item in line[1:] if "=" in item)
+                print(label, values["level"], values["frames"], values["lastTeam"],
+                      values["hash"], values["config"], values["start"])
+
+
 def golden():
     for name in GOLDEN:
         print(f"out=/out/{name}.r4.trace level={name} full=1 seed={seed(name, 'g4')} players=4 "
@@ -64,6 +136,12 @@ if __name__ == "__main__":
         sweep("--full" in sys.argv)
     elif len(sys.argv) == 2 and sys.argv[1] == "golden":
         golden()
+    elif len(sys.argv) == 2 and sys.argv[1] == "series":
+        series(300, 6, False, "Series")
+    elif len(sys.argv) == 2 and sys.argv[1] == "golden-series":
+        series(3, 4, True, "Golden")
+    elif len(sys.argv) == 4 and sys.argv[1] == "sums":
+        sums(sys.argv[2], sys.argv[3])
     else:
         print(__doc__)
         sys.exit(2)

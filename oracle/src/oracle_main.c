@@ -345,6 +345,9 @@ typedef struct
 	int specialpct;
 	int quiet;
 	int rare;
+	int reclives;				/* 1: the lives that the level recommends, if it does */
+	char then[1024];			/* the levels played after the first one, with commas */
+	char drop[128];				/* LEVEL:PLAYER with commas: who leaves the game before a level */
 } Job;
 
 static void
@@ -416,6 +419,15 @@ ParseJob (char *line, Job * job)
 		else if (0 == strcmp (tok, "rare")) {
 			job->rare = atoi (eq);
 		}
+		else if (0 == strcmp (tok, "reclives")) {
+			job->reclives = atoi (eq);
+		}
+		else if (0 == strcmp (tok, "then")) {
+			snprintf (job->then, sizeof (job->then), "%s", eq);
+		}
+		else if (0 == strcmp (tok, "drop")) {
+			snprintf (job->drop, sizeof (job->drop), "%s", eq);
+		}
 	}
 }
 
@@ -443,66 +455,61 @@ CountActive (int numPlayers, XBBool teamMode)
 	return n;
 }
 
-static void
-RunJob (const Job * job)
+/*
+ * one level of a job. "index" is its place in the job, from 0; "out" is its trace.
+ * Gives XBFalse when the level could not be played.
+ */
+static XBBool
+RunLevel (const Job * job, int index, const char *levelName, const char *out,
+		  PlayerAction * action, XBBool teamMode)
 {
-	static CFGGame game;
-	static PlayerAction action[MAX_PLAYER];
 	const DBRoot *level;
 	FILE *fp = NULL;
-	XBBool teamMode = XBFalse;
 	XBBool bots = (0 == strcmp (job->input, "bots"));
 	XBBool randomInput = (0 == strcmp (job->input, "random"));
-	char header[2 * MAX_SCHEMA + 1024];
+	XBBool series = (job->then[0] != '\0');
+	XBBool ok = XBFalse;
+	char header[2 * MAX_SCHEMA + 2048];
+	char dropped[64];
+	char part[600];
 	static char configSchema[MAX_SCHEMA];
 	uint64_t hConfig, hStart;
 	int headerLen;
 	int i, gameTime, numActive, lastTeam;
+	unsigned seed = job->seed + (unsigned)index;
 	uint64_t h = 0;
+	const char *s;
 
-	if (job->players < 2 || job->players > MAX_PLAYER || job->out[0] == '\0' ||
-		job->level[0] == '\0') {
-		printf ("ERR bad-job level=%s\n", job->level);
-		return;
-	}
-	/* game setup */
-	memset (&game, 0, sizeof (game));
-	game.setup.ifRecLives = XBFalse;
-	game.setup.numLives = job->lives;
-	game.setup.numWins = 9;
-	game.setup.frameRate = 20;
-	game.setup.allLevels = XBTrue;
-	game.setup.randomPlayers = job->randompos ? XBTrue : XBFalse;
-	game.setup.bot = bots;
-	game.players.num = job->players;
-	for (i = 0; i < job->players; i++) {
-		int team = (i < (int)strlen (job->teams)) ? job->teams[i] - '0' : 0;
-		game.players.player[i] = GUI_StringToAtom (playerName[i]);
-		game.players.control[i] = XBPC_RightKeyboard;
-		game.players.host[i] = XBPH_Local;
-		game.players.team[i] = (team >= 1 && team <= 3) ? (XBPlayerTeam) (XBPT_None + team) : XBPT_None;
-		game.players.teamColor[i] = COLOR_INVALID;
-		if (game.players.team[i] != XBPT_None) {
-			teamMode = XBTrue;
+	/* players who leave the game before this level: as UpdatePlayerLink of game_server.c
+	   does for the players whose connection is lost */
+	dropped[0] = '\0';
+	for (s = job->drop; *s != '\0';) {
+		int l = atoi (s);
+		const char *colon = strchr (s, ':');
+		const char *comma = strchr (s, ',');
+		if (NULL != colon && l == index) {
+			int p = atoi (colon + 1);
+			if (p >= 0 && p < job->players && !player_stat[p].in_active) {
+				player_stat[p].in_active = XBTrue;
+				player_stat[p].lives = 0;
+				snprintf (dropped + strlen (dropped), sizeof (dropped) - strlen (dropped), "%s%d",
+						  dropped[0] ? "," : "", p);
+			}
 		}
+		if (NULL == comma) {
+			break;
+		}
+		s = comma + 1;
 	}
-	game.setup.teamMode = teamMode ? XBTM_Team : XBTM_None;
-	if (!InitGame (XBPH_Local, CT_Local, &game, action)) {
-		printf ("ERR init-game level=%s\n", job->level);
-		return;
-	}
-	/* level */
-	level = LoadLevelFile (GUI_StringToAtom (job->level));
+	level = LoadLevelFile (GUI_StringToAtom (levelName));
 	if (NULL == level) {
-		printf ("ERR load-level level=%s\n", job->level);
-		goto Finish;
+		printf ("ERR load-level level=%s\n", levelName);
+		return XBFalse;
 	}
-	SeedRandom (job->seed);
-	srand (job->inputseed);
-	inputState = job->inputseed ? job->inputseed : 1;
+	SeedRandom (seed);
 	if (!ConfigLevel (level)) {
-		printf ("SKIP config-level level=%s\n", job->level);
-		goto FinishLevelOnly;
+		printf ("SKIP config-level level=%s\n", levelName);
+		goto Finish;
 	}
 	ResetStatusBar (player_stat, GetLevelName (level), XBTrue);
 	WelcomePlayers ();
@@ -522,18 +529,28 @@ RunJob (const Job * job)
 						  "version=%d\nsource=xblast-2.10.4\nlevel=%s\nseed=%u\nplayers=%d\n"
 						  "lives=%d\nteams=%s\nrandompos=%d\ninput=%s\ninputseed=%u\nfull=%d\n"
 						  "dirpct=%d\nbombpct=%d\nspecialpct=%d\nquiet=%d\nconfigschema=%s\nschema=%s\n",
-						  TRACE_VERSION, job->level, job->seed, job->players, job->lives,
+						  TRACE_VERSION, levelName, seed, job->players, job->lives,
 						  job->teams, job->randompos, job->input, job->inputseed, job->full,
 						  job->dirpct, job->bombpct, job->specialpct, job->quiet, configSchema, schema);
-	/* written only when used, so that the traces made before this option do not change */
+	/* written only when used, so that the traces made before these options do not change */
 	if (job->rare > 0) {
 		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen, "rare=%d\n",
 							   job->rare);
 	}
-	fp = fopen (job->out, "wb");
+	if (job->reclives) {
+		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen, "reclives=1\n");
+	}
+	if (series) {
+		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen,
+							   "index=%d\nfirst=%s\nthen=%s\ndropped=%s\n", index, job->level,
+							   job->then, dropped);
+	}
+	/* the trace gets its name when it is complete: a crash leaves no half trace */
+	snprintf (part, sizeof (part), "%s.part", job->out);
+	fp = fopen (part, "wb");
 	if (NULL == fp) {
-		printf ("ERR open-out level=%s out=%s\n", job->level, job->out);
-		goto FinishLevelOnly;
+		printf ("ERR open-out level=%s out=%s\n", levelName, out);
+		goto Finish;
 	}
 	fwrite ("XBORACL1", 1, 8, fp);
 	PutU32 (fp, (uint32_t) headerLen);
@@ -580,14 +597,98 @@ RunJob (const Job * job)
 	PutU32 (fp, (uint32_t) gameTime);
 	PutU32 (fp, (uint32_t) lastTeam);
 	h = PutState (fp, job->full);
+	if (series) {
+		/* the original then asks for the result again, to count the victories
+		   (game_local.c, game_server.c) */
+		LevelResult (gameTime, &lastTeam, job->players, level, XBTrue);
+		CollectState (job->players);
+		PutU8 (fp, 'R');
+		PutU32 (fp, (uint32_t) gameTime);
+		PutU32 (fp, (uint32_t) lastTeam);
+		h = PutState (fp, job->full);
+	}
 	fclose (fp);
-	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx config=%016llx start=%016llx\n",
-			job->level, gameTime, lastTeam, (unsigned long long)h, (unsigned long long)hConfig,
-			(unsigned long long)hStart);
-  FinishLevelOnly:
+	rename (part, out);
+	printf ("OK level=%s frames=%d lastTeam=%d hash=%016llx config=%016llx start=%016llx%s\n",
+			levelName, gameTime, lastTeam, (unsigned long long)h, (unsigned long long)hConfig,
+			(unsigned long long)hStart, series ? " series" : "");
+	if (series) {
+		/* the levels played before a crash keep their line and their trace */
+		fflush (stdout);
+	}
+	ok = XBTrue;
+  Finish:
 	FinishLevel ();
 	DeleteAllExplosions ();
-  Finish:
+	return ok;
+}
+
+/*
+ * one job: a game of one level, or of several levels played one after the other by the
+ * same players ("then"). The trace of the first level is "out"; for "x.trace", the
+ * traces of the next levels are "x+1.trace", "x+2.trace"...
+ */
+static void
+RunJob (const Job * job)
+{
+	static CFGGame game;
+	static PlayerAction action[MAX_PLAYER];
+	static char then[1024];
+	XBBool teamMode = XBFalse;
+	XBBool bots = (0 == strcmp (job->input, "bots"));
+	char out[600];
+	char *name;
+	int i, index;
+
+	if (job->players < 2 || job->players > MAX_PLAYER || job->out[0] == '\0' ||
+		job->level[0] == '\0') {
+		printf ("ERR bad-job level=%s\n", job->level);
+		return;
+	}
+	/* game setup */
+	memset (&game, 0, sizeof (game));
+	game.setup.ifRecLives = job->reclives ? XBTrue : XBFalse;
+	game.setup.numLives = job->lives;
+	game.setup.numWins = 9;
+	game.setup.frameRate = 20;
+	game.setup.allLevels = XBTrue;
+	game.setup.randomPlayers = job->randompos ? XBTrue : XBFalse;
+	game.setup.bot = bots;
+	game.players.num = job->players;
+	for (i = 0; i < job->players; i++) {
+		int team = (i < (int)strlen (job->teams)) ? job->teams[i] - '0' : 0;
+		game.players.player[i] = GUI_StringToAtom (playerName[i]);
+		game.players.control[i] = XBPC_RightKeyboard;
+		game.players.host[i] = XBPH_Local;
+		game.players.team[i] = (team >= 1 && team <= 3) ? (XBPlayerTeam) (XBPT_None + team) : XBPT_None;
+		game.players.teamColor[i] = COLOR_INVALID;
+		if (game.players.team[i] != XBPT_None) {
+			teamMode = XBTrue;
+		}
+	}
+	game.setup.teamMode = teamMode ? XBTM_Team : XBTM_None;
+	if (!InitGame (XBPH_Local, CT_Local, &game, action)) {
+		printf ("ERR init-game level=%s\n", job->level);
+		return;
+	}
+	srand (job->inputseed);
+	inputState = job->inputseed ? job->inputseed : 1;
+	/* the levels */
+	if (RunLevel (job, 0, job->level, job->out, action, teamMode)) {
+		strcpy (then, job->then);
+		index = 1;
+		for (name = strtok (then, ","); name != NULL; name = strtok (NULL, ",")) {
+			size_t stem = strlen (job->out);
+			if (stem > 6 && 0 == strcmp (job->out + stem - 6, ".trace")) {
+				stem -= 6;
+			}
+			snprintf (out, sizeof (out), "%.*s+%d%s", (int)stem, job->out, index, job->out + stem);
+			if (!RunLevel (job, index, name, out, action, teamMode)) {
+				break;
+			}
+			index++;
+		}
+	}
 	FinishGame (&game);
 }
 
@@ -646,8 +747,13 @@ main (int argc, char *argv[])
 			_exit (0);
 		}
 		if (waitpid (pid, &status, 0) < 0 || !WIFEXITED (status) || WEXITSTATUS (status) != 0) {
-			/* the trace of a crashed job is incomplete: remove it */
-			remove (job.out);
+			/* the trace of a crashed level is incomplete: remove it */
+			char part[600];
+			snprintf (part, sizeof (part), "%s.part", job.out);
+			remove (part);
+			if (job.then[0] == '\0') {
+				remove (job.out);
+			}
 			if (WIFSIGNALED (status) && WTERMSIG (status) == SIGALRM) {
 				printf ("HANG level=%s out=%s\n", job.level, job.out);
 			}

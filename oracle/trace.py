@@ -42,7 +42,7 @@ class Trace:
             if kind == "F":
                 n = data[pos]; pos += 1
                 actions = data[pos:pos + n]; pos += n
-            elif kind == "E":
+            elif kind in ("E", "R"):
                 (last_team,) = struct.unpack_from("<i", data, pos); pos += 4
             h, count = struct.unpack_from("<QI", data, pos); pos += 12
             values = None
