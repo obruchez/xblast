@@ -5,22 +5,11 @@ import java.sql.{Connection, DriverManager, PreparedStatement, ResultSet}
 import java.util.Locale
 import scala.collection.mutable
 
-import org.bruchez.olivier.xblast.protocol.Protocol
+import org.bruchez.olivier.xblast.protocol.{Protocol, RankChange, Standing}
 import org.bruchez.olivier.xblast.sim.GameSetup
 
 /** An account: a name, and what its ranking is made of. */
 final case class Account(id: Long, name: String, record: Atp.Record)
-
-/** One line of the ranking list.
-  *
-  * @param points
-  *   the ranking, in points
-  */
-final case class Standing(name: String, points: Int, games: Int):
-  def official: Boolean = games >= Atp.OfficialGames
-
-/** The ranking of a player before and after a game, in points. */
-final case class RankChange(name: String, before: Int, after: Int)
 
 /** A game in the history of a player.
   *

@@ -12,6 +12,8 @@ import java.security.SecureRandom
   *   - `XBLAST_ORIGINS`: the sites whose pages may connect, with commas between them; without it,
   *     any site
   *   - `XBLAST_REPLAYS`: a directory to keep the replays of the matches in; without it, no replays
+  *   - `XBLAST_ACCOUNTS`: the database file of the accounts and the rankings; without it, everybody
+  *     is a guest
   */
 object Main:
   def main(args: Array[String]): Unit =
@@ -27,8 +29,21 @@ object Main:
     val levels = LevelSet.read(Paths.get(env("XBLAST_LEVELS").getOrElse("assets/levels")))
     require(levels.size > 0, "no level can be read")
     val random = new SecureRandom()
-    val hub = new Hub(levels, () => random.nextInt(), keep = replays.map(store => store.save))
+    // the answers of the accounts go to the thread of the hub, which the network server has
+    var post: Runnable => Unit = _.run()
+    val accounts = env("XBLAST_ACCOUNTS").map { file =>
+      val store = new AccountStore(file, () => System.currentTimeMillis / 1000, random)
+      new AccountService(store, task => post(task))
+    }
+    val hub = new Hub(
+      levels,
+      () => random.nextInt(),
+      keep = replays.map(store => store.save),
+      accounts = accounts
+    )
     val net = new NetServer(hub, config)
+    post = net.post
+    sys.addShutdownHook(accounts.foreach(_.close()))
     net.start()
     println(s"XBlast server: ${levels.size} levels, ws://${config.host}:${net.port}/ws")
     net.join()

@@ -35,6 +35,9 @@ final class NetServer(hub: Hub, config: NetServer.Config):
   }
 
   /** Runs something in the thread of the hub. A failure there must not stop the thread. */
+  /** Runs something in the thread of the hub, a little later. */
+  def post(task: Runnable): Unit = inHub(task.run())
+
   private def inHub(task: => Unit): Unit =
     try
       loop.execute { () =>

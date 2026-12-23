@@ -131,7 +131,10 @@ final class MatchHost(
 
   /** After a level: the players without connection leave, then the next level or the end. */
   private def afterLevel(game: Game): Vector[ServerMessage] =
-    val gone = (0 until players).filter(p => !setup.bots(p) && !present(p) && !dropped(p))
+    // when the match is decided, nobody leaves it any more
+    val gone =
+      if game.maxNumWins >= setup.wins then Vector.empty
+      else (0 until players).filter(p => !setup.bots(p) && !present(p) && !dropped(p))
     for p <- gone do
       dropped(p) = true
       game.drop(p)
@@ -142,6 +145,9 @@ final class MatchHost(
       past :+= MatchEnd
       leaving :+ MatchEnd
     else leaving ++ startLevel()
+
+  /** True if the player left the match before it was decided. */
+  def left(player: Int): Boolean = dropped(player)
 
   /** One frame of time: 50 milliseconds. Gives what all the clients must receive, in order. */
   def tick(): Vector[ServerMessage] =

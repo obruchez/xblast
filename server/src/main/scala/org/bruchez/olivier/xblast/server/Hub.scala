@@ -31,12 +31,15 @@ trait Connection:
   *   how long a match can be, in frames
   * @param keep
   *   keeps the replay of a match that ended, under the name that the hub chose; or nothing
+  * @param accounts
+  *   the accounts of the players, or nothing: then everybody is a guest
   */
 final class Hub(
     levels: LevelSet,
     random: () => Int,
     maxMatchTicks: Int = Hub.MaxMatchTicks,
-    keep: Option[(String, Replay) => Unit] = None
+    keep: Option[(String, Replay) => Unit] = None,
+    accounts: Option[Accounts] = None
 ):
   import Hub.*
   import ServerMessage.*
@@ -44,6 +47,11 @@ final class Hub(
   private final class Session(var connection: Option[Connection]):
     var name: Option[String] = None
     var token = 0L
+    // the account of the player, and its line in the ranking list; nothing for a guest
+    var account: Option[Long] = None
+    var standing: Option[Standing] = None
+    // the name and the password are being checked
+    var pending = false
     var room: Option[Room] = None
     var age = 0
     var budget = Burst
@@ -52,7 +60,14 @@ final class Hub(
     var away = 0
     def send(bytes: Array[Byte]): Unit = connection.foreach(_.send(bytes))
 
-  private final class Running(val host: MatchHost, val seats: Array[Option[Session]]):
+  /** @param rated
+    *   for each player, the account that the match counts for, if any: as it was at the start
+    */
+  private final class Running(
+      val host: MatchHost,
+      val seats: Array[Option[Session]],
+      val rated: Vector[Option[Long]]
+  ):
     var over = 0
     // the frames since the match started, and since a player pressed a key
     var age = 0
@@ -80,6 +95,8 @@ final class Hub(
   // the people with a name, by their token: connected, or away for a short time
   private val named = mutable.LinkedHashMap.empty[Long, Session]
   private val rooms = mutable.LinkedHashMap.empty[String, Room]
+  // the names of the accounts that are being made
+  private val making = mutable.Set.empty[String]
   private var lobbyChanged = false
   // the frames since the lobby was sent
   private var lobbyQuiet = LobbyTicks
@@ -158,6 +175,7 @@ final class Hub(
     known.away = 0
     sessions(connection) = known
     send(known, Welcome(Protocol.Version, Rules.Version, known.token))
+    known.standing.foreach(standing => send(known, Signed(standing)))
     known.room match
       case None       => lobbyChanged = true
       case Some(room) =>
@@ -186,23 +204,74 @@ final class Hub(
       case Some(known) => resume(session, known)
       case None        =>
         if taken(name) then refuse(session, "somebody has this name already")
+        else if accounts.exists(_.registered(name)) then
+          refuse(session, "this name has an account: log in with its password")
+        else welcome(session, name)
+
+  private def welcome(session: Session, name: String): Unit =
+    session.name = Some(name)
+    session.token = newToken()
+    named(session.token) = session
+    send(session, Welcome(Protocol.Version, Rules.Version, session.token))
+    session.standing.foreach(standing => send(session, Signed(standing)))
+    lobbyChanged = true
+
+  /** A player with an account: the name and the password are checked somewhere else, and the answer
+    * comes later.
+    */
+  private def login(session: Session, name: String, password: String, create: Boolean): Unit =
+    accounts match
+      case None          => refuse(session, "this server has no accounts")
+      case Some(service) =>
+        val key = name.toLowerCase
+        if create && taken(name) then refuse(session, "somebody has this name already")
         else
-          session.name = Some(name)
-          session.token = newToken()
-          named(session.token) = session
-          send(session, Welcome(Protocol.Version, Rules.Version, session.token))
-          lobbyChanged = true
+          session.pending = true
+          if create then making += key
+          service.login(name, password, create) { result =>
+            if create then making -= key
+            session.pending = false
+            // the connection can be gone by now
+            if session.connection.exists(sessions.get(_).exists(_ eq session)) then
+              result match
+                case Left(why)      => refuse(session, why)
+                case Right(account) => signIn(session, account)
+          }
+
+  private def signIn(session: Session, account: Account): Unit =
+    val standing = Standing(account.name, account.record.points, account.record.games)
+    named.values.find(_.account.contains(account.id)) match
+      // the same account from another place: the new connection takes the place of the old one
+      case Some(known) =>
+        known.standing = Some(standing)
+        resume(session, known)
+      case None =>
+        if taken(account.name) then refuse(session, "somebody has this name already")
+        else
+          session.account = Some(account.id)
+          session.standing = Some(standing)
+          welcome(session, account.name)
 
   private def handle(session: Session, message: ClientMessage): Unit =
     import ClientMessage.*
     (message, session.name) match
-      case (Hello(protocol, rules, name, token), None) =>
+      case (Hello(protocol, rules, name, token), None) if !session.pending =>
         if protocol != Protocol.Version || rules != Rules.Version then
           refuse(session, "another version of the game: load the page again")
         else hello(session, name, token)
-      case (_, None) | (_: Hello, _) => refuse(session, "a message at the wrong time")
-      case (Ping(time), _)           => send(session, Pong(time))
-      case (Input(action), _)        =>
+      case (Login(protocol, rules, name, password, create), None) if !session.pending =>
+        if protocol != Protocol.Version || rules != Rules.Version then
+          refuse(session, "another version of the game: load the page again")
+        else login(session, name, password, create)
+      case (_, None) | (_: Hello, _) | (_: Login, _) =>
+        refuse(session, "a message at the wrong time")
+      case (Ping(time), _)   => send(session, Pong(time))
+      case (AskStandings, _) =>
+        accounts match
+          case None          => fail(session, "this server has no accounts")
+          case Some(service) =>
+            service.standings(Protocol.MaxStandings)(list => send(session, Standings(list)))
+      case (Input(action), _) =>
         for
           room <- session.room
           running <- room.running
@@ -256,7 +325,7 @@ final class Hub(
 
   private def taken(name: String): Boolean =
     val lower = name.toLowerCase
-    named.values.exists(_.name.exists(_.toLowerCase == lower)) ||
+    named.values.exists(_.name.exists(_.toLowerCase == lower)) || making(lower) ||
     // the names of the bots are theirs
     GameSetup.DefaultNames.exists(_.toLowerCase == lower)
 
@@ -330,7 +399,11 @@ final class Hub(
         _ => (levels.choose(players, teams, random()).get, random()),
         random()
       )
-      val running = new Running(host, Array.tabulate(players)(p => humans.lift(p)))
+      val running = new Running(
+        host,
+        Array.tabulate(players)(p => humans.lift(p)),
+        Vector.tabulate(players)(p => humans.lift(p).flatMap(_.account))
+      )
       room.running = Some(running)
       sendAll(room, room.state)
       for member <- room.members do send(member, MatchStart(setup, running.seat(member)))
@@ -368,10 +441,13 @@ final class Hub(
         running.over += 1
         // the match just ended: it can be watched again
         if running.over == 1 then
-          for save <- keep do
+          val replay = keep.map { save =>
             val id = String(Array.fill(Protocol.ReplayIdLength)(letter()))
             save(id, Replay.of(running.host))
             sendAll(room, ReplaySaved(id))
+            id
+          }
+          rank(room, running, replay)
         // the winner is on the screens for a while, then everybody is back in the room
         if running.over >= WinnerTicks then
           room.running = None
@@ -392,6 +468,35 @@ final class Hub(
         )
       )
       all.filter(_.room.isEmpty).foreach(_.send(state))
+
+  /** A match came to its end: it counts for the ranking of its players who have an account, if they
+    * are two or more. Bots and guests are not in it.
+    *
+    * Somebody who left the match before it was decided is in it, with no level won: leaving never
+    * pays. If nobody who stayed won a level, the match does not count.
+    */
+  private def rank(room: Room, running: Running, replay: Option[String]): Unit =
+    for
+      service <- accounts
+      game <- running.host.game
+    do
+      val players = running.rated.zipWithIndex.collect { case (Some(account), seat) =>
+        account -> (if running.host.left(seat) then 0 else game.players(seat).victories)
+      }
+      if players.length >= 2 then
+        service.record(players, replay, running.host.levelIndex + 1) { changes =>
+          if changes.nonEmpty then
+            // the room hears what the match did; then each player hears the new ranking
+            if rooms.get(room.code).exists(_ eq room) then sendAll(room, Ranked(changes))
+            for
+              change <- changes
+              session <- named.values.find(_.name.contains(change.name))
+              standing <- session.standing
+            do
+              val now = standing.copy(points = change.after, games = standing.games + 1)
+              session.standing = Some(now)
+              send(session, Signed(now))
+        }
 
 object Hub:
   val MaxConnections = 200

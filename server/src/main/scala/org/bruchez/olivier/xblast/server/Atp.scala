@@ -1,5 +1,7 @@
 package org.bruchez.olivier.xblast.server
 
+import org.bruchez.olivier.xblast.protocol.Protocol
+
 /** The ATP ranking of the XBlast players of the EPFL (made in 1994, used again by ATP-XBlast in
   * 2000), as "The XBlast Center" describes it:
   *
@@ -28,7 +30,7 @@ object Atp:
   val Start: Int = 1000 * Point
 
   /** the games before a ranking is official */
-  val OfficialGames = 10
+  val OfficialGames: Int = Protocol.OfficialGames
 
   /** the largest score that is kept: no player can get near it in a real game */
   val MaxScore: Int = 1000000 * Point

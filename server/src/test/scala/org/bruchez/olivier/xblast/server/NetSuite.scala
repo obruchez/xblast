@@ -31,8 +31,24 @@ class NetSuite extends munit.FunSuite:
     Files.createDirectory(web.resolve("sub"))
     val random = new java.util.Random(7)
     val store = new ReplayStore(Files.createTempDirectory("xblast-replays"))
+    // the accounts answer in the thread of the hub, which the network server has
+    var post: Runnable => Unit = _.run()
+    val accounts = new AccountService(
+      new AccountStore(
+        Files.createTempDirectory("xblast-accounts").resolve("accounts.db").toString,
+        () => System.currentTimeMillis / 1000,
+        cost = Passwords.Cost(64, 1)
+      ),
+      task => post(task)
+    )
+    val hub = new Hub(
+      new LevelSet(files),
+      () => random.nextInt(),
+      keep = Some(store.save),
+      accounts = Some(accounts)
+    )
     val net = new NetServer(
-      new Hub(new LevelSet(files), () => random.nextInt(), keep = Some(store.save)),
+      hub,
       NetServer.Config(
         port = 0,
         origins = origins,
@@ -41,9 +57,12 @@ class NetSuite extends munit.FunSuite:
         replays = Some(store)
       )
     )
+    post = net.post
     net.start()
     try test(net)
-    finally net.stop()
+    finally
+      net.stop()
+      accounts.close()
 
   /** A client: what the server sends waits in a queue. */
   private final class Client(net: NetServer, origin: Option[String] = None)
@@ -291,5 +310,65 @@ class NetSuite extends munit.FunSuite:
       )
       // a plain request at the address of the WebSocket is not a connection
       assert(get("/ws")._1 >= 400)
+    }
+  }
+
+  test("two players with accounts: the match counts, and the ranking list says so") {
+    withServer() { net =>
+      def signed(client: Client): Standing = client.until { case Signed(standing) => standing }
+      val ann = new Client(net)
+      val bob = new Client(net)
+      ann.say(Login(Protocol.Version, 1, "Ann", "correct horse", true))
+      bob.say(Login(Protocol.Version, 1, "Bob", "battery staple", true))
+      assertEquals(signed(ann), Standing("Ann", 1000, 0))
+      assertEquals(signed(bob), Standing("Bob", 1000, 0))
+      // a wrong password ends the connection; a guest cannot take the name
+      val wrong = new Client(net)
+      wrong.say(Login(Protocol.Version, 1, "Ann", "wrong horse", false))
+      assertEquals(wrong.next(), Refused("wrong name or password"))
+      val guest = new Client(net)
+      guest.say(Hello(Protocol.Version, 1, "Ann"))
+      assertEquals(guest.next(), Refused("somebody has this name already"))
+      ann.say(Create)
+      val code = ann.until { case RoomState(code, _, _, _, _) => code }
+      bob.say(Enter(code))
+      bob.until { case RoomState(_, players, _, _, _) if players.length == 2 => () }
+      ann.say(Configure(RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0)))
+      ann.say(Start)
+      // both press keys until the match is over and its ranking comes
+      def play(client: Client, seed: Int): CompletableFuture[Vector[RankChange]] =
+        CompletableFuture.supplyAsync { () =>
+          val keys = new scala.util.Random(seed)
+          var frames = 0
+          var result = Option.empty[Vector[RankChange]]
+          while result.isEmpty do
+            client.next() match
+              case _: LevelStart => client.say(Input(0x08))
+              case _: Frames     =>
+                frames += 1
+                if frames % 3 == 0 then
+                  client.say(Input(if keys.nextBoolean() then 0x08 else 1 + keys.nextInt(5)))
+              case Ranked(changes) => result = Some(changes)
+              case _               => ()
+          result.get
+        }
+      val results = Vector(play(ann, 1), play(bob, 2))
+      val changes = results.map(_.get(150, TimeUnit.SECONDS))
+      assertEquals(changes(0), changes(1))
+      assertEquals(changes(0).map(_.name), Vector("Ann", "Bob"))
+      assertEquals(changes(0).map(_.after).sorted, Vector(903, 1098))
+      val after = signed(ann)
+      assertEquals(after.games, 1)
+      ann.say(AskStandings)
+      val list = ann.until { case Standings(list) => list }
+      assertEquals(list.map(_.points), Vector(1098, 903))
+      assertEquals(list.map(_.games), Vector(1, 1))
+      assert(list.contains(after))
+      // the account is there for the next visit, with its new ranking
+      ann.leave()
+      connections(net, 1)
+      val back = new Client(net)
+      back.say(Login(Protocol.Version, 1, "ann", "correct horse", false))
+      assertEquals(signed(back), after)
     }
   }

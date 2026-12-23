@@ -38,8 +38,17 @@ object Protocol:
   def validReplayId(id: String): Boolean =
     id.length == ReplayIdLength && id.forall(CodeLetters.indexOf(_) >= 0)
 
+  /** the longest password, in characters */
+  val MaxPassword = 64
+
+  /** the lines of a ranking list in one message */
+  val MaxStandings = 50
+
+  /** the games before a ranking is official */
+  val OfficialGames = 10
+
   /** the largest message of a client, and of the server, in bytes */
-  val MaxClientMessage = 64
+  val MaxClientMessage = 256
   val MaxServerMessage: Int = 4 << 20
 
 /** A match: a game of several levels with the same players, until one has enough victories.
@@ -82,6 +91,19 @@ final case class RoomSettings(bots: Int, lives: Int, wins: Int, teams: Int):
 
 object RoomSettings:
   val Default: RoomSettings = RoomSettings(bots = 2, lives = 3, wins = 3, teams = 0)
+
+/** One line of the ranking list.
+  *
+  * @param points
+  *   the ranking, in points: a new player has 1000
+  * @param games
+  *   the games that counted for this player
+  */
+final case class Standing(name: String, points: Int, games: Int):
+  def official: Boolean = games >= Protocol.OfficialGames
+
+/** The ranking of a player before and after a game, in points. */
+final case class RankChange(name: String, before: Int, after: Int)
 
 /** A room, as the people outside see it. */
 final case class RoomSummary(code: String, players: Vector[String], playing: Boolean)
@@ -127,6 +149,17 @@ enum ClientMessage:
     */
   case Hello(protocol: Int, rules: Int, name: String, token: Long = 0)
 
+  /** First message, in the place of `Hello`, for a player with an account: the games count for the
+    * ranking.
+    *
+    * @param create
+    *   the account does not exist yet: the server makes it
+    */
+  case Login(protocol: Int, rules: Int, name: String, password: String, create: Boolean)
+
+  /** asks for the ranking list: `Standings` */
+  case AskStandings
+
   /** the client lost its way in the match: the server sends the match again */
   case Resync
 
@@ -158,6 +191,16 @@ enum ServerMessage:
     *   a secret of this client: see `ClientMessage.Hello`
     */
   case Welcome(protocol: Int, rules: Int, token: Long)
+
+  /** after `Welcome`, for a player with an account: the name as the account has it, and the ranking
+    */
+  case Signed(standing: Standing)
+
+  /** the ranking list: the official rankings first, the best first */
+  case Standings(list: Vector[Standing])
+
+  /** the match that just ended counted for the ranking of these players */
+  case Ranked(changes: Vector[RankChange])
 
   /** the server does not want this client: wrong version, full, and so on */
   case Refused(reason: String)

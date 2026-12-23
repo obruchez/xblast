@@ -97,21 +97,33 @@ object Codec:
         w.u8(8)
       case ClientMessage.Resync =>
         w.u8(9)
+      case ClientMessage.Login(protocol, rules, name, password, create) =>
+        w.u8(10)
+        w.i32(protocol)
+        w.i32(rules)
+        w.string(name)
+        w.string(password)
+        w.u8(if create then 1 else 0)
+      case ClientMessage.AskStandings =>
+        w.u8(11)
     w.result
 
   def decodeClient(bytes: Array[Byte]): Either[String, ClientMessage] =
     decode(bytes, Protocol.MaxClientMessage) { r =>
       r.u8() match
-        case 1 => ClientMessage.Hello(r.i32(), r.i32(), name(r), r.i64())
-        case 2 => ClientMessage.Input(r.u8())
-        case 3 => ClientMessage.Ping(r.i32())
-        case 4 => ClientMessage.Create
-        case 5 => ClientMessage.Enter(code(r))
-        case 6 => ClientMessage.Leave
-        case 7 => ClientMessage.Configure(readSettings(r))
-        case 8 => ClientMessage.Start
-        case 9 => ClientMessage.Resync
-        case _ => bad("unknown message")
+        case 1  => ClientMessage.Hello(r.i32(), r.i32(), name(r), r.i64())
+        case 2  => ClientMessage.Input(r.u8())
+        case 3  => ClientMessage.Ping(r.i32())
+        case 4  => ClientMessage.Create
+        case 5  => ClientMessage.Enter(code(r))
+        case 6  => ClientMessage.Leave
+        case 7  => ClientMessage.Configure(readSettings(r))
+        case 8  => ClientMessage.Start
+        case 9  => ClientMessage.Resync
+        case 10 =>
+          ClientMessage.Login(r.i32(), r.i32(), name(r), r.string(Protocol.MaxPassword), flag(r))
+        case 11 => ClientMessage.AskStandings
+        case _  => bad("unknown message")
     }
 
   private def name(r: Reader): String =
@@ -146,6 +158,19 @@ object Codec:
     settings
 
   // ---- server messages ----
+
+  // points and games are never negative, and never very large
+  private def count(r: Reader): Int =
+    val v = r.i32()
+    if v < 0 then bad("wrong number")
+    v
+
+  private def writeStanding(w: Writer, s: Standing): Unit =
+    w.string(s.name)
+    w.i32(s.points)
+    w.i32(s.games)
+
+  private def readStanding(r: Reader): Standing = Standing(name(r), count(r), count(r))
 
   private def writeSetup(w: Writer, s: MatchSetup): Unit =
     w.u8(s.players)
@@ -226,6 +251,22 @@ object Codec:
       case ServerMessage.ReplaySaved(id) =>
         w.u8(14)
         w.string(id)
+      case ServerMessage.Signed(standing) =>
+        w.u8(15)
+        writeStanding(w, standing)
+      case ServerMessage.Standings(list) =>
+        require(list.length <= Protocol.MaxStandings, "too many lines for a message")
+        w.u8(16)
+        w.u8(list.length)
+        list.foreach(writeStanding(w, _))
+      case ServerMessage.Ranked(changes) =>
+        require(changes.length <= Protocol.MaxPlayers, "too many players for a message")
+        w.u8(17)
+        w.u8(changes.length)
+        for change <- changes do
+          w.string(change.name)
+          w.i32(change.before)
+          w.i32(change.after)
       case ServerMessage.RoomState(code, players, watchers, settings, playing) =>
         w.u8(13)
         w.string(code)
@@ -277,6 +318,15 @@ object Codec:
           val id = r.string(Protocol.ReplayIdLength)
           if !Protocol.validReplayId(id) then bad("wrong replay")
           ServerMessage.ReplaySaved(id)
+        case 15 => ServerMessage.Signed(readStanding(r))
+        case 16 =>
+          val lines = r.u8()
+          if lines > Protocol.MaxStandings then bad("too many lines")
+          ServerMessage.Standings(Vector.fill(lines)(readStanding(r)))
+        case 17 =>
+          val players = r.u8()
+          if players > Protocol.MaxPlayers then bad("too many players")
+          ServerMessage.Ranked(Vector.fill(players)(RankChange(name(r), count(r), count(r))))
         case 13 =>
           ServerMessage.RoomState(
             code(r),

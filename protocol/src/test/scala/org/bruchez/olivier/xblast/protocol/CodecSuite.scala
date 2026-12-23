@@ -24,6 +24,10 @@ class CodecSuite extends munit.FunSuite:
       -1L
     ),
     ClientMessage.Resync,
+    ClientMessage.Login(1, 1, "Ann", "correct horse", true),
+    ClientMessage.Login(-1, 7, "\u00c9" * 16, "\u5bc6" * 64, false),
+    ClientMessage.Login(1, 1, "a", "", false),
+    ClientMessage.AskStandings,
     ClientMessage.Create,
     ClientMessage.Enter("ABC234"),
     ClientMessage.Leave,
@@ -58,6 +62,11 @@ class CodecSuite extends munit.FunSuite:
     ServerMessage.Pong(-1),
     ServerMessage.Failed("no such room"),
     ServerMessage.ReplaySaved("ABCDEFGH23"),
+    ServerMessage.Signed(Standing("Ann", 1024, 3)),
+    ServerMessage.Standings(Vector.empty),
+    ServerMessage.Standings(Vector.tabulate(50)(i => Standing(s"p$i", 2000 - i, i))),
+    ServerMessage.Ranked(Vector(RankChange("Ann", 1000, 1024), RankChange("Bob", 1000, 976))),
+    ServerMessage.Ranked(Vector.empty),
     ServerMessage.LobbyState(Vector.empty, Vector.empty),
     ServerMessage.LobbyState(
       Vector("Ann", "Bj\u00f6rn"),
@@ -109,7 +118,22 @@ class CodecSuite extends munit.FunSuite:
     assert(clientMessages.map(Codec.encode(_).length).max <= Protocol.MaxClientMessage)
     // a name that says that it is longer than the message
     assertEquals(client(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 65), Left("message too short"))
-    assertEquals(client(Seq.fill(65)(2)*), Left("message too large"))
+    assertEquals(
+      client(Seq.fill(Protocol.MaxClientMessage + 1)(2)*),
+      Left("message too large")
+    )
+    // a login: a password that is too long, a yes or no that is neither
+    val login = Seq(10, 0, 0, 0, 1, 0, 0, 0, 1, 1, 65)
+    assertEquals(
+      client((login ++ Seq(8) ++ Seq.fill(8)(120) ++ Seq(1))*),
+      Right(ClientMessage.Login(1, 1, "A", "xxxxxxxx", true))
+    )
+    assertEquals(client((login ++ Seq(65) ++ Seq.fill(65)(120) ++ Seq(1))*), Left("text too long"))
+    assertEquals(
+      client((login ++ Seq(8) ++ Seq.fill(8)(120) ++ Seq(2))*),
+      Left("not a yes or a no")
+    )
+    assertEquals(client((login ++ Seq(8) ++ Seq.fill(8)(120))*), Left("message too short"))
     // a name that is not a text (a broken UTF-8 sequence)
     assertEquals(
       client((Seq(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0xc3, 0x28) ++ Seq.fill(8)(0))*),
@@ -159,6 +183,11 @@ class CodecSuite extends munit.FunSuite:
     bytes(bytes.length - 1) = 2
     assertEquals(Codec.decodeServer(bytes), Left("wrong player"))
     assertEquals(server(4, 6), Left("wrong player"))
+    // a ranking list with too many lines, a ranking below zero, a name that is not one
+    assertEquals(server(16, 51), Left("too many lines"))
+    assertEquals(server(15, 1, 65, 255, 255, 255, 255, 0, 0, 0, 0), Left("wrong number"))
+    assertEquals(server(15, 1, 60, 0, 0, 0, 1, 0, 0, 0, 0), Left("wrong name"))
+    assertEquals(server(17, 7), Left("too many players"))
     // a replay whose name could be a path
     assertEquals(server((Seq(14, 10) ++ "../../etc/".map(_.toInt))*), Left("wrong replay"))
     // a room with seven players
@@ -187,7 +216,7 @@ class CodecSuite extends munit.FunSuite:
       val bytes = new Array[Byte](random.nextInt(40))
       random.nextBytes(bytes)
       // most random messages have an unknown tag: give half of them a real one
-      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(14)).toByte
+      if bytes.nonEmpty && random.nextBoolean() then bytes(0) = (1 + random.nextInt(17)).toByte
       Codec.decodeClient(bytes).foreach { m =>
         accepted += 1
         assertEquals(Codec.encode(m).toSeq, bytes.toSeq)

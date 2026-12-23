@@ -66,12 +66,19 @@ The settings of the server come from the environment: `XBLAST_HOST` (127.0.0.1),
 `XBLAST_PORT` (8787), `XBLAST_LEVELS` (the directory of the level files), `XBLAST_WEB` (a
 directory with the files of the browser client, to give them out too), `XBLAST_ORIGINS`
 (the sites whose pages may connect, with commas between them) and `XBLAST_REPLAYS` (a
-directory to keep the replays in).
+directory to keep the replays in) and `XBLAST_ACCOUNTS` (the database file of the accounts and
+the rankings).
 
 With `XBLAST_REPLAYS`, the server keeps the replay of each match that ended (the last 500).
 The room shows a link to watch the match again, with a pause, a speed, and a jump to any
 level. A replay is a small file: the keys of each frame, about 1 kilobyte for a short match.
 The page can also play a replay file from your computer.
+
+With `XBLAST_ACCOUNTS`, a player can make an account (a name and a password, nothing else).
+A match between two players with accounts or more counts for their ranking. The ranking is
+the ATP ranking of the XBlast players of the EPFL: everybody starts with 1000 points, the
+players of a match set their points in play, and the points are given out again in proportion
+to the levels won. Somebody who leaves a match before its end gets nothing from it.
 
 The replays of real matches in `replays/` are part of the tests: they must always be played
 the same way. To check replay files by hand:

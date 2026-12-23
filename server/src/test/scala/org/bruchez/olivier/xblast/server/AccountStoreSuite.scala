@@ -2,6 +2,8 @@ package org.bruchez.olivier.xblast.server
 
 import java.nio.file.{Files, Paths}
 
+import org.bruchez.olivier.xblast.protocol.RankChange
+
 class AccountStoreSuite extends munit.FunSuite:
 
   private val cheap = Passwords.Cost(64, 1)
