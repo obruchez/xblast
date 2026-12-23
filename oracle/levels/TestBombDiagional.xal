@@ -1,0 +1,74 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestBombDiagional
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=constrictWave
+
+[func]
+extra=farter
+key=farter
+
+[player]
+bombs=3
+range=2
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=farter
+reviveExtra=bfarter
+initVirus=reverse
+reviveVirus=healthy
+specialBombs=3
+
+[bombs]
+default=diagional
+special=mine
+hidden=farpyro2
+bombClick=snooker
+wallClick=contact
+playerClick=clockwise
+direction=left
+fuseTime=long
+haunt=slow
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=single
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=__X_qX__XX_XX__
+row01=_________XX____
+row02=__qr______X___X
+row03=_Xq___X_e____q_
+row04=_X__qX_qX_X__q_
+row05=_X_XqbXb_rqr_bX
+row06=qX__e_Xe_Xqsee_
+row07=X___r_s_Xrq__eX
+row08=r_qXX_XX_s____q
+row09=X_X_b_X_XXX__X_
+row10=________e_Xrb__
+row11=____X_____Xr___
+row12=____X_r_X_XXX__

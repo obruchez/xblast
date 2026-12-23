@@ -1,0 +1,74 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestBombParasol
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=savageCompound
+
+[func]
+extra=multiple
+key=specialBomb
+
+[player]
+bombs=1
+range=3
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick none
+reviveExtra=airpump
+initVirus=reverse2
+reviveVirus=mini
+specialBombs=30
+
+[bombs]
+default=parasol
+special=changedirectionathalf
+hidden=fungus
+bombClick=anticlockwise
+wallClick=clockwise
+playerClick=contact
+direction=stop
+fuseTime=short
+haunt=none
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=all
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=BBBBBBBBBBBBBBB
+row01=B___X_____XX__B
+row02=B_B_B_B_BXB_B_B
+row03=BX___X_q__Vq_rB
+row04=BXB_B_B_BXB_B_B
+row05=BXq_X_XX___X_XB
+row06=BXBsB_BXBbBXBXB
+row07=B_V___s__bXX_bB
+row08=BXBeBXBsB_B_BXB
+row09=BX___XXXq_XX_XB
+row10=B_BXBXB_BeBXB_B
+row11=B___s____Xse__B
+row12=BBBBBBBBBBBBBBB

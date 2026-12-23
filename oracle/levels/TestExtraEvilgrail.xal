@@ -1,0 +1,89 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraEvilgrail
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=istyCompound2F
+
+[scrambleDraw]
+time=0.2
+numBlocks=3
+pos000=1 7
+pos001=11 7
+pos002=11 7
+
+[scrambleDel]
+time=0.4
+numBlocks=4
+pos000=12 2
+pos001=11 5
+pos002=4 9
+pos003=9 3
+
+[func]
+extra=evilgrail
+key=jump
+
+[player]
+bombs=2
+range=9
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=airpump
+reviveExtra=cloak
+initVirus=malfunction
+reviveVirus=empty
+specialBombs=12
+
+[bombs]
+default=threebombs
+special=distance
+hidden=threebombs
+bombClick=clockwise
+wallClick=none
+playerClick=thru
+direction=down
+fuseTime=short
+haunt=none
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=double
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=BBBBBBBBBBBBBBB
+row01=B__r_X___X_X__B
+row02=B_BqBXB_BXB_B_B
+row03=BX___XrX_s__XbB
+row04=BXB_BbBXBXB_B_B
+row05=Bbb__Xq_b_r_s_B
+row06=B_BXB_BrB_B_BXB
+row07=BqrXXXX_s__sb_B
+row08=BeBXB_BXBXBXBXB
+row09=B_e_____sXvb_vB
+row10=B_BXBXB_B_BXB_B
+row11=B___Xq___Xqe__B
+row12=BBBBBBBBBBBBBBB

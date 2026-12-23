@@ -26,6 +26,10 @@ if [ ! -x "$BUILD/xblast-oracle" ] || [ -n "$(find "$REPO/oracle/src" "$REPO/ora
 fi
 
 # The game writes its configuration to $HOME: a directory that dies with the container.
+# It reads all its levels from one directory: the original levels and the test levels.
 docker run --rm -i -e HOME=/tmp/home \
-  -v "$BUILD:/build:ro" -v "$REPO/assets/levels:/data/level:ro" -v "$OUTDIR:/out" \
-  "$IMAGE" sh -c 'mkdir -p /tmp/home && /build/xblast-oracle 2>/out/oracle.log'
+  -v "$BUILD:/build:ro" -v "$REPO/assets/levels:/levels/original:ro" \
+  -v "$REPO/oracle/levels:/levels/test:ro" -v "$OUTDIR:/out" \
+  "$IMAGE" sh -c 'mkdir -p /tmp/home /data/level \
+    && cp /levels/original/*.xal /levels/test/*.xal /data/level/ \
+    && /build/xblast-oracle 2>/out/oracle.log'

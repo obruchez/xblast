@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes job lists for the oracle (one job per line, see oracle_main.c).
 
-    jobs.py sweep [--full]     every level, four games each (see sweep below)
+    jobs.py sweep [--full]     every level, five games each (see sweep below)
     jobs.py golden             the small set of full traces kept in the repository
 
 The seeds derive from the name of the level, so a list never changes by itself.
@@ -11,7 +11,8 @@ import sys
 import zlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LEVELS = os.path.join(REPO, "assets", "levels")
+# the 1188 original levels, and the test levels of testlevels.py
+LEVELS = [os.path.join(REPO, "assets", "levels"), os.path.join(REPO, "oracle", "levels")]
 
 # Levels of the golden set (see oracle/README.md).
 GOLDEN = [
@@ -22,7 +23,7 @@ GOLDEN = [
 
 
 def levels():
-    return sorted(f[:-4] for f in os.listdir(LEVELS) if f.endswith(".xal"))
+    return sorted(f[:-4] for d in LEVELS for f in os.listdir(d) if f.endswith(".xal"))
 
 
 def seed(name, salt):
@@ -45,6 +46,9 @@ def sweep(full):
         # walkers that only start to bomb when the level shrinks: the end of a level
         print(f"out=/out/{name}.w3.trace {common} seed={seed(name, 'w3')} players=3 lives=3 "
               f"input=random inputseed={seed(name, 'w3i')} bombpct=3 quiet=1500")
+        # five players, and the keys that are seldom used: suicide, abort, laola, loser
+        print(f"out=/out/{name}.k5.trace {common} seed={seed(name, 'k5')} players=5 lives=2 "
+              f"input=random inputseed={seed(name, 'k5i')} bombpct=4 specialpct=6 rare=15")
 
 
 def golden():

@@ -280,7 +280,7 @@ InputNext (void)
 
 static void
 RandomActions (int numPlayers, PlayerAction * pa, int gameTime, int dirPct, int bombPct,
-			   int specialPct, int quiet)
+			   int specialPct, int quiet, int rare)
 {
 	static const BMDirection dirs[9] = {
 		GoStop, GoUp, GoUp, GoLeft, GoLeft, GoDown, GoDown, GoRight, GoRight
@@ -296,6 +296,30 @@ RandomActions (int numPlayers, PlayerAction * pa, int gameTime, int dirPct, int 
 		}
 		if ((int)(InputNext () % 100) < specialPct && gameTime >= quiet) {
 			pa[i].special = XBTrue;
+		}
+		/* the keys that are seldom used, "rare" times out of 10000 */
+		if (rare > 0 && (int)(InputNext () % 10000) < rare) {
+			switch (InputNext () % 10) {
+			case 0:
+				/* the byte of a suicide has no room for a direction */
+				pa[i].suicide = XBTrue;
+				pa[i].dir = GoDefault;
+				break;
+			case 1:
+			case 2:
+				pa[i].laola = XBTrue;
+				break;
+			case 3:
+			case 4:
+				pa[i].looser = XBTrue;
+				break;
+			case 5:
+				pa[i].abort = ABORT_CANCEL;
+				break;
+			default:
+				pa[i].abort = ABORT_TRUE;
+				break;
+			}
 		}
 	}
 }
@@ -320,6 +344,7 @@ typedef struct
 	int bombpct;
 	int specialpct;
 	int quiet;
+	int rare;
 } Job;
 
 static void
@@ -387,6 +412,9 @@ ParseJob (char *line, Job * job)
 		}
 		else if (0 == strcmp (tok, "quiet")) {
 			job->quiet = atoi (eq);
+		}
+		else if (0 == strcmp (tok, "rare")) {
+			job->rare = atoi (eq);
 		}
 	}
 }
@@ -497,6 +525,11 @@ RunJob (const Job * job)
 						  TRACE_VERSION, job->level, job->seed, job->players, job->lives,
 						  job->teams, job->randompos, job->input, job->inputseed, job->full,
 						  job->dirpct, job->bombpct, job->specialpct, job->quiet, configSchema, schema);
+	/* written only when used, so that the traces made before this option do not change */
+	if (job->rare > 0) {
+		headerLen += snprintf (header + headerLen, sizeof (header) - headerLen, "rare=%d\n",
+							   job->rare);
+	}
 	fp = fopen (job->out, "wb");
 	if (NULL == fp) {
 		printf ("ERR open-out level=%s out=%s\n", job->level, job->out);
@@ -526,7 +559,7 @@ RunJob (const Job * job)
 		GameTurn (gameTime, job->players, &numActive);
 		if (randomInput) {
 			RandomActions (job->players, action, gameTime, job->dirpct, job->bombpct,
-						   job->specialpct, job->quiet);
+						   job->specialpct, job->quiet, job->rare);
 		}
 		PutU8 (fp, 'F');
 		PutU32 (fp, (uint32_t) gameTime);
@@ -605,6 +638,8 @@ main (int argc, char *argv[])
 			signal (SIGBUS, CrashHandler);
 			signal (SIGFPE, CrashHandler);
 			signal (SIGABRT, CrashHandler);
+			/* a game takes a fraction of a second; one that takes 30 seconds will not end */
+			alarm (30);
 			fprintf (stderr, "oracle: job level=%s out=%s\n", job.level, job.out);
 			RunJob (&job);
 			fflush (stdout);
@@ -613,8 +648,13 @@ main (int argc, char *argv[])
 		if (waitpid (pid, &status, 0) < 0 || !WIFEXITED (status) || WEXITSTATUS (status) != 0) {
 			/* the trace of a crashed job is incomplete: remove it */
 			remove (job.out);
-			printf ("CRASH level=%s out=%s status=%d\n", job.level, job.out,
-					WIFEXITED (status) ? WEXITSTATUS (status) : -1);
+			if (WIFSIGNALED (status) && WTERMSIG (status) == SIGALRM) {
+				printf ("HANG level=%s out=%s\n", job.level, job.out);
+			}
+			else {
+				printf ("CRASH level=%s out=%s status=%d\n", job.level, job.out,
+						WIFEXITED (status) ? WEXITSTATUS (status) : -1);
+			}
 		}
 		fflush (stdout);
 	}

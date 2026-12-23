@@ -1,0 +1,93 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraMayhem
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=spiral5
+
+[scrambleDraw]
+time=0.2
+numBlocks=5
+pos000=10 2
+pos001=4 4
+pos002=5 2
+pos003=3 4
+pos004=3 5
+
+[scrambleDel]
+time=0.4
+numBlocks=5
+pos000=4 7
+pos001=11 2
+pos002=13 5
+pos003=9 8
+pos004=11 11
+
+[func]
+extra=mayhem
+key=choicebombtype
+
+[player]
+bombs=5
+range=9
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=rc
+reviveExtra=none
+initVirus=malfunction
+reviveVirus=empty
+specialBombs=12
+
+[bombs]
+default=pyro
+special=psycho
+hidden=random
+bombClick=initial
+wallClick=anticlockwise
+playerClick=initial
+direction=right
+fuseTime=short
+haunt=none
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=double
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+slowMotionBurst=4
+row00=BBBBBBBBBBBBBBB
+row01=B__X_X___rX___B
+row02=B_B_BXB_BbB_B_B
+row03=BqXeXXX__X__X_B
+row04=B_B_B_BqB_BqBeB
+row05=BR__qXqXXXXeX_B
+row06=B_BXB_BbBXBeB_B
+row07=B_X____qq___qXB
+row08=BXB_B_BsBsBXB_B
+row09=B______r_____XB
+row10=B_BsBXB_BbB_B_B
+row11=B__q_____X____B
+row12=BBBBBBBBBBBBBBB

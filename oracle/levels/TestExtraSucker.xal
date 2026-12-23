@@ -1,0 +1,75 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraSucker
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=horizontal
+
+[func]
+extra=sucker
+key=air
+
+[player]
+bombs=5
+range=3
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick frogger
+reviveExtra=daleif
+initVirus=reverse2
+reviveVirus=mini
+specialBombs=30
+
+[bombs]
+default=row
+special=psycho
+hidden=mine
+bombClick=rebound
+wallClick=randomdir
+playerClick=rebound
+direction=right
+fuseTime=short
+haunt=none
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=all
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+slowMotionBurst=4
+row00=BBBBBBBBBBBBBBB
+row01=B___b____XX___B
+row02=B_BXBrB_B_BXB_B
+row03=B__X_____X__X_B
+row04=B_BXBqB_BXBVB_B
+row05=BX_bqV__e_X___B
+row06=BXB_B_BbB_B_B_B
+row07=Be_X_q__r___R_B
+row08=B_BbBXB_B_BeBeB
+row09=B_q_s_qX_XbX_rB
+row10=B_BXBXB_B_BrB_B
+row11=B__e_____X____B
+row12=BBBBBBBBBBBBBBB

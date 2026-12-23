@@ -1,0 +1,86 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraRc
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=compound
+
+[scrambleDel]
+time=0.4
+numBlocks=5
+pos000=13 4
+pos001=5 6
+pos002=1 5
+pos003=2 6
+pos004=7 7
+
+[func]
+extra=rc
+key=rc
+
+[player]
+bombs=5
+range=6
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick teleport
+reviveExtra=snipe
+initVirus=slow
+reviveVirus=invisible
+specialBombs=255
+
+[bombs]
+default=grenade
+special=psycho
+hidden=firecracker
+bombClick=split
+wallClick=randomdir
+playerClick=split
+direction=right
+fuseTime=long
+haunt=fast
+nastyGentle=2
+nastyRange=1
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=get
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+slowMotionBurst=3
+row00=X_s_X____XXe__s
+row01=_____q____X____
+row02=__X_q_____qXX_X
+row03=_____eb_r_Xq___
+row04=X__XsX___X__bX_
+row05=XXX_XXrXXX_____
+row06=___X___X__e_Xs_
+row07=q___q_X__qX_X__
+row08=_b_____X__XX_XX
+row09=bqXX_X_s_X__Xq_
+row10=s__b_X___X_X__s
+row11=___XX____r_____
+row12=X_q_Xqq__b_bX__

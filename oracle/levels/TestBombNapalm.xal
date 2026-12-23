@@ -1,0 +1,77 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestBombNapalm
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=move
+
+[func]
+extra=life
+key=specialBomb
+
+[player]
+bombs=2
+range=6
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick stop
+reviveExtra=jump
+initVirus=invisible
+reviveVirus=slow
+specialBombs=30
+
+[bombs]
+default=napalm
+special=distance
+hidden=normal
+bombClick=rebound
+wallClick=thru
+playerClick=none
+direction=down
+fuseTime=long
+haunt=none
+nastyGentle=2
+nastyRange=1
+nastyCeil=1
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=get
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=___XXXe_q_X____
+row01=____XX_________
+row02=__q__b___XXeX__
+row03=__s___q___X__q_
+row04=X_e_X_X__rXr_X_
+row05=X_XeXXX_Xe_XX_X
+row06=s__s_____XX_bb_
+row07=_X_s_X__XqX____
+row08=_XX______X__XXX
+row09=X_X_XX_esXqq_sX
+row10=e_Xq_XX_X_XXs_X
+row11=_____X___b_____
+row12=b________bqXq_X

@@ -40,7 +40,7 @@ left and no explosion is running. `LevelResult` then gives the winning team.
 
 ```sh
 python3 oracle/jobs.py golden | oracle/run.sh /tmp/golden   # the 32 traces of oracle/golden
-oracle/sweep.sh /tmp/sweep                                  # 4752 games, compared with sweep.sums
+oracle/sweep.sh /tmp/sweep                                  # 6450 games, compared with sweep.sums
 XBLAST_SWEEP_DIR=/tmp/sweep sbt fidelity/test               # replays these games in Scala
 python3 oracle/trace.py info oracle/golden/Blitz.r4.trace.gz
 python3 oracle/trace.py config oracle/golden/Blitz.r4.trace.gz   # what the level file says
@@ -67,6 +67,7 @@ One job per line, as `key=value` pairs:
 | `inputseed` | 1 | seed of the inputs (not the seed of the game) |
 | `dirpct`, `bombpct`, `specialpct` | 12, 6, 3 | random inputs: chance per frame, in percent |
 | `quiet` | 0 | random inputs: no bomb and no special key before this frame |
+| `rare` | 0 | random inputs: chance per frame, out of 10000, of a key that is seldom used (suicide, laola, loser, abort, cancel the abort) |
 | `maxframes` | 2888 | stop earlier |
 | `full` | 0 | 1: write the whole state of every frame, 0: only its hash |
 
@@ -151,13 +152,40 @@ draw again: the display decided how long the explosion lasted.
 
 So the oracle gives these tables a fixed place: `maze`, then `extra` right after it (as in
 the first build), with 1024 zeros before and after; zeros around `explMaze` and `oldExplMaze`;
-1024 empty entries around `bombMaze`. `w_map.c` and `w_bomb.c` do it with three `#define`,
+1024 empty entries around `bombMaze`. `w_map.c` and `w_bomb.c` do it with a few `#define`,
 and `build.sh` gives them `map.c` and `bomb.c` without their `#include` line. No other line
 of the original changes.
 
-In the 4752 games of the sweep, this changed one game without bots (`FullPowerRingOFire.t6`:
-341 frames in place of 394). It also made the bots crash in two more games: they share
-their memory with `bomb.c`.
+Two more tables get the same treatment, because the test levels (see below) showed that the
+game can write outside them:
+
+- the flags that say which squares to draw again (`redrawMaze`, `redrawStat`): a flame that
+  leaves the map at the bottom sets a flag far after the end of the table;
+- the table of 13 rows that `CheckDistribExpl` receives: a bomb that jumped out of the map
+  has a row outside it. The oracle calls the original function with a copy of the table.
+
+On the 1188 original levels, all this changed one game without bots out of 3564
+(`FullPowerRingOFire.t6`: 341 frames in place of 394). It also made the bots crash in two
+more games: they share their memory with `bomb.c`.
+
+## Test levels
+
+The original levels do not use every rule: no level has the bombs `row`, `column` and
+`psycho` or the shrink types `circle`, `horizontal`, `move`, `outwardExtra` and `spiral5`,
+and very few have a map without walls around it. `testlevels.py` writes 102 levels to
+`oracle/levels/`: one per bomb type, one per special extra and one per shrink type, on
+three kinds of maps, with every value of every other option used in turn. The sweep plays
+them like the original levels.
+
+These levels found four ways to stop the original. The test levels now avoid the first
+three, and the Scala code does something simple in their place:
+
+| What | The original | The Scala code |
+|---|---|---|
+| bomb type `snipe` (one original level has it as special bomb) | calls a function after the end of the table of the bomb types: crash | the bomb is a normal bomb |
+| bomb `row` or `column` that no player dropped (hidden bomb, or made by another bomb) | reads the direction of a player who does not exist: crash | the bomb is a normal bomb |
+| extra `speed2`, when the level puts a new extra on the map each time a player takes one, and the only free square is under the player | each step gives one more step: the game freezes until a counter overflows, after two billion steps | 1000 steps per frame at most |
+| a player who walks out of a map that has no wall around it (one game of the test levels, `TestExtraJunkie.t6`) | the number of the picture of the player can be negative, and the display code reads it as a very big number: crash | no display code here: the game goes on. No reference for this game after the crash |
 
 ## What we learned
 
@@ -167,7 +195,8 @@ their memory with `bomb.c`.
   their own memory. A trace records the actions they chose, and this is enough to replay it.
 - **The bots of the original can crash**: `TryItAndSee`, `TitleBombenhagel` and
   `emperorofmouls` with four bots stop with a segmentation fault in `calc_laby_perf`
-  (`bot.c`). The game logic itself never crashed in the 4752 games of the sweep.
+  (`bot.c`), and so do the bots on about ten test levels. On the original levels, the game
+  logic itself never crashed.
 - No level refused a game with 2, 3, 4 or 6 players (the numbers used by the sweep).
 - **The start of a level has a few surprises**, all kept by the Scala code:
   - the tables that turn a word of a level file into a number are searched from the top,
@@ -202,12 +231,16 @@ their memory with `bomb.c`.
   special keys and bomb types as possible. Each level has a game of 4 players with random
   inputs and a game of 3 "walkers" who only start to bomb when the level shrinks.
 - `sweep.sums`: frames, winning team, final hash, hash of the level configuration and hash
-  of the state before the first frame, for four games on each of the 1188 levels (4749
-  results and the three crashes above).
+  of the state before the first frame, for five games on each of the 1188 original levels
+  and of the 102 test levels: two players with random inputs (`r2`), four bots (`b4`), six
+  players in three teams (`t6`), three walkers (`w3`) and five players who also use the
+  rare keys (`k5`). 6435 results and 15 crashes: 14 games with bots, and the game of the
+  test levels that stops in the display code.
 
 ## Limits
 
 - One level per job: what stays from one level to the next (victories, players out of the
   game) is not covered.
-- The inputs never use pause, abort, suicide, laola or loser.
+- The inputs never use pause.
+- A job stops after 30 seconds (`HANG` in the results): the original can freeze.
 - All players use the default turn step of the keyboard.

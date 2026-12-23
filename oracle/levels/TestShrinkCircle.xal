@@ -1,0 +1,74 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestShrinkCircle
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=circle
+
+[func]
+extra=revive
+key=jump
+
+[player]
+bombs=1
+range=4
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=snipe
+reviveExtra=electrify
+initVirus=empty
+reviveVirus=malfunction
+specialBombs=3
+
+[bombs]
+default=row
+special=changedirectionathalf
+hidden=psycho
+bombClick=randomdir
+wallClick=rebound
+playerClick=snooker
+direction=stop
+fuseTime=normal
+haunt=slow
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=special
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=BBBBBBBBBBBBBBB
+row01=B___eq____XX__B
+row02=B_B_B_B_BsBqB_B
+row03=B____X_sqsX_X_B
+row04=BXB_B_B_B_B_BrB
+row05=B_XXqX_q_XX_XsB
+row06=BXB_B_BbB_BqB_B
+row07=BXeX__X__b___XB
+row08=BXBXBXB_B_BXBXB
+row09=BqXX_X_XX____XB
+row10=B_B_BXB_B_BbB_B
+row11=B__rbq____XX__B
+row12=BBBBBBBBBBBBBBB

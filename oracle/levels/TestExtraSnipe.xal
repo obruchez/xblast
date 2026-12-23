@@ -1,0 +1,90 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraSnipe
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=compoundF
+
+[scrambleDraw]
+time=0.2
+numBlocks=5
+pos000=5 8
+pos001=7 8
+pos002=10 1
+pos003=5 2
+pos004=13 2
+
+[scrambleDel]
+time=0.4
+numBlocks=3
+pos000=11 11
+pos001=3 1
+pos002=13 1
+
+[func]
+extra=snipe
+key=snipe
+
+[player]
+bombs=2
+range=2
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=airpump
+reviveExtra=cloak
+initVirus=healthy
+reviveVirus=reverse
+specialBombs=12
+
+[bombs]
+default=row
+special=distance
+hidden=distance
+bombClick=clockwise
+wallClick=none
+playerClick=thru
+direction=down
+fuseTime=long
+haunt=none
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=single
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=X_be_s___XX____
+row01=____eX____q____
+row02=b__XXXX__X_____
+row03=X__sX____X__XXX
+row04=______Xs_rX_q__
+row05=_XrX___XXXXXqX_
+row06=__X__sXX__XXs__
+row07=X_______r___XXX
+row08=__X_r_XXX_X___r
+row09=__X___e_Xe_____
+row10=____r_s_r__sX__
+row11=___XXX_____b___
+row12=X_qbX_X__XX_X__

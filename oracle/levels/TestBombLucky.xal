@@ -1,0 +1,81 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestBombLucky
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=istySpiral
+
+[scrambleDel]
+time=0.4
+numBlocks=3
+pos000=11 5
+pos001=12 8
+pos002=13 1
+
+[func]
+extra=junkie
+key=specialBomb
+
+[player]
+bombs=8
+range=3
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick revive
+reviveExtra=choicebombtype
+initVirus=bomb
+reviveVirus=healthy
+specialBombs=255
+
+[bombs]
+default=lucky
+special=scissor
+hidden=napalm
+bombClick=none
+wallClick=initial
+playerClick=anticlockwise
+direction=up
+fuseTime=short
+haunt=fast
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=all
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=BBBBBBBBBBBBBBB
+row01=B__XXX___s____B
+row02=B_BXB_B_B_BeB_B
+row03=Be_XqbXXXb__e_B
+row04=B_BXBXB_B_B_BXB
+row05=BXX_XXX__X_BXXB
+row06=BVBeB_B_B_BXBsB
+row07=B____XrqXXX__XB
+row08=BqBXB_B_BXBVB_B
+row09=B_bq_____X__sXB
+row10=B_BXB_B_BeB_B_B
+row11=B_____________B
+row12=BBBBBBBBBBBBBBB

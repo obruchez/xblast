@@ -5,8 +5,30 @@
    player who walks out of the map on the left comes back on the right, one square after
    the last column, and can drop a bomb there. The text of bomb.c is not modified. */
 #define bombMaze (*Oracle_bombMaze)
+/* CheckDistribExpl uses the row of each bomb as an index in a table of 13 rows. A bomb that
+   jumped out of the map has a row outside this table. The function of the original gets
+   another name, and the one below gives it a copy of the table with zeros around it. */
+#define CheckDistribExpl Oracle_OriginalCheckDistribExpl
 #include "bomb_body.c"
+#undef CheckDistribExpl
 #include "oracle.h"
+
+int
+CheckDistribExpl (unsigned *distExtra, int freeBlocks)
+{
+	static struct
+	{
+		unsigned before[ORACLE_GUARD];
+		unsigned table[MAZE_H];
+		unsigned after[ORACLE_GUARD];
+	} memory;
+
+	memset (&memory, 0, sizeof (memory));
+	memcpy (memory.table, distExtra, sizeof (memory.table));
+	freeBlocks = Oracle_OriginalCheckDistribExpl (memory.table, freeBlocks);
+	memcpy (distExtra, memory.table, sizeof (memory.table));
+	return freeBlocks;
+}
 
 static struct
 {

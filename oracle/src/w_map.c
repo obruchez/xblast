@@ -8,6 +8,11 @@
    the explosions get zeros around them too. The text of map.c is not modified. */
 #define maze (*Oracle_maze)
 #define extra (*Oracle_extra)
+/* The flags that say which squares to draw again are written without a check too
+   (MarkMazeTile): a flame that leaves the map at the bottom sets a flag far after the end
+   of "redrawStat". They get zeros around them, so that they never touch the game. */
+#define redrawMaze (*Oracle_redrawMaze)
+#define redrawStat (*Oracle_redrawStat)
 /* map.c without its #include line (made by build.sh): the headers must come before the
    two names above change */
 #include "map_body.c"
@@ -30,9 +35,19 @@ static struct
 	col after[ORACLE_GUARD];
 } explMemory;
 
+static struct
+{
+	unsigned before[ORACLE_GUARD];
+	unsigned mazeFlags[MAZE_H];
+	unsigned statFlags[STAT_H + 1];
+	unsigned after[ORACLE_GUARD];
+} redrawMemory;
+
 void
 Oracle_InitMapMemory (void)
 {
+	Oracle_redrawMaze = &redrawMemory.mazeFlags;
+	Oracle_redrawStat = &redrawMemory.statFlags;
 	Oracle_maze = &mapMemory.mazeTable;
 	Oracle_extra = &mapMemory.extraTable;
 	explMaze = explMemory.first;

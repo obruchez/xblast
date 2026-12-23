@@ -1,0 +1,74 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraMultiple
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=spiralPlus
+
+[func]
+extra=multiple
+key=electrify
+
+[player]
+bombs=1
+range=2
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=snipe
+reviveExtra=electrify
+initVirus=reverse
+reviveVirus=healthy
+specialBombs=3
+
+[bombs]
+default=threebombs
+special=changedirectionathalf
+hidden=fungus
+bombClick=randomdir
+wallClick=rebound
+playerClick=snooker
+direction=stop
+fuseTime=long
+haunt=slow
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=single
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=__Xq__X__rbXs__
+row01=_____X____XX___
+row02=__b_XsX__b__X_X
+row03=___X__seX__eq_q
+row04=_q_qX__X__XXXXX
+row05=___es_X__X__X_X
+row06=___rb___Xb_s_X_
+row07=X_X_XXXsXbq_s_X
+row08=XXq__X______q__
+row09=X_XsXbX_q___XX_
+row10=s___X_r_bX_____
+row11=___e___________
+row12=__X_____X_bb___

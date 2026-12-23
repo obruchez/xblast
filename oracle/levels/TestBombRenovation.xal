@@ -1,0 +1,82 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestBombRenovation
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=spiralLego
+
+[scrambleDel]
+time=0.4
+numBlocks=4
+pos000=3 5
+pos001=12 6
+pos002=4 6
+pos003=5 6
+
+[func]
+extra=snipe
+key=specialBomb
+
+[player]
+bombs=2
+range=3
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick electrify
+reviveExtra=through
+initVirus=bomb
+reviveVirus=healthy
+specialBombs=255
+
+[bombs]
+default=renovation
+special=distance
+hidden=distance
+bombClick=rebound
+wallClick=thru
+playerClick=none
+direction=down
+fuseTime=short
+haunt=fast
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=all
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=BBBBBBBBBBBBBBB
+row01=B___X____X_e__B
+row02=B_BXBXB_BeBXB_B
+row03=BX_X_BX____X__B
+row04=BvB_B_BXB_B_BXB
+row05=B___X_XXXX_Xr_B
+row06=BXBXBsB_B_BXBrB
+row07=B___XX___X___vB
+row08=B_B_B_B_B_B_B_B
+row09=B___X___X____XB
+row10=B_BXB_B_B_BXB_B
+row11=B__R_____Xs___B
+row12=BBBBBBBBBBBBBBB

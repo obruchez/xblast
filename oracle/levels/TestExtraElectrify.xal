@@ -1,0 +1,77 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestExtraElectrify
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=horizontal
+
+[func]
+extra=electrify
+key=electrify
+
+[player]
+bombs=1
+range=6
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick none
+reviveExtra=airpump
+initVirus=invisible
+reviveVirus=slow
+specialBombs=30
+
+[bombs]
+default=row
+special=changedirectionathalf
+hidden=psycho
+bombClick=anticlockwise
+wallClick=clockwise
+playerClick=contact
+direction=stop
+fuseTime=long
+haunt=none
+nastyGentle=2
+nastyRange=1
+nastyCeil=1
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=get
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=X_q__sX_XqX___X
+row01=___X_____X_X___
+row02=r_r__Xb_b__eq_X
+row03=_X_______X_qb__
+row04=_s_XXX___qX_X_X
+row05=_XX__X_bqXX_XXX
+row06=___b__q____XeX_
+row07=X_sXX_XqX__e___
+row08=X_Xr_s_XX__X__q
+row09=e_q_q__XX_b_X__
+row10=__bXqXX_r___r__
+row11=____r____X_X___
+row12=__sX_X__q__rr_X

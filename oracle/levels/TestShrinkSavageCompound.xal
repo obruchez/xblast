@@ -1,0 +1,82 @@
+; XBlast TNT test level, written by oracle/testlevels.py
+
+[info]
+name=TestShrinkSavageCompound
+author=oracle/testlevels.py
+hint=A level to test the rules
+gameMode=R23456STDL
+
+[shrink]
+type=savageCompound
+
+[scrambleDel]
+time=0.4
+numBlocks=2
+pos000=9 11
+pos001=11 10
+
+[func]
+extra=choicebombtype
+key=choicebombtype
+
+[player]
+bombs=8
+range=6
+pos1=1 1
+pos2=13 11
+pos3=13 1
+pos4=1 11
+pos5=7 1
+pos6=7 11
+initExtra=kick revive
+reviveExtra=choicebombtype
+initVirus=slow
+reviveVirus=invisible
+specialBombs=255
+
+[bombs]
+default=nuclear
+special=scissor
+hidden=protectbombs
+bombClick=none
+wallClick=initial
+playerClick=anticlockwise
+direction=up
+fuseTime=long
+haunt=fast
+nastyGentle=2
+nastyRange=1
+
+[graphics]
+block00=chess_floor		#000000 #000000 #000000
+block01=chess_floor		#000000 #000000 #000000
+block02=chess_sphere		#FF0000 #FF4500 #2E8B57
+block03=chess_sphere		#008000 #FF4500 #2E8B57
+block04=chess_sphere		#0000FF #000000 #FFD700
+block05=chess_sphere_O		#0000FF #000000 #FFD700
+block06=bomb
+block07=range
+block08=trap
+block09=bomb
+block10=chess_sphere		#FFFF00 #000000 #FFD700
+
+[map]
+extraDistribution=get
+probBomb=10
+probRange=10
+probVirus=10
+probSpecial=24
+probHidden=6
+row00=s_XX__b__X_Xe__
+row01=___X_______q___
+row02=________XXX____
+row03=X___sqXXX___XbX
+row04=X__X_bqXX__XeX_
+row05=X_______XXXXeqe
+row06=_____sX__X_s__q
+row07=__eqsX__s____qr
+row08=_XXX_XX__XX____
+row09=____r_s_X_X_XXr
+row10=__X__XX___rX__X
+row11=___qrq____XX___
+row12=___r__s_X_e_r__
