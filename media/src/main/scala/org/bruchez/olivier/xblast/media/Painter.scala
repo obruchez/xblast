@@ -110,6 +110,30 @@ object PlayerLook:
 
   val TeamColors: Vector[Int] = Vector(Red, Green, Blue)
 
+  /** The shapes of the original, the default one first: each has its files in `image/sprite`. */
+  val Shapes: Vector[String] = Vector(
+    "normal",
+    "cowboy",
+    "fat",
+    "felix",
+    "girl",
+    "golem",
+    "iceman",
+    "insect",
+    "jedi",
+    "kenny",
+    "mecha",
+    "ping",
+    "punk",
+    "skull",
+    "sticky",
+    "tall",
+    "tutorial",
+    "wuschel",
+    "wusel",
+    "xmas"
+  )
+
   /** The six default players of the original (cfg_player.c). */
   val defaults: Vector[PlayerLook] = Vector(
     PlayerLook("normal", Vector(Turquoise, LightSalmon, White, Gray75, Gray25, RoyalBlue, White)),

@@ -44,3 +44,17 @@ class MediaFilesSuite extends munit.FunSuite:
     assertEquals(files -- listed, Set.empty[String])
     assertEquals(listed -- files, Set.empty[String])
   }
+
+  test("the shapes of the players: those that have all their files") {
+    val stream = Files.list(Paths.get("assets", "image", "sprite"))
+    val names =
+      try stream.iterator.asScala.map(_.getFileName.toString).toVector
+      finally stream.close()
+    // 31 pictures per shape, each with its mask
+    val complete = names
+      .filter(_.contains("_"))
+      .groupBy(_.takeWhile(_ != '_'))
+      .collect { case (shape, files) if files.length == 62 => shape }
+      .toSet
+    assertEquals(org.bruchez.olivier.xblast.media.PlayerLook.Shapes.toSet, complete)
+  }
