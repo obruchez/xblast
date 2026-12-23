@@ -238,6 +238,10 @@ final class Display(val names: Vector[String]):
   private[sim] def play(sound: Int, position: Int): Unit =
     soundList += SoundEvent(play = true, sound, position)
 
+  /** SND_Stop (STOP_ALL_SOUNDS): a "stop" of the sound 0 stops them all */
+  private[sim] def stopSounds(): Unit =
+    soundList += SoundEvent(play = false, Display.StopAllSounds, 0)
+
   // ---- the squares of the map ----
 
   private val blocks = Array.fill(MazeW * MazeH)(Nothing)
@@ -498,6 +502,9 @@ object Display:
   val Explosion = 256
 
   // the status bar: 20 tiles of 48 by 48 pixels, then a line of 60 leds
+  /** the sound number that means "all the sounds" in a stop */
+  val StopAllSounds = 0
+
   val StatW = 20
   val StatH = 2
   val StatWidth = 6 * BaseX

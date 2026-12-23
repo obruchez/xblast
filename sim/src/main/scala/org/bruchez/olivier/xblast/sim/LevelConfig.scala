@@ -56,6 +56,9 @@ final case class LevelConfig(
     rows: Vector[String],
     /** the name of the level, as the status bar shows it */
     name: String = "",
+    /** [info] author and hint, for the screen before the level */
+    author: String = "",
+    hint: String = "",
     /** [graphics]: the picture of each of the 11 kinds of block */
     blocks: Vector[BlockPicture] = Vector.empty
 ):
@@ -459,6 +462,8 @@ object LevelConfig:
         startPositions = startPositions,
         playersAllowed = playersAllowed,
         name = info.string("name").getOrElse(""),
+        author = info.string("author").getOrElse(""),
+        hint = info.string("hint").getOrElse(""),
         blocks = blocks,
         shrinkType = shrink.convert("type", shrinkTable).getOrElse(ShrinkType.Void),
         scrambleDraw = scrambleDraw,

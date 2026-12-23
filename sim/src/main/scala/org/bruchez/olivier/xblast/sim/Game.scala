@@ -172,8 +172,62 @@ final class Game(
     then
       if store then players.foreach(ps => if ps.team == lastTeam then ps.victories += 1)
       // with several winners of one team, the original draws who says the winning message
-      if numWinners != 1 then rng.number(numWinners)
+      val alive = players.indices.filter(players(_).lives > 0)
+      val speaker = if numWinners != 1 then alive(rng.number(numWinners)) else alive.head
+      resultMessage = s"${display.names(speaker)} wins"
+    else if gameTime >= GameTime - 1 then resultMessage = "Out of Time"
+    else if lastTeam == PlayerConst.TeamNoWinner then resultMessage = "Draw Game"
+    else resultMessage = "Local async"
     lastTeam
+
+  /** The message of the last `result` or `storeResult`: who wins, "Draw Game" or "Out of Time".
+    * (The players of the original can have their own winning message; not here yet.)
+    */
+  var resultMessage: String = ""
+
+  // ---- after the level (intro.c). The oracle does not play this part: it is not checked
+  // against the original ----
+
+  private var winnerSprites = Vector.empty[Sprite]
+  private var winnerCount = 0
+
+  /** LevelIntro: shows the map of the level and the players where they start, before the first
+    * frame. Without it, the screen still shows the level played before.
+    */
+  def levelIntro(): Unit =
+    players.foreach { ps =>
+      val sprite = display.playerSprites(ps.index)
+      display.move(sprite, ps.x, ps.y)
+      sprite.mode = if ps.inActive != 0 then Sprite.Unmapped else Sprite.Mapped
+      sprite.anime = Anime.StopDown
+    }
+    display.drawMap(map)
+
+  /** LevelEnd: shows the message of the result, plays the sound of the victory, and chooses who
+    * jumps: all the players of the winning team. To call after `storeResult`, with the team that it
+    * gave.
+    */
+  def levelEnd(lastTeam: Int): Unit =
+    // the players get their own colours back
+    players.foreach(ps => display.playerSprites(ps.index).index = ps.index)
+    winnerCount = 0
+    winnerSprites =
+      players.toVector.filter(_.team == lastTeam).map(ps => display.playerSprites(ps.index))
+    display.clearSounds()
+    display.setMessage(resultMessage, perm = true)
+    display.stopSounds()
+    display.play(Sound.Won, Sound.MiddlePosition)
+
+  /** LevelAnimateWinner: one frame of the jump of the winners. To call for each frame after
+    * `levelEnd`, until the players go on.
+    */
+  def animateWinner(): Unit =
+    display.clearSounds()
+    winnerSprites.foreach { sprite =>
+      sprite.mode = Sprite.Mapped
+      sprite.anime = Game.WinnerAnime(winnerCount)
+    }
+    winnerCount = (winnerCount + 1) % Game.WinnerAnime.length
 
   /** GameTurn */
   private def turn(): Unit =
@@ -456,3 +510,17 @@ final class Game(
     level.scrambleDel.rows.foreach(out.put)
     bombs.dump(out)
     out
+
+object Game:
+
+  /** winnerAnime of introdat.c */
+  val WinnerAnime: Vector[Int] = Vector(
+    Anime.StopDown,
+    Anime.Winner3,
+    Anime.Winner2,
+    Anime.Winner,
+    Anime.Winner,
+    Anime.Winner2,
+    Anime.Winner3,
+    Anime.StopDown
+  )
