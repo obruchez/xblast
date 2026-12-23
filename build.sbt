@@ -33,6 +33,7 @@ lazy val sim = crossProject(JVMPlatform, JSPlatform)
 lazy val media = crossProject(JVMPlatform, JSPlatform)
   .crossType(CrossType.Pure)
   .in(file("media"))
+  .dependsOn(sim)
   .settings(commonSettings)
   .settings(
     name := "xblast-media",

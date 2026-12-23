@@ -509,14 +509,47 @@ GUI_InitExplosionBlocks (void)
 {
 }
 
+/* the pictures that the level asks for its blocks: part of the configuration */
+static struct
+{
+	char name[64];
+	int fg, bg, add;
+} sceneTile[MAX_BLOCK];
+
 void
 GUI_LoadBlockRgb (int id, const char *name)
 {
+	GUI_LoadBlockCch (id, name, COLOR_INVALID, COLOR_INVALID, COLOR_INVALID);
 }
 
 void
 GUI_LoadBlockCch (int id, const char *name, XBColor fg, XBColor bg, XBColor add)
 {
+	assert (id >= 0 && id < MAX_BLOCK);
+	snprintf (sceneTile[id].name, sizeof (sceneTile[id].name), "%s", name);
+	sceneTile[id].fg = (int)fg;
+	sceneTile[id].bg = (int)bg;
+	sceneTile[id].add = (int)add;
+}
+
+/* for each kind of block: its three colours (0xffff: the picture as it is), the length of
+   the name of its picture and the name */
+void
+Oracle_DumpGraphics (void)
+{
+	int i;
+	const char *s;
+
+	Oracle_Field ("graphics.block");
+	for (i = 0; i < MAX_BLOCK; i++) {
+		Oracle_Put (sceneTile[i].fg);
+		Oracle_Put (sceneTile[i].bg);
+		Oracle_Put (sceneTile[i].add);
+		Oracle_Put ((int)strlen (sceneTile[i].name));
+		for (s = sceneTile[i].name; *s != '\0'; s++) {
+			Oracle_Put ((int)(unsigned char)*s);
+		}
+	}
 }
 
 void

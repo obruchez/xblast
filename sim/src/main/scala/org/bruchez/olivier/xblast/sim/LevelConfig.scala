@@ -55,7 +55,9 @@ final case class LevelConfig(
     /** 13 rows of 15 squares */
     rows: Vector[String],
     /** the name of the level, as the status bar shows it */
-    name: String = ""
+    name: String = "",
+    /** [graphics]: the picture of each of the 11 kinds of block */
+    blocks: Vector[BlockPicture] = Vector.empty
 ):
 
   /** The steps of the shrink (ConfigLevelShrink). */
@@ -102,6 +104,13 @@ final case class LevelConfig(
     out.put(rangeNasty)
     out.put(nextNasty)
     out.put(slowMotionBurst)
+    blocks.foreach { block =>
+      out.put(block.fg)
+      out.put(block.bg)
+      out.put(block.add)
+      out.put(block.name.length)
+      block.name.foreach(c => out.put(c.toInt))
+    }
     out.put(shrinkType)
     out.put(shrinkTable.length)
     shrinkTable.foreach { step =>
@@ -112,7 +121,21 @@ final case class LevelConfig(
     }
     out.toArray
 
+/** The picture of a kind of block in a level: a file of `image/block`, as it is, or with the three
+  * colours that the level gives it (see `Colouring.cch` in `media`).
+  */
+final case class BlockPicture(
+    name: String,
+    fg: Int = XbColor.Invalid,
+    bg: Int = XbColor.Invalid,
+    add: Int = XbColor.Invalid
+):
+  def coloured: Boolean = fg != XbColor.Invalid
+
 object LevelConfig:
+
+  /** the kinds of block of a level (MAX_BLOCK) */
+  val MaxBlock = 11
 
   // player.c
   val healthTable = new ConvTable(
@@ -406,6 +429,8 @@ object LevelConfig:
       bombs <- file.section("bombs").toRight("section [bombs] is missing")
       map <- file.section("map").toRight("section [map] is missing")
       rows <- parseRows(map)
+      graphics <- file.section("graphics").toRight("section [graphics] is missing")
+      blocks <- parseBlocks(graphics)
     yield
       // [bombs]: the nasty walls need both nastyGentle and nastyRange
       val nasty =
@@ -434,6 +459,7 @@ object LevelConfig:
         startPositions = startPositions,
         playersAllowed = playersAllowed,
         name = info.string("name").getOrElse(""),
+        blocks = blocks,
         shrinkType = shrink.convert("type", shrinkTable).getOrElse(ShrinkType.Void),
         scrambleDraw = scrambleDraw,
         scrambleDel = scrambleDel,
@@ -521,6 +547,26 @@ object LevelConfig:
           ScrambleData((fTime * GameTime).toInt, rows.toVector)
 
   /** ParseLevelMap: 13 rows; only the first 15 characters of a row count. */
+  /** ParseLevelGraphics: `block00` to `block10`, each one the name of a picture, alone or with
+    * three colours.
+    */
+  private def parseBlocks(graphics: IniSection): Either[String, Vector[BlockPicture]] =
+    val parsed = Vector.tabulate(MaxBlock) { i =>
+      val key = "block" + twoDigits(i)
+      graphics.string(key).toRight(s"[graphics] $key is missing").flatMap { value =>
+        IniFile.split(value) match
+          case Array(name)              => Right(BlockPicture(name))
+          case Array(name, fg, bg, add) =>
+            val colors = Vector(fg, bg, add).map(XbColor.parse)
+            if colors.contains(XbColor.Invalid) then Left(s"[graphics] $key: bad colour")
+            else Right(BlockPicture(name, colors(0), colors(1), colors(2)))
+          case _ => Left(s"[graphics] $key: a name, or a name and three colours")
+      }
+    }
+    parsed.collectFirst { case Left(problem) => problem } match
+      case Some(problem) => Left(problem)
+      case None          => Right(parsed.collect { case Right(block) => block })
+
   private def parseRows(map: IniSection): Either[String, Vector[String]] =
     (0 until MazeH).foldLeft[Either[String, Vector[String]]](Right(Vector.empty)) { (acc, y) =>
       val key = "row" + twoDigits(y)

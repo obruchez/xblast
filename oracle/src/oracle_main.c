@@ -202,6 +202,7 @@ CollectConfig (void)
 	Oracle_DumpMapConfig ();
 	Oracle_DumpFuncConfig ();
 	Oracle_DumpBombConfig ();
+	Oracle_DumpGraphics ();
 	Oracle_DumpShrinkConfig ();
 }
 

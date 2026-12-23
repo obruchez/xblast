@@ -1,5 +1,7 @@
 package org.bruchez.olivier.xblast.media
 
+import org.bruchez.olivier.xblast.sim.XbColor
+
 /** Says about an image file what the oracle says about it (oracle/src/media.c): the same line, if
   * the Scala code reads the file like the original.
   */

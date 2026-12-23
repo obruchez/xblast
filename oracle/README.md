@@ -145,6 +145,7 @@ What `ConfigLevel` read from the level file, in this order (see `CollectConfig`)
 | `map.*` | the five limits of the extra probabilities, what happens to the extras of a dead player |
 | `func.*` | special extra and special key, as their position in `extraTable` and `keyTable` |
 | `bomb.*` | the three "click" functions (position in `bombClickTable`), start direction, fuse time, haunt, the three bomb types, nasty walls, `slowMotionBurst` |
+| `graphics.block` | for each of the 11 kinds of block: its three colours (5 bits per channel; 65535 three times when the picture is used as it is), the length of the name of its picture, the name |
 | `shrink.*` | shrink type, then the whole shrink table: time, tile, x, y for each step |
 
 The map itself is not there: it is in `map.maze` of the first state.

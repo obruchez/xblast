@@ -1,4 +1,4 @@
-package org.bruchez.olivier.xblast.media
+package org.bruchez.olivier.xblast.sim
 
 /** A colour of the original: 5 bits each of red, green and blue in an `Int` (color.h). */
 object XbColor:

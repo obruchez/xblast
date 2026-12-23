@@ -1,5 +1,7 @@
 package org.bruchez.olivier.xblast.media
 
+import org.bruchez.olivier.xblast.sim.XbColor
+
 /** How the original gives their colours to the pictures (color.c). */
 object Colouring:
 
