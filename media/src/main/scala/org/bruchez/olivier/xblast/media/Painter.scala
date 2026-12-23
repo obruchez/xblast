@@ -285,14 +285,7 @@ final class Painter(files: String => Option[Array[Byte]]):
       i += 1
     // the boxes of the texts
     for box <- display.textBoxes do
-      if (box.flags & FlagBoxed) != 0 && textBack != null && textFront != null then
-        val origin = textOrigin(box.y, box.h)
-        frame.fill(textBack, box.x, box.y, box.w, box.h, 0, origin)
-        // XDrawRectangle with lines of 2 pixels
-        frame.fill(textFront, box.x - 1, box.y - 1, box.w + 2, 2, 0, origin)
-        frame.fill(textFront, box.x - 1, box.y + box.h - 1, box.w + 2, 2, 0, origin)
-        frame.fill(textFront, box.x - 1, box.y - 1, 2, box.h + 2, 0, origin)
-        frame.fill(textFront, box.x + box.w - 1, box.y - 1, 2, box.h + 2, 0, origin)
+      if (box.flags & FlagBoxed) != 0 then drawBox(frame, box.x, box.y, box.w, box.h)
     // the sprites, in the order of the list
     for sprite <- display.sprites do
       if sprite.shown then
@@ -300,6 +293,9 @@ final class Painter(files: String => Option[Array[Byte]]):
           val pics = if sprite.masked then bombShapes else bombs
           val pic = pics(sprite.index)(sprite.anime)
           if pic != null then frame.draw(pic, sprite.x, sprite.y, BlockWidth, BlockHeight)
+        else if sprite.kind == Sprite.Text then
+          if (sprite.anime & FlagBoxed) != 0 then
+            drawBox(frame, sprite.x, sprite.y, sprite.w, sprite.h)
         else if sprite.kind == Sprite.Player then
           val anime = sprite.anime
           val pic =
@@ -313,12 +309,26 @@ final class Painter(files: String => Option[Array[Byte]]):
             val r = SpriteRects(anime)
             frame.draw(pic, sprite.x + r(0), sprite.y + r(1), r(2), r(3))
 
-  /** The texts of the status bar: where, how big, and what. */
+  /** The box of a text: its background, and a frame in the colours of the letters. */
+  private def drawBox(frame: Frame, x: Int, y: Int, w: Int, h: Int): Unit =
+    if textBack != null && textFront != null then
+      val origin = textOrigin(y, h)
+      frame.fill(textBack, x, y, w, h, 0, origin)
+      // XDrawRectangle with lines of 2 pixels
+      frame.fill(textFront, x - 1, y - 1, w + 2, 2, 0, origin)
+      frame.fill(textFront, x - 1, y + h - 1, w + 2, 2, 0, origin)
+      frame.fill(textFront, x - 1, y - 1, 2, h + 2, 0, origin)
+      frame.fill(textFront, x + w - 1, y - 1, 2, h + 2, 0, origin)
+
+  /** The texts of the status bar, then those among the sprites: where, how big, and what. */
   def texts(display: Display): Vector[TextLine] =
-    display.textBoxes.iterator
+    val bar = display.textBoxes.iterator
       .filter(_.text.nonEmpty)
       .map(box => TextLine(box.x, box.y, box.w, box.h, FontSizes(box.flags & 3), box.text))
-      .toVector
+    val others = display.sprites.iterator
+      .filter(s => s.kind == Sprite.Text && s.shown && s.text.nonEmpty)
+      .map(s => TextLine(s.x, s.y, s.w, s.h, FontSizes(s.anime & 3), s.text))
+    (bar ++ others).toVector
 
 object Painter:
 

@@ -5,7 +5,7 @@ import scala.scalajs.js
 import org.scalajs.dom
 
 import org.bruchez.olivier.xblast.media.{Frame, Pack, Painter, PlayerLook}
-import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, PlayerConst}
+import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup, LevelConfig, ScoreBoard}
 
 /** A local game: the player at the keyboard against bots of the original, one level after the
   * other, at 20 frames per second like the original.
@@ -30,7 +30,11 @@ final class LocalGame(
   private val levelNames = levels.names.filter(_.endsWith(".xal"))
   private var levelFile = ""
   private var game: Game = nextGame(None)
-  // before the level, the level itself, then the winners who jump
+  private var scoreBoard = new ScoreBoard(Players, Wins, randomSeed())
+  // the team that won the level played last
+  private var lastTeam = 0
+  // before the level, the level itself, the winners who jump, the score board, and at the end
+  // of the game its winner
   private var phase = Intro
   private var paused = false
   private var last = js.Date.now()
@@ -41,7 +45,8 @@ final class LocalGame(
     case "n" => if phase == Playing then endLevel()
     case _   => ()
   }
-  painter.players(Vector.tabulate(Players)(PlayerLook.defaults))
+  // the players of the game, and the other players of the original for the audience
+  painter.players(Vector.tabulate(ScoreBoard.DefaultPlayers)(PlayerLook.defaults))
 
   private def randomSeed(): Int = (js.Math.random() * 0x7fffffff).toInt
 
@@ -69,11 +74,12 @@ final class LocalGame(
   /** The level is over: the result, then the winners jump until the player goes on. */
   private def endLevel(): Unit =
     game.result()
-    game.levelEnd(game.storeResult())
+    lastTeam = game.storeResult()
+    game.levelEnd(lastTeam)
     audio.play(game.display.sounds)
     phase = Result
     paused = false
-    status.textContent = "Space or Enter for the next level"
+    status.textContent = "Space or Enter to go on"
 
   /** One frame. */
   private def step(): Unit =
@@ -94,7 +100,31 @@ final class LocalGame(
         game.animateWinner()
         if confirm then
           audio.stopAll()
-          game = nextGame(Some(game))
+          painter.level(ScoreBoard.Pictures)
+          scoreBoard.show(game, lastTeam)
+          audio.play(game.display.sounds)
+          phase = Scores
+      case Scores =>
+        scoreBoard.animate()
+        if confirm then
+          audio.stopAll()
+          if game.gameOver(Wins) then
+            scoreBoard.showWinner(game, lastTeam)
+            audio.play(game.display.sounds)
+            phase = Winner
+            status.textContent = "Space or Enter for a new game"
+          else
+            scoreBoard.hide()
+            game = nextGame(Some(game))
+            phase = Intro
+      case Winner =>
+        scoreBoard.animate()
+        if confirm then
+          scoreBoard.hide()
+          audio.stopAll()
+          // a new game: nobody has a victory
+          game = nextGame(None)
+          scoreBoard = new ScoreBoard(Players, Wins, randomSeed())
           phase = Intro
 
   /** The lines over the map: the level before it starts, or the pause. */
@@ -140,6 +170,13 @@ object LocalGame:
   val Players = 4
   val Human = 0
   val Lives = 3
+
+  /** The victories that win the game: 3, or the number given in the address of the page
+    * (`?wins=5`), from 1 to 9.
+    */
+  val Wins: Int =
+    val asked = new dom.URLSearchParams(dom.window.location.search).get("wins")
+    Option(asked).flatMap(_.toIntOption).filter(n => n >= 1 && n <= 9).getOrElse(3)
   val Names: Vector[String] = Vector("You", "Norbert", "Rodi", "Harald")
   val FrameMillis = 50.0
 
@@ -147,6 +184,8 @@ object LocalGame:
   val Intro = 0
   val Playing = 1
   val Result = 2
+  val Scores = 3
+  val Winner = 4
 
   /** [info] gameMode: the letter S, a game of single players */
   val SingleMode: Int = 1 << 6
