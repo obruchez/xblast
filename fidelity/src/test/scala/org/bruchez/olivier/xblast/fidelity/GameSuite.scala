@@ -5,7 +5,7 @@ import java.nio.file.{Files, Path, Paths}
 import scala.jdk.CollectionConverters.*
 import scala.util.control.NonFatal
 
-import org.bruchez.olivier.xblast.sim.{Game, GameSetup}
+import org.bruchez.olivier.xblast.sim.{Bots, Game, GameSetup}
 
 /** Whole games: the same keys as in a trace of the original must give the same state after each
   * frame.
@@ -15,21 +15,29 @@ class GameSuite extends munit.FunSuite:
   override val munitTimeout = scala.concurrent.duration.Duration(60, "min")
 
   /** Plays a trace again. Gives the first difference, if there is one. */
-  private def replay(path: Path): Option[String] = replay(path, None)._1
+  private def replay(path: Path): Option[String] = replay(path, None, None)._1
 
   /** Plays a game of several levels again: the traces of its levels, in order. */
   private def replaySeries(paths: Vector[Path]): Option[String] =
     var previous: Option[Game] = None
+    var bots: Option[Bots] = None
     var problem: Option[String] = None
     val it = paths.iterator
     while problem.isEmpty && it.hasNext do
-      val (result, game) = replay(it.next(), previous)
+      val (result, game, sameBots) = replay(it.next(), previous, bots)
       problem = result
       previous = Some(game)
+      bots = sameBots
     problem
 
-  /** Plays the trace of one level again, after the level `previous` if there is one. */
-  private def replay(path: Path, previous: Option[Game]): (Option[String], Game) =
+  /** Plays the trace of one level again, after the level `previous` if there is one: then
+    * `previousBots` are the bots of the game, if bots play it.
+    */
+  private def replay(
+      path: Path,
+      previous: Option[Game],
+      previousBots: Option[Bots]
+  ): (Option[String], Game, Option[Bots]) =
     val trace = Trace.read(path)
     val name = path.getFileName.toString
     val level = Levels.load(trace.level)
@@ -41,6 +49,13 @@ class GameSuite extends munit.FunSuite:
         val setup = GameSetup(trace.teams, trace.lives, useRecLives = trace.useRecLives)
         new Game(level, setup, trace.seed)
     val total = trace.frames.length
+    // a game of bots: the bots here must choose the same keys as the bots of the original
+    val bots =
+      if !trace.header.get("input").contains("bots") then None
+      else
+        previousBots.orElse(
+          Some(new Bots(java.lang.Long.parseLong(trace.header("inputseed")).toInt))
+        )
 
     def compare(where: String, expected: TraceState): Option[String] =
       val state = game.state
@@ -63,8 +78,17 @@ class GameSuite extends munit.FunSuite:
       var i = 0
       while problem.isEmpty && i < total do
         val frame = trace.frames(i)
-        game.step(frame.actions.toIndexedSeq.map(_ & 0xff))
-        problem = compare(s"frame ${frame.gameTime} of $total", frame.state)
+        val actions = frame.actions.toIndexedSeq.map(_ & 0xff)
+        bots.foreach { b =>
+          val chosen = b.actions(game, _ => true)
+          if chosen != actions then
+            problem = Some(
+              s"$name frame ${frame.gameTime} of $total: keys of the bots: original " +
+                s"${actions.mkString(" ")}, here ${chosen.mkString(" ")}"
+            )
+        }
+        game.step(actions)
+        if problem.isEmpty then problem = compare(s"frame ${frame.gameTime} of $total", frame.state)
         i += 1
       if problem.isEmpty then
         val maxFrames = trace.header.get("maxframes").map(_.toInt)
@@ -84,13 +108,13 @@ class GameSuite extends munit.FunSuite:
         }
       problem
     catch case NonFatal(e) => Some(s"$name frame ${game.gameTime} of $total: $e")
-    (result, game)
+    (result, game, bots)
 
-  test("the 32 reference traces: the same state after each frame") {
+  test("the 36 reference traces: the same state after each frame, the same keys of the bots") {
     val traces = Levels.goldenTraces
-    assertEquals(traces.length, 32)
+    assertEquals(traces.length, 36)
     val problems = traces.flatMap(replay)
-    assertEquals(problems, Vector.empty[String], s"${problems.length} of 32 traces differ")
+    assertEquals(problems, Vector.empty[String], s"${problems.length} of 36 traces differ")
     // the traces are whole games, from 176 to 2132 frames
     assert(traces.map(Trace.read(_).frames.length).sum > 25000)
   }
@@ -178,7 +202,6 @@ class GameSuite extends munit.FunSuite:
     Files.createDirectories(report.getParent)
     Files.write(report, problems.asJava)
     assertEquals(problems.length, 0, s"of ${traces.length} games differ, see $report")
-    // five games on each of the 1290 levels; a few crash in the original (its bots) and leave
-    // no trace
-    assert(traces.length > 6400)
+    // five games on each of the 1290 levels; one crashes in the original and leaves no trace
+    assertEquals(traces.length, 6449)
   }

@@ -72,7 +72,8 @@ object TestData {
       endHash: Long,
       dropped: Seq[Int],
       storedHash: Long,
-      recLives: Boolean
+      recLives: Boolean,
+      botSeed: Option[Int]
   )
 
   /** How often a replay compares the state with the original: every 16th frame. */
@@ -152,7 +153,10 @@ object TestData {
       endHash,
       header.getOrElse("dropped", "").split(',').toSeq.filter(_.nonEmpty).map(_.toInt),
       storedHash,
-      header.get("reclives").contains("1")
+      header.get("reclives").contains("1"),
+      if (header.get("input").contains("bots"))
+        Some(java.lang.Long.parseLong(header("inputseed")).toInt)
+      else None
     )
   }
 
@@ -161,7 +165,8 @@ object TestData {
     val pieces = r.actions.grouped(30000).map(literal).mkString("Vector(", ", ", ").mkString")
     s"ReferenceReplay(${literal(name)}, ${literal(r.level)}, " +
       s"${r.seed}, Vector(${r.teams.mkString(", ")}), ${r.lives}, ${r.checks}L, ${r.lastTeam}, " +
-      s"${r.endHash}L, Vector(${r.dropped.mkString(", ")}), ${r.storedHash}L, ${r.recLives}, $pieces)"
+      s"${r.endHash}L, Vector(${r.dropped.mkString(", ")}), ${r.storedHash}L, ${r.recLives}, " +
+      s"${r.botSeed}, $pieces)"
   }
 
   def generate(
@@ -206,6 +211,7 @@ object TestData {
     sb.append("    name: String,\n    level: String,\n    seed: Int,\n    teams: Vector[Int],\n")
     sb.append("    lives: Int,\n    checks: Long,\n    lastTeam: Int,\n    endHash: Long,\n")
     sb.append("    dropped: Vector[Int],\n    storedHash: Long,\n    recLives: Boolean,\n")
+    sb.append("    botSeed: Option[Int],\n")
     sb.append("    actions: String\n)\n\n")
     sb.append("object ReferenceData:\n\n")
     sb.append("  /** The text of each level file, one character per byte. */\n")

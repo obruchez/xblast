@@ -25,9 +25,9 @@ class LevelStartSuite extends munit.FunSuite:
         Some(s"length: original ${expected.length}, here ${actual.length}")
       case None => None
 
-  test("the 32 reference traces: level configuration and state before the first frame") {
+  test("the 36 reference traces: level configuration and state before the first frame") {
     val traces = Levels.goldenTraces
-    assertEquals(traces.length, 32)
+    assertEquals(traces.length, 36)
     val problems = traces.flatMap { path =>
       val trace = Trace.read(path)
       val level = Levels.load(trace.level)

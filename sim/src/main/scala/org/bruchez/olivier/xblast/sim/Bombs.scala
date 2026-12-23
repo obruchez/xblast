@@ -104,6 +104,12 @@ final class Bombs(game: Game):
 
   private def abs(v: Int): Int = if v < 0 then -v else v
 
+  /** The oldest bomb; the others follow with `next`. For the bots. */
+  private[sim] def firstBomb: Bomb | Null = exploList
+
+  /** The start direction of the bombs, as it is now. For the bots. */
+  private[sim] def currentInitialBombDir: Int = initialBombDir
+
   /** NumberOfExplosions */
   def numberOfExplosions: Int = numExpl
 

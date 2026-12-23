@@ -72,6 +72,9 @@ final class Game(
   private var soundFlipflop: Boolean = previous.forall(_.soundFlipflop)
   private var playShrink = true
 
+  /** The place of the next step of the shrink in `level.shrinkTable`. For the bots. */
+  private[sim] def shrinkPosition: Int = shrinkPtr
+
   /** The number of the frame played last; 0 before the first one. */
   var gameTime: Int = 0
 
