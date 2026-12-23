@@ -1,5 +1,7 @@
+import java.io.{ByteArrayOutputStream, FileInputStream}
+import java.nio.{ByteBuffer, ByteOrder}
 import java.nio.charset.StandardCharsets
-import java.util.zip.CRC32
+import java.util.zip.{CRC32, GZIPInputStream}
 
 import sbt._
 
@@ -58,7 +60,93 @@ object TestData {
     sb.append("\"").toString
   }
 
-  def generate(target: File, levelDir: File, sweepSums: File): Seq[File] = {
+  /** A reference trace (oracle/README.md), reduced to what a replay needs. */
+  private case class Replay(
+      level: String,
+      seed: Int,
+      teams: Seq[Int],
+      lives: Int,
+      actions: String,
+      checks: Long,
+      lastTeam: Int,
+      endHash: Long
+  )
+
+  /** How often a replay compares the state with the original: every 16th frame. */
+  private val checkEvery = 16
+
+  private def readReplay(file: File): Replay = {
+    val in = new GZIPInputStream(new FileInputStream(file))
+    val bytes =
+      try {
+        val out = new ByteArrayOutputStream
+        val chunk = new Array[Byte](65536)
+        var n = in.read(chunk)
+        while (n >= 0) {
+          out.write(chunk, 0, n)
+          n = in.read(chunk)
+        }
+        out.toByteArray
+      } finally in.close()
+    val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+    buf.position(8)
+    val headerBytes = new Array[Byte](buf.getInt())
+    buf.get(headerBytes)
+    val header = new String(headerBytes, StandardCharsets.ISO_8859_1).linesIterator
+      .filter(_.contains("="))
+      .map { line =>
+        val eq = line.indexOf('=')
+        line.substring(0, eq) -> line.substring(eq + 1)
+      }
+      .toMap
+    val full = header.get("full").contains("1")
+    def state(withValues: Boolean): Long = {
+      val hash = buf.getLong()
+      val count = buf.getInt()
+      if (withValues) buf.position(buf.position() + 4 * count)
+      hash
+    }
+    val players = header("players").toInt
+    val teamText = header.getOrElse("teams", "")
+    val teams = (0 until players).map { i =>
+      if (i < teamText.length && teamText.charAt(i) >= '1' && teamText.charAt(i) <= '3')
+        teamText.charAt(i) - '0'
+      else 0
+    }
+    val actions = new StringBuilder
+    var checks = 0L
+    var lastTeam = 0
+    var endHash = 0L
+    while (buf.hasRemaining) {
+      val kind = buf.get().toChar
+      val time = buf.getInt()
+      kind match {
+        case 'C' => state(withValues = true)
+        case 'S' => state(full)
+        case 'F' =>
+          val n = buf.get() & 0xff
+          (0 until n).foreach(_ => actions.append(f"${buf.get() & 0xff}%02x"))
+          val hash = state(full)
+          if (time % checkEvery == 0) checks = checks * 31 + hash
+        case 'E' =>
+          lastTeam = buf.getInt()
+          endHash = state(full)
+        case other => sys.error(s"$file: unknown record '$other'")
+      }
+    }
+    Replay(
+      header("level"),
+      java.lang.Long.parseLong(header("seed")).toInt,
+      teams,
+      header("lives").toInt,
+      actions.toString,
+      checks,
+      lastTeam,
+      endHash
+    )
+  }
+
+  def generate(target: File, levelDir: File, sweepSums: File, goldenDir: File): Seq[File] = {
     val sums = IO
       .readLines(sweepSums)
       .map(_.split(' '))
@@ -71,6 +159,14 @@ object TestData {
     sb.append("final case class ReferenceGame(\n")
     sb.append("    level: String,\n    game: String,\n    seed: Int,\n    teams: Vector[Int],\n")
     sb.append("    lives: Int,\n    configHash: String,\n    startHash: String\n)\n\n")
+    sb.append(
+      "/** A reference game of oracle/golden: the keys of the players at every frame (two\n"
+    )
+    sb.append("  * hexadecimal digits per player), and what the original gave.\n  */\n")
+    sb.append("final case class ReferenceReplay(\n")
+    sb.append("    name: String,\n    level: String,\n    seed: Int,\n    teams: Vector[Int],\n")
+    sb.append("    lives: Int,\n    checks: Long,\n    lastTeam: Int,\n    endHash: Long,\n")
+    sb.append("    actions: String\n)\n\n")
     sb.append("object ReferenceData:\n\n")
     sb.append("  /** The text of each level file, one character per byte. */\n")
     sb.append("  val levels: Map[String, String] = Map(\n")
@@ -89,6 +185,22 @@ object TestData {
       s"    ReferenceGame(${literal(name)}, ${literal(game)}, ${seed(name, game)}, " +
         s"Vector(${teams.mkString(", ")}), $lives, ${literal(config)}, ${literal(start)}),\n"
     )
+    sb.append("  )\n\n")
+    sb.append(
+      s"  /** A replay compares the state with the original every ${checkEvery}th frame. */\n"
+    )
+    sb.append(s"  val checkEvery = $checkEvery\n\n")
+    sb.append("  val replays: Vector[ReferenceReplay] = Vector(\n")
+    IO.listFiles(goldenDir).filter(_.getName.endsWith(".trace.gz")).sortBy(_.getName).foreach { f =>
+      val r = readReplay(f)
+      // a string of a class file holds 65535 bytes at most
+      val pieces = r.actions.grouped(30000).map(literal).mkString("Vector(", ", ", ").mkString")
+      sb.append(
+        s"    ReferenceReplay(${literal(f.getName.stripSuffix(".trace.gz"))}, ${literal(r.level)}, " +
+          s"${r.seed}, Vector(${r.teams.mkString(", ")}), ${r.lives}, ${r.checks}L, ${r.lastTeam}, " +
+          s"${r.endHash}L, $pieces),\n"
+      )
+    }
     sb.append("  )\n")
     val file = target / "ReferenceData.scala"
     IO.write(file, sb.toString, StandardCharsets.UTF_8)

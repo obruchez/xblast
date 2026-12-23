@@ -996,9 +996,12 @@ final class Bombs(game: Game):
     while bomb != null do
       if bomb.count >= 0 then
         val ra = math.min(bomb.range, bomb.count + 1)
+        // a bomb that jumped out of the map has a row outside the table: like in the oracle,
+        // nothing is there
         def clear(x: Int, y: Int): Unit =
-          if (distExtra(y) & (1 << x)) != 0 then freeBlocks -= 1
-          distExtra(y) &= ~(1 << x)
+          if y >= 0 && y < MazeH then
+            if (distExtra(y) & (1 << x)) != 0 then freeBlocks -= 1
+            distExtra(y) &= ~(1 << x)
         var x = bomb.x
         while x <= bomb.x + ra && x < MazeW do
           clear(x, bomb.y)

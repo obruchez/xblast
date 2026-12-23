@@ -41,13 +41,14 @@ class LevelStartSuite extends munit.FunSuite:
     assertEquals(problems, Vector.empty[String])
   }
 
-  test("all the levels, four games each: same hashes as the sweep of the original") {
-    // the four games of oracle/jobs.py: name, teams, lives
+  test("all the levels, five games each: same hashes as the sweep of the original") {
+    // the five games of oracle/jobs.py: name, teams, lives
     val games = Vector(
       ("r2", Vector(0, 0), 1),
       ("b4", Vector(0, 0, 0, 0), 2),
       ("t6", Vector(1, 1, 2, 2, 3, 3), 3),
-      ("w3", Vector(0, 0, 0), 3)
+      ("w3", Vector(0, 0, 0), 3),
+      ("k5", Vector(0, 0, 0, 0, 0), 2)
     )
     val expected = Files
       .readAllLines(Levels.sweepSums)
@@ -56,7 +57,7 @@ class LevelStartSuite extends munit.FunSuite:
       .collect { case Array(job, _, _, _, config, start) => job -> (config, start) }
       .toMap
     val names = Levels.names
-    assertEquals(names.length, 1188)
+    assertEquals(names.length, 1188 + 102)
     var compared = 0
     val problems = Vector.newBuilder[String]
     for name <- names do
@@ -72,6 +73,7 @@ class LevelStartSuite extends munit.FunSuite:
         }
     val list = problems.result()
     assertEquals(list.take(20), Vector.empty[String], s"${list.length} of $compared games differ")
-    // three games of the sweep crash in the original (its bots), so they have no hashes
-    assertEquals(compared, 4749)
+    // a few games of the sweep crash in the original (its bots), so they have no hashes
+    assertEquals(compared, expected.size)
+    assert(compared > 6400)
   }

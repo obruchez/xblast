@@ -18,6 +18,14 @@ final class PlayerLogic(game: Game):
   private def abs(v: Int): Int = if v < 0 then -v else v
   private def flag(b: Boolean): Int = if b then 1 else 0
 
+  /** The most steps a player makes in one frame. The original has no limit, and it can freeze: with
+    * the extra "speed2", each extra adds one step; when the level puts a new extra on the map each
+    * time a player takes one, and the only free square is under the player, each step gives one
+    * more step. The original then counts up to two billions. No player gets near 1000 steps another
+    * way.
+    */
+  private val MaxSteps = 1000
+
   /** MAX_JUNKIE_TIME: the original draws a random number each time it uses it. */
   private def maxJunkieTime(): Int = 384 + rng.number(31)
 
@@ -145,8 +153,11 @@ final class PlayerLogic(game: Game):
   private def doWalk(ps: Player, gameTime: Int): Unit =
     if ps.illness != Health.IllSlow || gameTime % 2 == 0 then
       var i = 0
-      // a running player makes several steps; the illness can change during the loop
-      while i <= flag(ps.illness == Health.IllRun) * (if ps.speed == 0 then 1 else ps.speed) do
+      // a running player makes several steps; the illness and the speed can change during the
+      // loop. MaxSteps is not in the original, see its comment
+      while i < MaxSteps &&
+        i <= flag(ps.illness == Health.IllRun) * (if ps.speed == 0 then 1 else ps.speed)
+      do
         var atSquare = false
         val mazeX = ps.x / BlockWidth
         val mazeY = ps.y / BlockHeight + 1

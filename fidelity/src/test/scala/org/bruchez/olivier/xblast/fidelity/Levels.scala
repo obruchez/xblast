@@ -11,25 +11,31 @@ import org.bruchez.olivier.xblast.sim.LevelConfig
 /** The levels and the reference results of the repository. */
 object Levels:
 
-  val levelDir: Path = Paths.get("assets", "levels")
+  /** The 1188 original levels, and the test levels of oracle/testlevels.py. */
+  val levelDirs: Vector[Path] = Vector(Paths.get("assets", "levels"), Paths.get("oracle", "levels"))
   val goldenDir: Path = Paths.get("oracle", "golden")
   val sweepSums: Path = Paths.get("oracle", "sweep.sums")
 
   /** The names of all the levels, sorted. */
   def names: Vector[String] =
-    val stream = Files.list(levelDir)
-    try
-      stream.iterator.asScala
-        .map(_.getFileName.toString)
-        .filter(_.endsWith(".xal"))
-        .map(_.dropRight(4))
-        .toVector
-        .sorted
-    finally stream.close()
+    levelDirs.flatMap { dir =>
+      val stream = Files.list(dir)
+      try
+        stream.iterator.asScala
+          .map(_.getFileName.toString)
+          .filter(_.endsWith(".xal"))
+          .map(_.dropRight(4))
+          .toVector
+      finally stream.close()
+    }.sorted
 
   /** The text of a level file, one character per byte. */
   def text(name: String): String =
-    new String(Files.readAllBytes(levelDir.resolve(name + ".xal")), StandardCharsets.ISO_8859_1)
+    val path = levelDirs.map(_.resolve(name + ".xal")).find(Files.exists(_))
+    new String(
+      Files.readAllBytes(path.getOrElse(sys.error(s"no level $name"))),
+      StandardCharsets.ISO_8859_1
+    )
 
   def load(name: String): LevelConfig =
     LevelConfig.parse(text(name)).fold(error => sys.error(s"$name: $error"), identity)

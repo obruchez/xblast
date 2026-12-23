@@ -33,9 +33,9 @@ This needs sbt, a JDK (17 or later) and Node.js (for the tests in JavaScript). T
 read the reference results in `oracle/`; they do not need Docker. Docker is only needed
 to run the oracle again.
 
-The tests replay the 32 reference games of `oracle/golden/` frame by frame. To replay the
-4749 games of the sweep too (about 10 seconds), and to see which lines of the rules these
-games use:
+The tests replay the 32 reference games of `oracle/golden/` frame by frame, on the JVM and
+in JavaScript. To replay the 6435 games of the sweep too (about 15 seconds), and to see
+which lines of the rules these games use:
 
 ```sh
 oracle/sweep.sh /tmp/sweep                      # needs Docker, a few minutes

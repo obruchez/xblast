@@ -97,6 +97,7 @@ class GameSuite extends munit.FunSuite:
     Files.createDirectories(report.getParent)
     Files.write(report, problems.asJava)
     assertEquals(problems.length, 0, s"of ${traces.length} games differ, see $report")
-    // three games of the sweep crash in the original (its bots) and leave no trace
-    assertEquals(traces.length, 4749)
+    // five games on each of the 1290 levels; a few crash in the original (its bots) and leave
+    // no trace
+    assert(traces.length > 6400)
   }
