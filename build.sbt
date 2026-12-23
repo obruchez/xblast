@@ -7,6 +7,8 @@ ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked", "-Wu
 
 val munitVersion = "1.3.6"
 
+val jettyVersion = "12.1.16"
+
 lazy val commonSettings = Seq(
   libraryDependencies += "org.scalameta" %%% "munit" % munitVersion % Test,
   testFrameworks += new TestFramework("munit.Framework")
@@ -64,7 +66,17 @@ lazy val server = project
   .in(file("server"))
   .dependsOn(protocol.jvm % "compile->compile;test->test")
   .settings(commonSettings)
-  .settings(name := "xblast-server", publish / skip := true)
+  .settings(
+    name := "xblast-server",
+    publish / skip := true,
+    libraryDependencies ++= Seq(
+      "org.eclipse.jetty.websocket" % "jetty-websocket-jetty-server" % jettyVersion,
+      "org.eclipse.jetty" % "jetty-slf4j-impl" % jettyVersion
+    ),
+    Test / fork := true,
+    run / fork := true,
+    run / baseDirectory := (ThisBuild / baseDirectory).value
+  )
 
 /** Compares the Scala code with the results of the original game (see oracle/README.md). */
 lazy val fidelity = project

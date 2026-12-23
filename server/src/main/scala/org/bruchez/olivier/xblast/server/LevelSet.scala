@@ -1,5 +1,9 @@
 package org.bruchez.olivier.xblast.server
 
+import java.nio.charset.StandardCharsets.ISO_8859_1
+import java.nio.file.{Files, Path}
+import scala.jdk.CollectionConverters.*
+
 import org.bruchez.olivier.xblast.protocol.LevelFile
 
 /** The levels that the server can play: only those that can be read.
@@ -37,6 +41,18 @@ final class LevelSet(files: Map[String, LevelFile]):
     if all.isEmpty then None else Some(all(((random % all.length) + all.length) % all.length))
 
 object LevelSet:
+
+  /** The level files of a directory: `NAME.xal` is the level `NAME`. */
+  def read(directory: Path): LevelSet =
+    val stream = Files.newDirectoryStream(directory, "*.xal")
+    try
+      new LevelSet(stream.asScala.map { path =>
+        val name = path.getFileName.toString.stripSuffix(".xal")
+        // one character per byte, like in the original
+        name -> new LevelFile(name, new String(Files.readAllBytes(path), ISO_8859_1))
+      }.toMap)
+    finally stream.close()
+
   private final case class Known(file: LevelFile, gameMode: Int, positions: Int)
 
   /** [info] gameMode: the letters S (single players) and T (teams) of "R23456STDL" */

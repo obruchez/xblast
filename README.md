@@ -21,7 +21,7 @@ exactly the same gameplay as the original.
 | `sim/` | the rules of the game in Scala, and what to draw and play after each frame, for the JVM and the browser |
 | `media/` | Scala code that reads the original image files and gives them their colours |
 | `protocol/` | the messages between a server and its clients, and the match that both sides play from them. No network yet |
-| `server/` | the server without its network: lobby, rooms, matches |
+| `server/` | the server: lobby, rooms, matches, over WebSocket. The browser client does not use it yet |
 | `client/` | the game in the browser: canvas, keyboard, sounds. For now, a local game against bots |
 | `packer/` | writes the packs of files that the client loads |
 | `fidelity/` | tests that compare `sim/` and `media/` with the results of the oracle |
@@ -45,6 +45,19 @@ wins the game.
 Under the game are the settings: your name, your shape (the 20 shapes of the original), the
 number of bots (1 to 5), the lives, the victories that win the game, and the keys. The
 browser keeps them. There is no network game yet.
+
+## Run the server
+
+```sh
+sbt server/run
+```
+
+The server listens on `ws://127.0.0.1:8787/ws`. Its settings come from the environment:
+`XBLAST_HOST`, `XBLAST_PORT`, `XBLAST_LEVELS` (the directory of the level files),
+`XBLAST_WEB` (a directory with the files of the browser client, to give them out too) and
+`XBLAST_ORIGINS` (the sites whose pages may connect, with commas between them).
+
+The server has no TLS and no accounts: it is made to run behind a reverse proxy.
 
 ## Build and test
 
