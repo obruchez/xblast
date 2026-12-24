@@ -54,8 +54,12 @@ def job(text):
     print(text + " scene=1")
 
 
+# Other games than the usual ones, for a longer comparison: XBLAST_SALT=anything.
+SALT = os.environ.get("XBLAST_SALT", "")
+
+
 def seed(name, salt):
-    return zlib.crc32(f"{name}/{salt}".encode()) & 0x7FFFFFFF or 1
+    return zlib.crc32(f"{name}/{salt}{SALT}".encode()) & 0x7FFFFFFF or 1
 
 
 def sweep(full):

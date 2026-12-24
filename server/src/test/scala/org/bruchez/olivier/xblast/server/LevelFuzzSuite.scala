@@ -14,7 +14,11 @@ class LevelFuzzSuite extends munit.FunSuite:
 
   // some hundred matches: more than the usual time of a test
   override val munitTimeout: scala.concurrent.duration.Duration =
-    scala.concurrent.duration.Duration(5, "min")
+    scala.concurrent.duration.Duration(if count > 200 then 24 * 60 else 5, "min")
+
+  // XBLAST_FUZZ: how many levels (200); XBLAST_FUZZ_FROM: the first seed (0). For a long run.
+  private def count: Int = sys.env.get("XBLAST_FUZZ").flatMap(_.toIntOption).getOrElse(200)
+  private def from: Int = sys.env.get("XBLAST_FUZZ_FROM").flatMap(_.toIntOption).getOrElse(0)
 
   private val tiles = "____XXXBRbrsqevV"
 
@@ -91,10 +95,12 @@ class LevelFuzzSuite extends munit.FunSuite:
 
   test("levels at the limits of the rules are played without a failure") {
     val started = System.nanoTime()
-    val failures = (0 until 200).flatMap(seed => play(seed).map(problem => s"seed $seed: $problem"))
+    val failures =
+      (from until from + count).flatMap(seed => play(seed).map(problem => s"seed $seed: $problem"))
     val seconds = (System.nanoTime() - started) / 1e9
     val kinds = failures.groupBy(_.dropWhile(_ != ':').take(90)).toVector.sortBy(-_._2.length)
     val summary = kinds.map((_, cases) => s"${cases.length} x ${cases.head}")
     assertEquals(summary, Vector.empty[String])
-    assert(seconds < 120, s"$seconds seconds")
+    if count <= 200 then assert(seconds < 120, s"$seconds seconds")
+    else println(s"$count levels from the seed $from: no failure, $seconds seconds")
   }
