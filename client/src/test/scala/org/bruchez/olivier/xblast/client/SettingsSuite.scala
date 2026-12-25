@@ -11,7 +11,9 @@ class SettingsSuite extends munit.FunSuite:
     assertEquals(s.players, 4)
     assertEquals(s.bindings("arrowup"), "up")
     assertEquals(s.bindings("space"), "bomb")
-    assertEquals(s.bindings.size, 14)
+    assertEquals(s.bindings("c"), "stop")
+    assertEquals(s.bindings.size, 16)
+    assert(!s.walkOn)
     assertEquals(Settings.ActionNames.toSet, Settings.DefaultKeys.keySet)
   }
 
@@ -23,6 +25,23 @@ class SettingsSuite extends munit.FunSuite:
     assertEquals(s.keys("bomb"), Vector("m"))
     assertEquals(s.keys("up"), Vector("i"))
     assertEquals(s.players, 6)
+  }
+
+  test("walking until the stop key comes back from the text, and old texts have no stop key") {
+    val s = Settings(walkOn = true)
+    assert(s.write.contains("walk=key"))
+    assert(Settings.read(s.write).walkOn)
+    // a text of before: no line for the way to stop, none for the stop key, and "c" taken
+    val old = Settings()
+      .bind("pause", "c")
+      .write
+      .linesIterator
+      .filterNot(l => l.startsWith("walk=") || l.startsWith("key.stop="))
+      .mkString("\n")
+    val read = Settings.read(old)
+    assert(!read.walkOn)
+    assertEquals(read.keys("pause"), Vector("c"))
+    assertEquals(read.keys("stop"), Vector("e"))
   }
 
   test("a key serves one action: the other action loses it") {

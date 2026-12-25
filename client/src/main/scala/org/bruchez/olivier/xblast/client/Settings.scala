@@ -7,6 +7,9 @@ import org.bruchez.olivier.xblast.media.PlayerLook
   *
   * @param keys
   *   the keys of each action of `Settings.Actions`, by their names (see `Settings.key`)
+  * @param walkOn
+  *   as in the original: the player walks until the stop key; if not, releasing a walk key stops
+  *   the player
   */
 final case class Settings(
     name: String = Settings.DefaultName,
@@ -14,7 +17,8 @@ final case class Settings(
     bots: Int = 3,
     lives: Int = 3,
     wins: Int = 3,
-    keys: Map[String, Vector[String]] = Settings.DefaultKeys
+    keys: Map[String, Vector[String]] = Settings.DefaultKeys,
+    walkOn: Boolean = false
 ):
   import Settings.*
 
@@ -25,10 +29,13 @@ final case class Settings(
     */
   def clean: Settings =
     val shortName = name.filter(c => c >= ' ' && c != 127).trim.take(MaxName).trim
+    // an action with no keys given (settings kept before the action was there) takes its default
+    // keys, but not a key that the player gave to another action
+    val chosen = keys.values.flatten.map(_.trim.toLowerCase).toSet
     var used = Set.empty[String]
     val cleanKeys = ActionNames.map { action =>
       val mine = keys
-        .getOrElse(action, DefaultKeys(action))
+        .getOrElse(action, DefaultKeys(action).filterNot(chosen))
         .map(_.trim.toLowerCase)
         .filter(k => k.nonEmpty && !k.exists(_.isWhitespace) && k != Cancel)
         .distinct
@@ -42,7 +49,8 @@ final case class Settings(
       if bots >= 1 && bots <= MaxBots then bots else 3,
       if lives >= 1 && lives <= MaxLives then lives else 3,
       if wins >= 1 && wins <= MaxWins then wins else 3,
-      cleanKeys
+      cleanKeys,
+      walkOn
     )
 
   /** The action of each key. */
@@ -65,7 +73,8 @@ final case class Settings(
       s"shape=${c.shape}",
       s"bots=${c.bots}",
       s"lives=${c.lives}",
-      s"wins=${c.wins}"
+      s"wins=${c.wins}",
+      s"walk=${if c.walkOn then "key" else "release"}"
     ) ++ ActionNames.map(action => s"key.$action=${c.keys(action).mkString(" ")}")
     lines.mkString("\n")
 
@@ -86,6 +95,7 @@ object Settings:
     "left" -> "walk left",
     "down" -> "walk down",
     "right" -> "walk right",
+    "stop" -> "stop walking",
     "bomb" -> "drop a bomb; start a level, and go on after it",
     "special" -> "special key (remote control, kick, and so on)",
     "pause" -> "pause",
@@ -99,6 +109,7 @@ object Settings:
     "left" -> Vector("arrowleft", "a"),
     "down" -> Vector("arrowdown", "s"),
     "right" -> Vector("arrowright", "d"),
+    "stop" -> Vector("c", "e"),
     "bomb" -> Vector("space", "enter"),
     "special" -> Vector("shift", "x"),
     "pause" -> Vector("p"),
@@ -138,5 +149,6 @@ object Settings:
       number("bots"),
       number("lives"),
       number("wins"),
-      keys
+      keys,
+      values.get("walk").exists(_.trim == "key")
     ).clean

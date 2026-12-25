@@ -6,7 +6,7 @@ import org.bruchez.olivier.xblast.media.PlayerLook
 
 /** The settings under the game: the fields of the page, and the storage of the browser.
   *
-  * The keys change at once. The rest counts from the next new game.
+  * The keys and the way to stop change at once. The rest counts from the next new game.
   *
   * @param onStart
   *   called for a new game with the settings
@@ -25,6 +25,7 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
   private val lives = element[dom.html.Select]("set-lives")
   private val wins = element[dom.html.Select]("set-wins")
   private val keyRows = element[dom.html.Element]("set-keys")
+  private val walk = element[dom.html.Input]("set-walk")
 
   private var settings: Settings = load()
 
@@ -58,6 +59,7 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
     options(bots, (1 to Settings.MaxBots).map(_.toString), settings.bots.toString)
     options(lives, (1 to Settings.MaxLives).map(_.toString), settings.lives.toString)
     options(wins, (1 to Settings.MaxWins).map(_.toString), settings.wins.toString)
+    walk.checked = settings.walkOn
     showKeys(None)
 
   /** The settings, from the fields. */
@@ -109,6 +111,15 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
   for field <- Seq[dom.html.Element](name, shape, bots, lives, wins) do
     field.addEventListener("change", (_: dom.Event) => read())
 
+  walk.addEventListener(
+    "change",
+    (_: dom.Event) =>
+      settings = settings.copy(walkOn = walk.checked)
+      keys.walkOn = settings.walkOn
+      save()
+      toGame()
+  )
+
   element[dom.html.Button]("set-start").onclick = _ =>
     read()
     show()
@@ -124,6 +135,7 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
     toGame()
 
   keys.bindings = settings.bindings
+  keys.walkOn = settings.walkOn
   show()
 
 object SettingsPanel:

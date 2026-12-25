@@ -5,10 +5,14 @@ import org.scalajs.dom
 /** The keyboard of the local player, as the action byte of a frame (see `Game.step`).
   *
   * In the original, a player walks until the stop key: here, releasing the key stops the player, as
-  * players expect today. The game itself only sees the same bytes as always.
+  * players expect today, unless `walkOn` is set. The game itself only sees the same bytes as
+  * always.
   */
 final class Keys(target: dom.EventTarget):
   import Keys.*
+
+  /** as in the original: releasing a walk key does not stop the player (see `Settings.walkOn`) */
+  var walkOn = false
 
   /** the action of each key (see `Settings.bindings`) */
   var bindings: Map[String, String] = Settings().bindings
@@ -63,6 +67,7 @@ final class Keys(target: dom.EventTarget):
                 if dir != 0 then
                   held = held.filter(_ != dir) :+ dir
                   send(dir)
+                else if action == "stop" then send(Stop)
                 else if action == "bomb" then bomb = true
                 else if action == "special" then special = true
                 else onCommand(action)
@@ -77,13 +82,13 @@ final class Keys(target: dom.EventTarget):
         val wasLast = held.lastOption.contains(dir)
         held = held.filter(_ != dir)
         // back to the key that is still down, or stop
-        if wasLast then send(held.lastOption.getOrElse(Stop))
+        if wasLast && !walkOn then send(held.lastOption.getOrElse(Stop))
   )
 
   target.addEventListener(
     "blur",
     (_: dom.Event) =>
-      if held.nonEmpty then send(Stop)
+      if held.nonEmpty && !walkOn then send(Stop)
       held = Vector.empty
   )
 
