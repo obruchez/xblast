@@ -20,6 +20,13 @@ final class Audio(sounds: Pack):
   /** how many sounds were started, for tests in the browser */
   var started = 0
 
+  /** The switch of the page: nothing is played when it is off. */
+  private var wanted = false
+  def on: Boolean = wanted
+  def on_=(value: Boolean): Unit =
+    wanted = value
+    if !value then stopAll()
+
   /** "running" when the browser lets the page make sound */
   def state: String = if context == null then "none" else context.nn.state
 
@@ -52,7 +59,7 @@ final class Audio(sounds: Pack):
   /** The sounds that the game asked during one frame. */
   def play(events: collection.Seq[SoundEvent]): Unit =
     val ctx = context
-    if ctx != null && ctx.state == "running" then
+    if wanted && ctx != null && ctx.state == "running" then
       for event <- events do
         if !event.play then
           if event.sound == Display.StopAllSounds then stopAll() else stop(event.sound)

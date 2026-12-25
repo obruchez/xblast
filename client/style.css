@@ -3,7 +3,9 @@ html, body { margin: 0; background: #101014; color: #d8d4c8;
 main { max-width: 960px; margin: 0 auto; padding: 12px; }
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 h1 { font-size: 18px; letter-spacing: .2em; color: #ffd700; margin: 0 0 8px; }
-#status { color: #ffd700; min-height: 1.5em; }
+#status { color: #ffd700; min-height: 1.5em; flex: 1; text-align: right; }
+#sound { font-size: 16px; padding: 6px 16px; margin-bottom: 8px; min-width: 7.5em; color: #8a8794; }
+#sound.on { color: #101014; background: #ffd700; border-color: #ffd700; }
 canvas { display: block; width: 100%; aspect-ratio: 960 / 688; background: #000; outline: none; }
 .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
 .keys { display: grid; grid-template-columns: max-content 1fr max-content; gap: 4px 16px;

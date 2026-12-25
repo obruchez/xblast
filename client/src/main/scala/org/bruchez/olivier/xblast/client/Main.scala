@@ -2,6 +2,7 @@ package org.bruchez.olivier.xblast.client
 
 import scala.concurrent.Future
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+import scala.scalajs.js
 import scala.scalajs.js.Thenable.Implicits.*
 import scala.scalajs.js.typedarray.{Int8Array, int8Array2ByteArray}
 import scala.util.{Failure, Success}
@@ -12,6 +13,9 @@ import org.bruchez.olivier.xblast.media.{Pack, Painter}
 import org.bruchez.olivier.xblast.sim.LevelConfig
 
 object Main:
+
+  /** where the browser keeps the choice of the sound: "on" or "off" */
+  val SoundKey = "xblast.sound"
 
   private def pack(url: String): Future[Pack] =
     for
@@ -29,12 +33,32 @@ object Main:
     val painter = new Painter(images.file)
     val audio = new Audio(sounds)
     val keys = new Keys(dom.window)
+    // The sound is off until the player turns it on; the browser keeps the choice.
+    val switch = dom.document.getElementById("sound").asInstanceOf[dom.html.Button]
+    def showSound(): Unit =
+      switch.textContent = if audio.on then "Sound: on" else "Sound: off"
+      switch.classList.toggle("on", audio.on)
+    audio.on =
+      try dom.window.localStorage.getItem(SoundKey) == "on"
+      catch case _: js.JavaScriptException => false
+    showSound()
+    switch.addEventListener(
+      "click",
+      (_: dom.Event) =>
+        audio.on = !audio.on
+        // a click: the browser lets the sound start now
+        if audio.on then audio.unlock()
+        try dom.window.localStorage.setItem(SoundKey, if audio.on then "on" else "off")
+        catch case _: js.JavaScriptException => ()
+        showSound()
+        canvas.focus()
+    )
     // A browser lets a page make sound only after a key or a click, and not after every key (not
     // after Escape, not after Shift alone): so the page asks again until the sound runs.
     for kind <- Seq("keydown", "pointerdown") do
       dom.window.addEventListener(
         kind,
-        (_: dom.Event) => if audio.state != "running" then audio.unlock(),
+        (_: dom.Event) => if audio.on && audio.state != "running" then audio.unlock(),
         true
       )
     val stage =
