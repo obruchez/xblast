@@ -29,7 +29,14 @@ object Main:
     val painter = new Painter(images.file)
     val audio = new Audio(sounds)
     val keys = new Keys(dom.window)
-    keys.onFirstKey = () => audio.unlock()
+    // A browser lets a page make sound only after a key or a click, and not after every key (not
+    // after Escape, not after Shift alone): so the page asks again until the sound runs.
+    for kind <- Seq("keydown", "pointerdown") do
+      dom.window.addEventListener(
+        kind,
+        (_: dom.Event) => if audio.state != "running" then audio.unlock(),
+        true
+      )
     val stage =
       new Stage(levels, painter, new Screen(canvas, painter.textTexture), audio, keys, status)
     var game: Option[LocalGame] = None

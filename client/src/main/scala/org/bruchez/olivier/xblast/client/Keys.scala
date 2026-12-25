@@ -24,10 +24,6 @@ final class Keys(target: dom.EventTarget):
   /** called for the actions that are not for the player in the game: "pause", "next" */
   var onCommand: String => Unit = _ => ()
 
-  /** called at the first key, whatever it is */
-  var onFirstKey: () => Unit = () => ()
-  private var first = true
-
   /** When set, the next key goes there and nowhere else: to choose the key of an action. */
   var capture: Option[String => Unit] = None
 
@@ -51,9 +47,6 @@ final class Keys(target: dom.EventTarget):
   target.addEventListener(
     "keydown",
     (e: dom.KeyboardEvent) =>
-      if first then
-        first = false
-        onFirstKey()
       val key = Settings.key(e.key)
       capture match
         case Some(chosen) =>
