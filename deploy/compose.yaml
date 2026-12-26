@@ -8,6 +8,11 @@
 #   XBLAST_ORIGINS=https://xblast.example.org
 #
 # If the proxy runs in a container too, see compose.proxy.yaml.
+
+# the name of the project, wherever these files are: the container is xblast-xblast-1 and the
+# volume xblast_xblast-data
+name: xblast
+
 services:
   xblast:
     image: xblast-server:local
