@@ -31,6 +31,7 @@ final class ReplayGame(
   private val screen = new MatchScreen(levels, (js.Math.random() * 0x7fffffff).toInt)
   private val canvas = new MatchCanvas(stage, screen)
   private val player = new ReplayPlayer(replay)
+  stage.mode("Replay")
   private var fast = 1
   private var held = false
   private var done = false

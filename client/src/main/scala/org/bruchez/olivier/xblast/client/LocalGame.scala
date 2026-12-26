@@ -19,6 +19,15 @@ final class Stage(
   val frame = new Frame(Painter.Width, Painter.Height)
   val levelNames: Vector[String] = levels.names.filter(_.endsWith(".xal")).toVector
 
+  /** What is on the screen, said next to the title of the page: a local game, an online match, a
+    * replay. A player must see at once whether the game is played on the server.
+    */
+  def mode(text: String, online: Boolean = false): Unit =
+    val label = dom.document.getElementById("mode")
+    if label != null then
+      label.textContent = text
+      label.classList.toggle("online", online)
+
 /** A local game: the player at the keyboard against bots of the original, one level after the
   * other, at 20 frames per second like the original.
   *
@@ -177,6 +186,7 @@ final class LocalGame(stage: Stage, settings: Settings, only: Option[LevelConfig
     )
 
   def start(): Unit =
+    stage.mode(if only.isEmpty then "Local game against bots" else "Local game: your level")
     // the player with the chosen shape, the bots, and for the audience of the score board the
     // other default players of the original
     painter.players(Vector.tabulate(ScoreBoard.DefaultPlayers) { p =>

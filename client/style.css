@@ -3,6 +3,10 @@ html, body { margin: 0; background: #101014; color: #d8d4c8;
 main { max-width: 960px; margin: 0 auto; padding: 12px; }
 header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 h1 { font-size: 18px; letter-spacing: .2em; color: #ffd700; margin: 0 0 8px; }
+#mode { color: #8a8794; border: 1px solid #45424e; border-radius: 4px; padding: 0 8px;
+  white-space: nowrap; }
+#mode:empty { display: none; }
+#mode.online { color: #101014; background: #7dd87d; border-color: #7dd87d; }
 #status { color: #ffd700; min-height: 1.5em; flex: 1; text-align: right; }
 #sound { font-size: 16px; padding: 6px 16px; margin-bottom: 8px; min-width: 7.5em; color: #8a8794; }
 #sound.on { color: #101014; background: #ffd700; border-color: #ffd700; }

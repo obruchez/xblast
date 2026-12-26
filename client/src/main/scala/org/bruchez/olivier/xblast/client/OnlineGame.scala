@@ -28,6 +28,7 @@ final class OnlineGame(
   private val screen = new MatchScreen(levels, (js.Math.random() * 0x7fffffff).toInt)
   private val canvas = new MatchCanvas(stage, screen)
   private val watching = start.you < 0
+  stage.mode(if watching then "Online match: you watch" else "Online match", online = true)
   private var ready = false
   private var stopped = false
 
