@@ -65,4 +65,6 @@ final class MatchCanvas(stage: Stage, screen: MatchScreen):
   /** Nothing more is drawn or played. */
   def stop(): Unit =
     stopped = true
+    // the last picture stays on the screen: the label must not say that a match is on
+    stage.mode("Nothing is played now")
     audio.stopAll()
