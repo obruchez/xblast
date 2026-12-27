@@ -93,6 +93,9 @@ final class Online(
   // the field of the name of a guest, and the field of the room code: the same for the same reason
   private val guestField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val codeField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
+  // the two fields for another password: kept too, the lobby can change while the visitor types
+  private val oldField = secret("password", "current-password")
+  private val freshField = secret("new-password", "new-password")
   // beside the title: what is known of the server and of the connection to it
   private val serverLine = dom.document.getElementById("server")
   // a match that is played again, and the name of the replay of the last match of the room
@@ -211,6 +214,7 @@ final class Online(
     delay = None
     attempts = 0
     account = None
+    closePassword()
     standings = None
     history = None
     ranked = Vector.empty
@@ -330,7 +334,7 @@ final class Online(
         ownLevel = Option.when(name.nonEmpty)(name)
         render()
       case PasswordChanged =>
-        changing = false
+        closePassword()
         notice = "The password is changed."
         render()
       case Standings(list) =>
@@ -626,8 +630,14 @@ final class Online(
       table.appendChild(tr)
     root.appendChild(table)
 
+  /** The form for another password goes away, and nothing typed stays in it. */
+  private def closePassword(): Unit =
+    changing = false
+    oldField.value = ""
+    freshField.value = ""
+
   private def secret(name: String, complete: String): dom.html.Input =
-    val field = element("input").asInstanceOf[dom.html.Input]
+    val field = dom.document.createElement("input").asInstanceOf[dom.html.Input]
     field.`type` = "password"
     field.size = 12
     field.maxLength = Protocol.MaxPassword
@@ -639,8 +649,8 @@ final class Online(
   private def passwordForm(): dom.html.Element =
     val form = element("form").asInstanceOf[dom.html.Form]
     form.className = "fields"
-    val old = secret("password", "current-password")
-    val fresh = secret("new-password", "new-password")
+    val old = oldField
+    val fresh = freshField
     val now = element("label", "Password now ")
     now.appendChild(old)
     val next = element("label", "New password ")
@@ -650,7 +660,7 @@ final class Online(
     val cancel = element("button", "Cancel").asInstanceOf[dom.html.Button]
     cancel.`type` = "button"
     cancel.onclick = _ =>
-      changing = false
+      closePassword()
       render()
     form.onsubmit = event =>
       event.preventDefault()
