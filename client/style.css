@@ -18,9 +18,10 @@ canvas { display: block; width: 100%; aspect-ratio: 960 / 688; background: #000;
 input, select, button { font: inherit; color: inherit; background: #1c1c24;
   border: 1px solid #45424e; border-radius: 4px; padding: 2px 8px; }
 button { cursor: pointer; }
-button:hover:not(:disabled) { border-color: #ffd700; }
+button:hover:not(:disabled) { border-color: #ffd700; background: #2e2e3a; }
 button:disabled { opacity: .45; cursor: default; }
 button.main { border-color: #ffd700; color: #ffd700; }
+button.main:hover:not(:disabled) { background: #ffd700; color: #101014; }
 button.current:disabled { opacity: 1; color: #ffd700; border-color: #ffd700; }
 h2 { font-size: 13px; font-weight: normal; letter-spacing: .15em; text-transform: uppercase;
   color: #ffd700; margin: 0; }
