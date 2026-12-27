@@ -30,9 +30,17 @@ import org.bruchez.olivier.xblast.sim.{LevelEdit, Rules}
   * @param onMatch
   *   a match starts: the local game must stop
   * @param toGame
-  *   gives the keyboard back to the game
+  *   gives the keyboard back to the game; the page stays where it is
+  * @param showGame
+  *   a match or a replay takes the screen: the keyboard goes to the game, and the page too
   */
-final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame: () => Unit):
+final class Online(
+    stage: Stage,
+    name: () => String,
+    onMatch: () => Unit,
+    toGame: () => Unit,
+    showGame: () => Unit
+):
   import ClientMessage.*
   import ServerMessage.*
 
@@ -78,6 +86,10 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
   // the fields of the login: they stay the same when the page is written again
   private val userField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val passField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
+  // the field of the room code: the same for the same reason
+  private val codeField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
+  // the line with the name, the points and the delay, when the page shows it
+  private var meLine: Option[dom.html.Element] = None
   // a match that is played again, and the name of the replay of the last match of the room
   private var replay: Option[ReplayGame] = None
   private var lastReplay: Option[String] = None
@@ -153,7 +165,7 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     endReplay()
     notice = ""
     replay = Some(new ReplayGame(stage, level, saved, () => render(), from, speed))
-    toGame()
+    showGame()
     render()
 
   private def send(message: ClientMessage): Unit =
@@ -354,14 +366,15 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         resyncing = false
         endReplay()
         game = Some(new OnlineGame(stage, level, m, send))
-        toGame()
+        showGame()
         render()
       case ReplaySaved(id) =>
         lastReplay = Some(id)
         render()
       case Pong(time) =>
         delay = Some(math.max(0, (js.Date.now() % Online.Day).toInt - time))
-        render()
+        // only this line: the rest of the page stays, with what the visitor does there
+        meLine.foreach(_.textContent = meText)
       case other =>
         for g <- game do
           g.receive(other)
@@ -491,20 +504,17 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
     root.appendChild(element("p", who))
 
   private def showLobby(): Unit =
-    val code = element("input").asInstanceOf[dom.html.Input]
-    code.size = Protocol.CodeLength
-    code.maxLength = Protocol.CodeLength
-    code.setAttribute("autocomplete", "off")
-    code.setAttribute("spellcheck", "false")
     val withCode = element("label", "Room code ")
-    withCode.appendChild(code)
+    withCode.appendChild(codeField)
     root.appendChild(
       row(
         button("New room")(send(Create)),
         withCode,
         button("Enter") {
-          val typed = code.value.trim.toUpperCase
-          if Protocol.validCode(typed) then send(Enter(typed))
+          val typed = codeField.value.trim.toUpperCase
+          if Protocol.validCode(typed) then
+            codeField.value = ""
+            send(Enter(typed))
           else
             notice = "A room code has 6 letters or digits."
             render()
@@ -645,7 +655,23 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
 
   /** Writes the part of the page about the games with others, from what is known now. */
   private def render(): Unit =
+    // a field that stays the same keeps the keyboard, if it had it
+    val held = Option(dom.document.activeElement).filter(root.contains)
+    meLine = None
     root.replaceChildren()
+    write()
+    for field <- held if root.contains(field) do
+      field.asInstanceOf[dom.html.Element].focus(new dom.FocusOptions { preventScroll = true })
+
+  private def meText: String =
+    val speed = delay.fold("")(ms => s", answer in $ms ms")
+    val points = account.fold("") { a =>
+      val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
+      s", ${a.points} points$games"
+    }
+    s"You are $myName$points$speed"
+
+  private def write(): Unit =
     for playing <- replay do
       val names = playing.problem match
         case Some(why) => s"cannot be played: $why"
@@ -689,12 +715,8 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
         root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
     else if !welcomed then root.appendChild(row(title, element("span", "Connecting...")))
     else
-      val speed = delay.fold("")(ms => s", answer in $ms ms")
-      val points = account.fold("") { a =>
-        val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
-        s", ${a.points} points$games"
-      }
-      val me = element("span", s"You are $myName$points$speed")
+      val me = element("span", meText)
+      meLine = Some(me)
       if account.isEmpty || changing then root.appendChild(row(title, me))
       else
         root.appendChild(
@@ -741,6 +763,10 @@ final class Online(stage: Stage, name: () => String, onMatch: () => Unit, toGame
       (() => socket.foreach(_.close())): js.Function0[Unit]
     // the link of a replay brought the visitor here
     Online.replayOf(dom.window.location.hash).foreach(watch)
+    codeField.size = Protocol.CodeLength
+    codeField.maxLength = Protocol.CodeLength
+    codeField.setAttribute("autocomplete", "off")
+    codeField.setAttribute("spellcheck", "false")
     userField.size = 12
     userField.maxLength = Protocol.MaxName
     userField.name = "username"

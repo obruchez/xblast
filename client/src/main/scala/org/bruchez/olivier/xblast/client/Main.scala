@@ -33,6 +33,13 @@ object Main:
     val painter = new Painter(images.file)
     val audio = new Audio(sounds)
     val keys = new Keys(dom.window)
+    // The keyboard goes to the game, and the page stays where it is: the visitor can be far down.
+    def toGame(): Unit = canvas.focus(new dom.FocusOptions { preventScroll = true })
+    // Something new takes the screen: the keyboard goes to the game, and the page goes to the top,
+    // where the game is.
+    def showGame(): Unit =
+      toGame()
+      dom.window.scrollTo(0, 0)
     // The sound is off until the player turns it on; the browser keeps the choice.
     val switch = dom.document.getElementById("sound").asInstanceOf[dom.html.Button]
     def showSound(): Unit =
@@ -51,7 +58,7 @@ object Main:
         try dom.window.localStorage.setItem(SoundKey, if audio.on then "on" else "off")
         catch case _: js.JavaScriptException => ()
         showSound()
-        canvas.focus()
+        toGame()
     )
     // A browser lets a page make sound only after a key or a click, and not after every key (not
     // after Escape, not after Shift alone): so the page asks again until the sound runs.
@@ -76,8 +83,8 @@ object Main:
       val next = new LocalGame(stage, settings, only)
       game = Some(next)
       next.start()
-      canvas.focus()
-    val panel = new SettingsPanel(keys, play(_, None), () => canvas.focus())
+      showGame()
+    val panel = new SettingsPanel(keys, play(_, None), () => toGame())
     online = Some(
       new Online(
         stage,
@@ -86,7 +93,8 @@ object Main:
           stopLocal()
           editor.foreach(_.leave())
         ,
-        () => canvas.focus()
+        () => toGame(),
+        () => showGame()
       )
     )
     editor = Some(
@@ -99,7 +107,6 @@ object Main:
         level => play(panel.current, Some(level))
       )
     )
-    canvas.focus()
     play(panel.current, None)
 
   def main(args: Array[String]): Unit =
