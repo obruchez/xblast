@@ -29,6 +29,11 @@ section { border-top: 1px solid #2c2a34; margin-top: 16px; padding-top: 12px; }
 .way { flex: 2 1 280px; border: 1px solid #2c2a34; border-radius: 6px; padding: 10px 12px; }
 .way + .way { flex: 3 1 420px; }
 .way .fields { margin-top: 8px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 4px 16px; }
+#server { color: #8a8794; font-size: 13px; }
+#server::before { content: "\25CF"; color: #55525e; margin-right: 6px; }
+#server.on::before { color: #7dd87d; }
 .together { display: inline-flex; gap: 8px; white-space: nowrap; }
 p { color: #9a968a; }
 #online p, #replays p { margin: 8px 0 0; }

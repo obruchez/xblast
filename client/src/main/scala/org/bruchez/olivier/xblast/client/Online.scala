@@ -93,8 +93,8 @@ final class Online(
   // the field of the name of a guest, and the field of the room code: the same for the same reason
   private val guestField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val codeField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
-  // the line with the name, the points and the delay, when the page shows it
-  private var meLine: Option[dom.html.Element] = None
+  // beside the title: what is known of the server and of the connection to it
+  private val serverLine = dom.document.getElementById("server")
   // a match that is played again, and the name of the replay of the last match of the room
   private var replay: Option[ReplayGame] = None
   private var lastReplay: Option[String] = None
@@ -381,7 +381,7 @@ final class Online(
       case Pong(time) =>
         delay = Some(math.max(0, (js.Date.now() % Online.Day).toInt - time))
         // only this line: the rest of the page stays, with what the visitor does there
-        meLine.foreach(_.textContent = meText)
+        showServer()
       case other =>
         for g <- game do
           g.receive(other)
@@ -720,7 +720,7 @@ final class Online(
   private def render(): Unit =
     // a field that stays the same keeps the keyboard, if it had it
     val held = Option(dom.document.activeElement).filter(root.contains)
-    meLine = None
+    showServer()
     root.replaceChildren()
     replayBar.replaceChildren()
     replayPart.replaceChildren()
@@ -729,13 +729,22 @@ final class Online(
     for field <- held if root.contains(field) do
       field.asInstanceOf[dom.html.Element].focus(new dom.FocusOptions { preventScroll = true })
 
+  /** The server of this page, the state of the connection, and the delay of an answer. */
+  private def showServer(): Unit =
+    val state =
+      if socket.isEmpty && known then "connection lost, trying again"
+      else if socket.isEmpty then "not connected"
+      else if !welcomed then "connecting"
+      else "connected" + delay.fold("")(ms => s", answer in $ms ms")
+    serverLine.textContent = s"Server ${dom.window.location.host}: $state"
+    serverLine.classList.toggle("on", welcomed)
+
   private def meText: String =
-    val speed = delay.fold("")(ms => s", answer in $ms ms")
     val points = account.fold(", a guest") { a =>
       val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
       s", ${a.points} points$games"
     }
-    s"You are $myName$points$speed"
+    s"You are $myName$points"
 
   private def write(): Unit =
     // first, where the visitor looks after a click
@@ -791,7 +800,6 @@ final class Online(
     else if !welcomed then root.appendChild(element("p", "Connecting..."))
     else
       val me = element("span", meText)
-      meLine = Some(me)
       val top = Vector.newBuilder[dom.Node]
       top += me
       if account.nonEmpty && !changing then
