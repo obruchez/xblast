@@ -253,10 +253,9 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
     text match
       case None =>
         root.appendChild(
-          row(button("Level editor")(open(storedLevel().getOrElse(LevelEdit.Empty))))
+          row(button("Open the level editor")(open(storedLevel().getOrElse(LevelEdit.Empty))))
         )
       case Some(_) =>
-        val title = element("b", "Level editor")
         val from = element("select").asInstanceOf[dom.html.Select]
         from.appendChild(element("option", "a level of the original"))
         for name <- stage.levelNames.sorted do
@@ -281,7 +280,6 @@ final class Editor(stage: Stage, stopGames: () => Unit, tryLevel: LevelConfig =>
         undoButton = Some(undo.asInstanceOf[dom.html.Button])
         root.appendChild(
           row(
-            title,
             undo,
             button("New level")(open(LevelEdit.Empty)),
             labelled("Start from", from),

@@ -19,9 +19,18 @@ input, select, button { font: inherit; color: inherit; background: #1c1c24;
   border: 1px solid #45424e; border-radius: 4px; padding: 2px 8px; }
 button { cursor: pointer; }
 button:hover:not(:disabled) { border-color: #ffd700; }
-button:disabled { color: #ffd700; cursor: default; }
+button:disabled { opacity: .45; cursor: default; }
+button.main { border-color: #ffd700; color: #ffd700; }
+button.current:disabled { opacity: 1; color: #ffd700; border-color: #ffd700; }
+h2 { font-size: 13px; font-weight: normal; letter-spacing: .15em; text-transform: uppercase;
+  color: #ffd700; margin: 0; }
+section { border-top: 1px solid #2c2a34; margin-top: 16px; padding-top: 12px; }
+.ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.way { flex: 2 1 280px; border: 1px solid #2c2a34; border-radius: 6px; padding: 10px 12px; }
+.way + .way { flex: 3 1 420px; }
+.way .fields { margin-top: 8px; }
+.apart { border-top: 1px solid #2c2a34; padding-top: 12px; }
 p { color: #9a968a; }
-#online { border-bottom: 1px solid #2c2a34; padding-bottom: 12px; }
 #online p { margin: 8px 0 0; }
 #online b { color: #ffd700; font-weight: normal; }
 #online .notice { color: #ff9a6a; }
@@ -31,7 +40,6 @@ p { color: #9a968a; }
 #online table.ranking th { color: #ffd700; font-weight: normal; }
 #online table.ranking tr.unofficial td { color: #8a8794; }
 select:disabled { opacity: .6; }
-#editor { border-top: 1px solid #2c2a34; margin-top: 12px; }
 #editor b { color: #ffd700; font-weight: normal; }
 #editor .notice { color: #ff9a6a; }
 #editor input[type=number] { width: 4em; }

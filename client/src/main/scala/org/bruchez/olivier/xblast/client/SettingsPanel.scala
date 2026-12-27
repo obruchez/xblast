@@ -93,6 +93,7 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
       if choosing.contains(action) then
         button.textContent = "Press a key (Esc to keep)"
         button.disabled = true
+        button.classList.add("current")
       else
         button.textContent = "Change"
         button.onclick = _ => choose(action)

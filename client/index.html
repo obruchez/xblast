@@ -15,8 +15,13 @@
     <button id="sound">Sound: off</button>
   </header>
   <canvas id="screen" width="960" height="688" tabindex="0"></canvas>
-  <section id="online"></section>
+  <section>
+    <h2>Play with others</h2>
+    <div id="online"></div>
+  </section>
   <section id="settings">
+    <h2>Local game</h2>
+    <p>A game against bots, in this browser. One starts when the page opens.</p>
     <div class="fields">
       <!-- a nickname for the game: password managers have nothing to fill here -->
       <label>Player <input id="set-name" type="text" maxlength="10" size="10" autocomplete="off"
@@ -29,12 +34,18 @@
       <button id="set-start">New game</button>
     </div>
     <p>These settings count from the next new game.</p>
+  </section>
+  <section>
+    <h2>Keys</h2>
     <div class="keys" id="set-keys"></div>
     <p><label><input id="set-walk" type="checkbox"> Walk until the stop key, as in the original
     game. If not, releasing a walk key stops the player.</label></p>
     <button id="set-default-keys">Default keys</button>
   </section>
-  <section id="editor"></section>
+  <section>
+    <h2>Level editor</h2>
+    <div id="editor"></div>
+  </section>
   <footer>
     <p>XBlast TNT is a game by Oliver Vogel and many others (1993 to 2006). This is a new program
     that plays the same game in the browser, with the pictures, the sounds and the levels of the

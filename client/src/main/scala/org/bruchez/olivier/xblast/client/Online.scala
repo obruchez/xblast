@@ -26,7 +26,7 @@ import org.bruchez.olivier.xblast.sim.{LevelEdit, Rules}
   * the tab, so loading the page again does the same.
   *
   * @param name
-  *   the name of the player, from the settings
+  *   the name of the player in the settings: the first name that the fields show
   * @param onMatch
   *   a match starts: the local game must stop
   * @param toGame
@@ -81,12 +81,11 @@ final class Online(
   private var credentials: Option[(String, String, Boolean)] = None
   // the name that the token of this tab was given for, when the page is loaded again
   private var resumeAs: Option[String] = None
-  // the name of the settings that the page shows now
-  private var shown = ""
   // the fields of the login: they stay the same when the page is written again
   private val userField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val passField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
-  // the field of the room code: the same for the same reason
+  // the field of the name of a guest, and the field of the room code: the same for the same reason
+  private val guestField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val codeField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   // the line with the name, the points and the delay, when the page shows it
   private var meLine: Option[dom.html.Element] = None
@@ -235,7 +234,8 @@ final class Online(
 
   private def connect(): Unit =
     val mine =
-      if known then myName else credentials.map(_._1).orElse(resumeAs).getOrElse(name())
+      if known then myName
+      else credentials.map(_._1).orElse(resumeAs).getOrElse(guestField.value.trim)
     resumeAs = None
     if !Protocol.validName(mine) then
       notice = "This name cannot be used with others: letters, digits, spaces and _ . - only."
@@ -399,6 +399,11 @@ final class Online(
       toGame()
     b
 
+  /** The button of the next thing to do stands out. */
+  private def main(button: dom.html.Element): dom.html.Element =
+    button.classList.add("main")
+    button
+
   private def row(children: dom.Node*): dom.html.Element =
     val div = element("div")
     div.className = "fields"
@@ -431,12 +436,31 @@ final class Online(
     address.value = link
     address.size = math.min(link.length, 60)
     address.onfocus = _ => address.select()
-    val invite = element("label", "Link for the others ")
+    root.appendChild(
+      row(
+        element("b", s"Room ${state.code}"),
+        button("Leave the room") {
+          game.foreach(_.stop())
+          game = None
+          room = None
+          send(Leave)
+        }
+      )
+    )
+    val invite =
+      element("label", s"The others come in with the code ${state.code}, or with this link ")
     invite.appendChild(address)
-    root.appendChild(row(element("b", s"Room ${state.code}"), invite))
-    root.appendChild(element("p", "Players: " + state.players.mkString(", ")))
+    root.appendChild(row(invite))
+    root.appendChild(element("p", "Players here: " + state.players.mkString(", ")))
     if state.watchers.nonEmpty then
       root.appendChild(element("p", "Watching: " + state.watchers.mkString(", ")))
+    val who =
+      if state.playing then "A match is on."
+      else if first then "You are the first player: you choose the match, and you start it."
+      else
+        val host = state.players.headOption.getOrElse("The first player")
+        s"$host is the first player, chooses the match, and starts it."
+    root.appendChild(element("p", who))
     val s = state.settings
     def numbers(range: Range): Seq[(Int, String)] = range.map(n => n -> n.toString)
     root.appendChild(
@@ -449,13 +473,7 @@ final class Online(
         choice("Teams", Seq(0 -> "none", 2 -> "2 teams", 3 -> "3 teams"), s.teams, free)(n =>
           send(Configure(s.copy(teams = n)))
         ),
-        button("Start the match", free)(send(Start)),
-        button("Leave the room") {
-          game.foreach(_.stop())
-          game = None
-          room = None
-          send(Leave)
-        }
+        main(button("Start the match", free)(send(Start)))
       )
     )
     for name <- ownLevel do
@@ -469,14 +487,16 @@ final class Online(
     if free then
       // the level of the editor of this browser, if it can be played
       val mine = Editor.storedLevel().filter(LevelEdit.problems(_).isEmpty)
-      root.appendChild(
-        row(
-          button("Play my level of the editor", mine.nonEmpty) {
-            mine.foreach(text => send(SetLevel(text)))
-          },
-          button("Play the levels of the game", ownLevel.nonEmpty)(send(SetLevel("")))
+      // nothing to choose without a level of the editor
+      if mine.nonEmpty || ownLevel.nonEmpty then
+        root.appendChild(
+          row(
+            button("Play my level of the editor", mine.nonEmpty) {
+              mine.foreach(text => send(SetLevel(text)))
+            },
+            button("Play the levels of the game", ownLevel.nonEmpty)(send(SetLevel("")))
+          )
         )
-      )
     for id <- lastReplay do
       val again = dom.window.location.href.takeWhile(_ != '#') + "#replay=" + id
       val field = element("input").asInstanceOf[dom.html.Input]
@@ -496,19 +516,17 @@ final class Online(
         element("p", "The last match counted for the ranking: " + moves.mkString(", "))
       )
     root.appendChild(row(listButton()))
-    val who =
-      if state.playing then "A match is on."
-      else if first then "You are the first player: you choose, and you start the match."
-      else
-        s"${state.players.headOption.getOrElse("The first player")} chooses, and starts the match."
-    root.appendChild(element("p", who))
 
   private def showLobby(): Unit =
+    root.appendChild(
+      element("p", "A match is played in a room. Open a new room, or go into a room that is open.")
+    )
     val withCode = element("label", "Room code ")
     withCode.appendChild(codeField)
     root.appendChild(
       row(
-        button("New room")(send(Create)),
+        main(button("New room")(send(Create))),
+        element("span", "or"),
         withCode,
         button("Enter") {
           val typed = codeField.value.trim.toUpperCase
@@ -518,14 +536,12 @@ final class Online(
           else
             notice = "A room code has 6 letters or digits."
             render()
-        },
-        listButton(),
-        button("Disconnect")(disconnect())
+        }
       )
     )
     for state <- lobby do
       root.appendChild(
-        element("p", s"Here now (${state.online.length}): " + state.online.mkString(", "))
+        element("p", if state.rooms.isEmpty then "No room is open now." else "Rooms open now:")
       )
       for summary <- state.rooms do
         val players = if summary.players.isEmpty then "nobody" else summary.players.mkString(", ")
@@ -537,7 +553,10 @@ final class Online(
             button("Enter")(send(Enter(summary.code)))
           )
         )
-      if state.rooms.isEmpty then root.appendChild(element("p", "No room is open."))
+      root.appendChild(
+        element("p", s"Connected now (${state.online.length}): " + state.online.mkString(", "))
+      )
+    root.appendChild(row(listButton()))
 
   private def listButton(): dom.html.Element =
     if standings.isEmpty then button("Ranking list")(send(AskStandings))
@@ -633,6 +652,34 @@ final class Online(
     Seq(element("b", "Password"), now, next, change, cancel).foreach(form.appendChild)
     form
 
+  /** One of the ways to connect: its name, its fields, and what it means. */
+  private def way(title: String, form: dom.html.Element, meaning: String): dom.html.Element =
+    val box = element("div")
+    box.className = "way"
+    Seq(element("b", title), form, element("p", meaning)).foreach(box.appendChild)
+    box
+
+  /** The field for the name of a guest. */
+  private def guestForm(): dom.html.Element =
+    val form = element("form").asInstanceOf[dom.html.Form]
+    form.className = "fields"
+    if guestField.value.isEmpty then guestField.value = name()
+    val guest = element("label", "Name ")
+    guest.appendChild(guestField)
+    val go = element("button", "Connect").asInstanceOf[dom.html.Button]
+    go.`type` = "submit"
+    form.onsubmit = event =>
+      event.preventDefault()
+      connect()
+      toGame()
+    Seq(guest, main(go)).foreach(form.appendChild)
+    way(
+      "As a guest",
+      form,
+      "Nothing to create: choose a name, and connect. The matches of a guest do not count for " +
+        "the ranking."
+    )
+
   /** The fields for the name and the password of an account. */
   private def accountForm(): dom.html.Element =
     val form = element("form").asInstanceOf[dom.html.Form]
@@ -650,8 +697,13 @@ final class Online(
     form.onsubmit = event =>
       event.preventDefault()
       signIn(create = false)
-    Seq(element("b", "With an account"), user, pass, enter, make).foreach(form.appendChild)
-    form
+    Seq(user, pass, enter, make).foreach(form.appendChild)
+    way(
+      "With an account",
+      form,
+      "A match between players with accounts counts for the ranking. No account yet? Choose a " +
+        s"name and a password (${Protocol.MinPassword} characters or more), then New account."
+    )
 
   /** Writes the part of the page about the games with others, from what is known now. */
   private def render(): Unit =
@@ -665,22 +717,29 @@ final class Online(
 
   private def meText: String =
     val speed = delay.fold("")(ms => s", answer in $ms ms")
-    val points = account.fold("") { a =>
+    val points = account.fold(", a guest") { a =>
       val games = if a.official then "" else s" (${a.games} of ${Protocol.OfficialGames} games)"
       s", ${a.points} points$games"
     }
     s"You are $myName$points$speed"
 
   private def write(): Unit =
+    // first, where the visitor looks after a click
+    if notice.nonEmpty then
+      val line = element("p", notice)
+      line.className = "notice"
+      root.appendChild(line)
     for playing <- replay do
       val names = playing.problem match
         case Some(why) => s"cannot be played: $why"
         case None      => if playing.finished then "is over" else "is on"
       val speeds = ReplayGame.Speeds.map { times =>
-        button(s"${times}x", times != playing.speed) {
+        val choice = button(s"${times}x", times != playing.speed) {
           playing.speed(times)
           render()
         }
+        if times == playing.speed then choice.classList.add("current")
+        choice
       }
       val controls = Seq(
         element("b", "Replay"),
@@ -704,31 +763,30 @@ final class Online(
             button("Next level", playing.level + 1 < playing.levelCount)(to(playing.level + 1))
           )
         )
-    val title = element("b", "With others")
     if socket.isEmpty && known then
-      root.appendChild(row(title, element("span", s"You are $myName"), button("Give up")(giveUp())))
+      root.appendChild(row(element("span", s"You are $myName"), button("Give up")(giveUp())))
     else if socket.isEmpty then
-      shown = name()
-      root.appendChild(row(title, button(s"Connect as $shown")(connect())))
-      root.appendChild(accountForm())
       for code <- wanted do
         root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
-    else if !welcomed then root.appendChild(row(title, element("span", "Connecting...")))
+      root.appendChild(element("p", "To play with others, connect first. There are two ways:"))
+      val ways = element("div")
+      ways.className = "ways"
+      ways.appendChild(guestForm())
+      ways.appendChild(accountForm())
+      root.appendChild(ways)
+    else if !welcomed then root.appendChild(element("p", "Connecting..."))
     else
       val me = element("span", meText)
       meLine = Some(me)
-      if account.isEmpty || changing then root.appendChild(row(title, me))
-      else
-        root.appendChild(
-          row(
-            title,
-            me,
-            button("Change the password") {
-              changing = true
-              render()
-            }
-          )
-        )
+      val top = Vector.newBuilder[dom.Node]
+      top += me
+      if account.nonEmpty && !changing then
+        top += button("Change the password") {
+          changing = true
+          render()
+        }
+      if room.isEmpty then top += button("Disconnect")(disconnect())
+      root.appendChild(row(top.result()*))
       if account.nonEmpty && changing then root.appendChild(passwordForm())
       room match
         case Some(state) => showRoom(state)
@@ -741,11 +799,9 @@ final class Online(
       file.onchange = _ => if file.files.length > 0 then open(file.files(0))
       val label = element("label", "Watch a replay file ")
       label.appendChild(file)
-      root.appendChild(row(label))
-    if notice.nonEmpty then
-      val line = element("p", notice)
-      line.className = "notice"
-      root.appendChild(line)
+      val apart = row(label)
+      apart.classList.add("apart")
+      root.appendChild(apart)
 
   /** The visitor does not want to wait for the connection to come back. */
   private def giveUp(): Unit =
@@ -767,13 +823,21 @@ final class Online(
     codeField.maxLength = Protocol.CodeLength
     codeField.setAttribute("autocomplete", "off")
     codeField.setAttribute("spellcheck", "false")
-    userField.size = 12
+    guestField.size = 12
+    guestField.maxLength = Protocol.MaxName
+    guestField.setAttribute("autocomplete", "off")
+    guestField.setAttribute("spellcheck", "false")
+    // a nickname: password managers have nothing to fill here
+    for mark <- Seq("data-1p-ignore", "data-bwignore") do guestField.setAttribute(mark, "")
+    guestField.setAttribute("data-lpignore", "true")
+    guestField.setAttribute("data-form-type", "other")
+    userField.size = 10
     userField.maxLength = Protocol.MaxName
     userField.name = "username"
     userField.setAttribute("autocomplete", "username")
     userField.setAttribute("spellcheck", "false")
     passField.`type` = "password"
-    passField.size = 12
+    passField.size = 10
     passField.maxLength = Protocol.MaxPassword
     passField.name = "password"
     passField.setAttribute("autocomplete", "current-password")
@@ -785,11 +849,6 @@ final class Online(
     dom.window.setInterval(
       () => if welcomed then send(Ping((js.Date.now() % Online.Day).toInt)),
       Online.PingMillis
-    )
-    // the name on the button follows the settings
-    dom.window.setInterval(
-      () => if socket.isEmpty && !known && name() != shown then render(),
-      2000
     )
   }
 
