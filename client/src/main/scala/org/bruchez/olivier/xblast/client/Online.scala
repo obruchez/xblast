@@ -45,6 +45,10 @@ final class Online(
   import ServerMessage.*
 
   private val root = dom.document.getElementById("online")
+  // under the game: the buttons of the replay that plays now
+  private val replayBar = dom.document.getElementById("replay")
+  // the part of the page about the replays
+  private val replayPart = dom.document.getElementById("replays")
 
   private var socket: Option[dom.WebSocket] = None
   private var welcomed = false
@@ -57,6 +61,8 @@ final class Online(
   private var ownLevel: Option[String] = None
   private var game: Option[OnlineGame] = None
   private var notice = ""
+  // the same for the replays: it is shown in their part of the page
+  private var replayNotice = ""
   private var delay: Option[Int] = None
   // the secret that gives this player its place back, from the last Welcome
   private var token = 0L
@@ -130,14 +136,14 @@ final class Online(
     loaded.onComplete {
       case Success(saved)   => play(saved, 0, 1)
       case Failure(problem) =>
-        notice = s"This replay cannot be played: ${problem.getMessage}."
+        replayNotice = s"This replay cannot be played: ${problem.getMessage}."
         render()
     }
 
   /** Reads a replay file of the visitor, and plays it. */
   private def open(file: dom.File): Unit =
     if file.size > Replay.MaxBytes then
-      notice = "This replay cannot be played: the file is too large."
+      replayNotice = "This replay cannot be played: the file is too large."
       render()
     else
       file.arrayBuffer().toFuture.onComplete { result =>
@@ -148,7 +154,7 @@ final class Online(
         read match
           case Right(saved) => play(saved, 0, 1)
           case Left(why)    =>
-            notice = s"This replay cannot be played: $why."
+            replayNotice = s"This replay cannot be played: $why."
             render()
       }
 
@@ -163,6 +169,7 @@ final class Online(
     game = None
     endReplay()
     notice = ""
+    replayNotice = ""
     replay = Some(new ReplayGame(stage, level, saved, () => render(), from, speed))
     showGame()
     render()
@@ -697,7 +704,11 @@ final class Online(
     form.onsubmit = event =>
       event.preventDefault()
       signIn(create = false)
-    Seq(user, pass, enter, make).foreach(form.appendChild)
+    // the two buttons stay on the same line
+    val buttons = element("span")
+    buttons.className = "together"
+    Seq(main(enter), make).foreach(buttons.appendChild)
+    Seq(user, pass, buttons).foreach(form.appendChild)
     way(
       "With an account",
       form,
@@ -711,7 +722,10 @@ final class Online(
     val held = Option(dom.document.activeElement).filter(root.contains)
     meLine = None
     root.replaceChildren()
+    replayBar.replaceChildren()
+    replayPart.replaceChildren()
     write()
+    writeReplays()
     for field <- held if root.contains(field) do
       field.asInstanceOf[dom.html.Element].focus(new dom.FocusOptions { preventScroll = true })
 
@@ -752,10 +766,10 @@ final class Online(
         endReplay()
         render()
       }
-      root.appendChild(row(controls*))
+      replayBar.appendChild(row(controls*))
       if playing.problem.isEmpty then
         def to(level: Int): Unit = play(playing.replay, level, playing.speed)
-        root.appendChild(
+        replayBar.appendChild(
           row(
             element("span", s"Level ${playing.level + 1} of ${playing.levelCount}"),
             button("Level before", playing.level > 0)(to(playing.level - 1)),
@@ -792,6 +806,21 @@ final class Online(
         case Some(state) => showRoom(state)
         case None        => showLobby()
       standings.foreach(showStandings)
+
+  /** Writes the part of the page about the replays. */
+  private def writeReplays(): Unit =
+    if replayNotice.nonEmpty then
+      val line = element("p", replayNotice)
+      line.className = "notice"
+      replayPart.appendChild(line)
+    replayPart.appendChild(
+      element(
+        "p",
+        "A replay is a match that was kept: it plays again on the screen of the game. The room " +
+          "gives a link and a file after each match, and the ranking list has the games of each " +
+          "player."
+      )
+    )
     if room.forall(!_.playing) then
       val file = element("input").asInstanceOf[dom.html.Input]
       file.`type` = "file"
@@ -799,9 +828,8 @@ final class Online(
       file.onchange = _ => if file.files.length > 0 then open(file.files(0))
       val label = element("label", "Watch a replay file ")
       label.appendChild(file)
-      val apart = row(label)
-      apart.classList.add("apart")
-      root.appendChild(apart)
+      replayPart.appendChild(row(label))
+    else replayPart.appendChild(element("p", "A match is on in your room: no replay now."))
 
   /** The visitor does not want to wait for the connection to come back. */
   private def giveUp(): Unit =
