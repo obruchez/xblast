@@ -49,3 +49,4 @@ select:disabled { opacity: .6; }
 #editor b { color: #ffd700; font-weight: normal; }
 #editor .notice { color: #ff9a6a; }
 #editor input[type=number] { width: 4em; }
+input::placeholder { color: #6a6772; }

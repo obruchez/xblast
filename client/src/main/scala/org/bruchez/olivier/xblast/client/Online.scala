@@ -526,7 +526,12 @@ final class Online(
 
   private def showLobby(): Unit =
     root.appendChild(
-      element("p", "A match is played in a room. Open a new room, or go into a room that is open.")
+      element(
+        "p",
+        "A match is played in a room. Open a new room, or go into a room that is open: with its " +
+          s"code (${Protocol.CodeLength} letters or digits, a player of the room gives it to " +
+          "you), or from the list below."
+      )
     )
     val withCode = element("label", "Room code ")
     withCode.appendChild(codeField)
@@ -857,6 +862,7 @@ final class Online(
     Online.replayOf(dom.window.location.hash).foreach(watch)
     codeField.size = Protocol.CodeLength
     codeField.maxLength = Protocol.CodeLength
+    codeField.placeholder = "ABC123"
     codeField.setAttribute("autocomplete", "off")
     codeField.setAttribute("spellcheck", "false")
     guestField.size = 12
