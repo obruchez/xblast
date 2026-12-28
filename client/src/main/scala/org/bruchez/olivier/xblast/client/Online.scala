@@ -459,94 +459,135 @@ final class Online(
     wrap.appendChild(select)
     wrap
 
+  /** The room of this visitor, in a box: a line with its code and its state, then one part per
+    * question, each with its name on the left: who to invite, who is here, which match, which
+    * level, and the last match.
+    */
   private def showRoom(state: RoomState): Unit =
     val first = state.players.headOption.contains(myName)
     val free = this.free(state)
-    val link = dom.window.location.href.takeWhile(_ != '#') + "#room=" + state.code
-    val address = element("input").asInstanceOf[dom.html.Input]
-    address.readOnly = true
-    address.value = link
-    address.size = math.min(link.length, 60)
-    address.onfocus = _ => address.select()
-    root.appendChild(
-      row(
-        element("b", s"Room ${state.code}"),
-        button("Leave the room") {
-          game.foreach(_.stop())
-          game = None
-          room = None
-          send(Leave)
-        }
-      )
+    val here = dom.window.location.href.takeWhile(_ != '#')
+    val box = element("div")
+    box.className = "room"
+    val status = element("span", if state.playing then "Match on" else "Waiting")
+    status.className = if state.playing then "state on" else "state"
+    val head = element("div")
+    head.className = "roomhead"
+    Seq(
+      element("b", s"Room ${state.code}"),
+      status,
+      button("Leave the room") {
+        game.foreach(_.stop())
+        game = None
+        room = None
+        send(Leave)
+      }
+    ).foreach(head.appendChild)
+    box.appendChild(head)
+    val parts = element("div")
+    parts.className = "parts"
+    box.appendChild(parts)
+    def part(label: String, content: dom.Node*): Unit =
+      val name = element("div", label)
+      name.className = "label"
+      val body = element("div")
+      content.foreach(body.appendChild)
+      parts.appendChild(name)
+      parts.appendChild(body)
+    def fixed(text: String): dom.html.Input =
+      val field = element("input").asInstanceOf[dom.html.Input]
+      field.readOnly = true
+      field.value = text
+      field.size = math.min(text.length, 48)
+      field.onfocus = _ => field.select()
+      field
+    def people(names: Vector[String], host: Boolean): dom.html.Element =
+      val list = element("div")
+      list.className = "people"
+      for (name, i) <- names.zipWithIndex do
+        val one = element("span", if name == myName then s"$name (you)" else name)
+        if host && i == 0 then one.classList.add("first")
+        list.appendChild(one)
+      list
+    def hint(text: String): dom.html.Element =
+      val line = element("p", text)
+      line.className = "hint"
+      line
+
+    val link = here + "#room=" + state.code
+    val invite = Vector.newBuilder[dom.Node]
+    invite += element("span", "The code")
+    invite += element("b", state.code)
+    invite += element("span", "or this link")
+    invite += fixed(link)
+    // the clipboard is there on a secure page only
+    if !js.isUndefined(dom.window.navigator.asInstanceOf[js.Dynamic].clipboard) then
+      val copy = element("button", "Copy").asInstanceOf[dom.html.Button]
+      copy.onclick = _ =>
+        dom.window.navigator.clipboard.writeText(link)
+        copy.textContent = "Copied"
+        toGame()
+      invite += copy
+    part("Invite", row(invite.result()*))
+
+    part("Players", people(state.players, host = true))
+    if state.watchers.nonEmpty then part("Watching", people(state.watchers, host = false))
+
+    val s = state.settings
+    def numbers(range: Range): Seq[(Int, String)] = range.map(n => n -> n.toString)
+    val settings = row(
+      choice("Bots", numbers(0 until Protocol.MaxPlayers), s.bots, free)(n =>
+        send(Configure(s.copy(bots = n)))
+      ),
+      choice("Lives", numbers(1 to 9), s.lives, free)(n => send(Configure(s.copy(lives = n)))),
+      choice("Victories", numbers(1 to 9), s.wins, free)(n => send(Configure(s.copy(wins = n)))),
+      choice("Teams", Seq(0 -> "none", 2 -> "2 teams", 3 -> "3 teams"), s.teams, free)(n =>
+        send(Configure(s.copy(teams = n)))
+      ),
+      main(button("Start the match", free)(send(Start)))
     )
-    val invite =
-      element("label", s"The others come in with the code ${state.code}, or with this link ")
-    invite.appendChild(address)
-    root.appendChild(row(invite))
-    root.appendChild(element("p", "Players here: " + state.players.mkString(", ")))
-    if state.watchers.nonEmpty then
-      root.appendChild(element("p", "Watching: " + state.watchers.mkString(", ")))
     val who =
-      if state.playing then "A match is on."
+      if state.playing then "A match is on: the next one can start when it is over."
       else if first then "You are the first player: you choose the match, and you start it."
       else
         val host = state.players.headOption.getOrElse("The first player")
         s"$host is the first player, chooses the match, and starts it."
-    root.appendChild(element("p", who))
-    val s = state.settings
-    def numbers(range: Range): Seq[(Int, String)] = range.map(n => n -> n.toString)
-    root.appendChild(
-      row(
-        choice("Bots", numbers(0 until Protocol.MaxPlayers), s.bots, free)(n =>
-          send(Configure(s.copy(bots = n)))
-        ),
-        choice("Lives", numbers(1 to 9), s.lives, free)(n => send(Configure(s.copy(lives = n)))),
-        choice("Victories", numbers(1 to 9), s.wins, free)(n => send(Configure(s.copy(wins = n)))),
-        choice("Teams", Seq(0 -> "none", 2 -> "2 teams", 3 -> "3 teams"), s.teams, free)(n =>
-          send(Configure(s.copy(teams = n)))
-        ),
-        main(button("Start the match", free)(send(Start)))
+    part("Match", settings, hint(who))
+
+    // the level of the editor of this browser, if it can be played
+    val mine = if free then Editor.storedLevel().filter(LevelEdit.problems(_).isEmpty) else None
+    // nothing to say, and nothing to choose, without a level of the editor
+    if ownLevel.nonEmpty || mine.nonEmpty then
+      val level = Vector.newBuilder[dom.Node]
+      level += element("span", ownLevel.fold("The levels of the game")(name => s"\"$name\""))
+      if free then
+        level += button("Play my level of the editor", mine.nonEmpty) {
+          mine.foreach(text => send(SetLevel(text)))
+        }
+        level += button("Play the levels of the game", ownLevel.nonEmpty)(send(SetLevel("")))
+      val notes = ownLevel.toSeq.map(_ =>
+        hint("A level made with the level editor: its matches do not count for the ranking.")
       )
-    )
-    for name <- ownLevel do
-      root.appendChild(
-        element(
-          "p",
-          s"This room plays the level \"$name\", made with the level editor. " +
-            "Its matches do not count for the ranking."
+      part("Level", (row(level.result()*) +: notes)*)
+
+    if lastReplay.nonEmpty || ranked.nonEmpty then
+      val last = Vector.newBuilder[dom.Node]
+      for id <- lastReplay do
+        val keep = element("a", "Keep the file").asInstanceOf[dom.html.Anchor]
+        keep.href = s"replay/$id"
+        keep.setAttribute("download", s"xblast-$id.xbr")
+        last += row(
+          button("Watch it", !state.playing)(watch(id)),
+          keep,
+          element("span", "or this link"),
+          fixed(here + "#replay=" + id)
         )
-      )
-    if free then
-      // the level of the editor of this browser, if it can be played
-      val mine = Editor.storedLevel().filter(LevelEdit.problems(_).isEmpty)
-      // nothing to choose without a level of the editor
-      if mine.nonEmpty || ownLevel.nonEmpty then
-        root.appendChild(
-          row(
-            button("Play my level of the editor", mine.nonEmpty) {
-              mine.foreach(text => send(SetLevel(text)))
-            },
-            button("Play the levels of the game", ownLevel.nonEmpty)(send(SetLevel("")))
-          )
-        )
-    for id <- lastReplay do
-      val again = dom.window.location.href.takeWhile(_ != '#') + "#replay=" + id
-      val field = element("input").asInstanceOf[dom.html.Input]
-      field.readOnly = true
-      field.value = again
-      field.size = math.min(again.length, 60)
-      field.onfocus = _ => field.select()
-      val label = element("label", "The last match again ")
-      label.appendChild(field)
-      val keep = element("a", "Keep the file").asInstanceOf[dom.html.Anchor]
-      keep.href = s"replay/$id"
-      keep.setAttribute("download", s"xblast-$id.xbr")
-      root.appendChild(row(label, button("Watch it", !state.playing)(watch(id)), keep))
-    if ranked.nonEmpty then
-      val moves = ranked.map(c => s"${c.name} from ${c.before} to ${c.after}")
-      root.appendChild(
-        element("p", "The last match counted for the ranking: " + moves.mkString(", "))
-      )
+      if ranked.nonEmpty then
+        val moves = ranked.map(c => s"${c.name} from ${c.before} to ${c.after}")
+        last += hint("It counted for the ranking: " + moves.mkString(", "))
+      part("Last match", last.result()*)
+
+    root.appendChild(box)
     root.appendChild(row(listButton()))
 
   private def showLobby(): Unit =

@@ -60,6 +60,21 @@ footer p { font-size: 13px; }
 .rooms td.names { width: 100%; white-space: normal; }
 .rooms td.state.on { color: #7dd87d; }
 .rooms td.go { text-align: right; }
+.room { border: 1px solid #2c2a34; border-radius: 6px; margin-top: 12px; }
+.roomhead { display: flex; align-items: center; gap: 16px; padding: 8px 12px; background: #16161c;
+  border-bottom: 1px solid #2c2a34; border-radius: 6px 6px 0 0; }
+.roomhead button { margin-left: auto; }
+.state { color: #8a8794; }
+.state.on { color: #7dd87d; }
+.parts { display: grid; grid-template-columns: max-content 1fr; gap: 14px 20px; padding: 12px;
+  align-items: baseline; }
+.parts .label { color: #8a8794; font-size: 13px; }
+.parts .fields { margin-top: 0; }
+#online .parts .fields + .fields { margin-top: 8px; }
+#online .parts p.hint { margin-top: 6px; }
+.people { display: flex; flex-wrap: wrap; gap: 6px; }
+.people span { border: 1px solid #45424e; border-radius: 999px; padding: 0 10px; }
+.people span.first { border-color: #ffd700; color: #ffd700; }
 select:disabled { opacity: .6; }
 #editor b { color: #ffd700; font-weight: normal; }
 #editor .notice { color: #ff9a6a; }
