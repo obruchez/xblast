@@ -96,6 +96,8 @@ final class Hub(
         settings,
         running.nonEmpty
       )
+    // the members whose connection is lost now: the others see it
+    def away: ServerMessage = Away(names(members.filter(_.connection.isEmpty)))
 
   private val log = LoggerFactory.getLogger(classOf[Hub])
 
@@ -173,6 +175,7 @@ final class Hub(
       else
         session.away = 0
         present(session, false)
+        session.room.foreach(room => sendAll(room, room.away))
     }
 
   private def refuse(session: Session, reason: String): Unit =
@@ -209,6 +212,7 @@ final class Hub(
         send(known, room.state)
         if room.own.nonEmpty then send(known, RoomLevel(room.ownName))
         present(known, true)
+        sendAll(room, room.away)
         room.running.foreach(again(known, _))
 
   /** The match from its start, for one client. */
@@ -433,6 +437,7 @@ final class Hub(
     room.members :+= session
     session.room = Some(room)
     sendAll(room, room.state)
+    if room.members.exists(_.connection.isEmpty) then send(session, room.away)
     if room.own.nonEmpty then send(session, RoomLevel(room.ownName))
     // somebody who comes during a match watches it from where it is
     room.running.foreach(again(session, _))
@@ -451,7 +456,10 @@ final class Hub(
         if running.seats.forall(_.isEmpty) then room.running = None
       }
       if room.members.isEmpty then rooms.remove(room.code)
-      else sendAll(room, room.state)
+      else
+        sendAll(room, room.state)
+        // somebody whose connection did not come back: the list of the lost ones is shorter
+        if session.connection.isEmpty then sendAll(room, room.away)
       lobbyChanged = true
     }
 

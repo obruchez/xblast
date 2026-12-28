@@ -209,7 +209,8 @@ class AccountsSuite extends munit.FunSuite:
       case Vector(
             _: Welcome,
             Signed(Standing("Ann", 1000, 0)),
-            RoomState(`code`, players, _, _, _)
+            RoomState(`code`, players, _, _, _),
+            Away(Vector())
           ) =>
         assertEquals(players, Vector("Ann"))
       case other => fail(other.toString)

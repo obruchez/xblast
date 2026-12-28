@@ -96,6 +96,8 @@ class CodecSuite extends munit.FunSuite:
       )
     ),
     ServerMessage.RoomState("ABC234", Vector("Ann"), Vector.empty, RoomSettings.Default, false),
+    ServerMessage.Away(Vector.empty),
+    ServerMessage.Away(Vector("Ann", "Watcher 3")),
     ServerMessage.RoomState(
       "ABC234",
       setup.names,

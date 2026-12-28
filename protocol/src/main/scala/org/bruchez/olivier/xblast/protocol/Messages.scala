@@ -4,7 +4,7 @@ import org.bruchez.olivier.xblast.sim.{GameSetup, LevelConfig, LevelEdit}
 
 object Protocol:
   /** The version of the messages: a server and a client must have the same. */
-  val Version = 2
+  val Version = 3
 
   val MaxPlayers = 6
   val MaxName = 16
@@ -275,6 +275,11 @@ enum ServerMessage:
       settings: RoomSettings,
       playing: Boolean
   )
+
+  /** For the people in a room: the members whose connection is lost now. Their place is kept for a
+    * short time, so they can come back; then they are out of the room.
+    */
+  case Away(names: Vector[String])
 
   /** @param you
     *   the player of this client, or -1 for somebody who only watches

@@ -446,10 +446,11 @@ class HubSuite extends munit.FunSuite:
     Vector(ann, bob).foreach(_.news())
     val setup = ann.view.get.setup.get
 
-    // Bob's connection is lost. Nobody is told: he may come back
+    // Bob's connection is lost. He keeps his place, he may come back: Ann hears only that he has
+    // no connection now
     hub.disconnected(bob)
     assertEquals((hub.connections, hub.away), (1, 1))
-    assertEquals(ann.news(), Vector.empty)
+    assertEquals(ann.news(), Vector(Away(Vector("Bob"))))
     // his name is still his, and a wrong token is worth nothing
     for token <- Seq(0L, bob.token + 1) do
       val thief = new Client(hub)
@@ -464,13 +465,16 @@ class HubSuite extends munit.FunSuite:
     back.say(Hello(Protocol.Version, 1, "Bob", bob.token))
     val news = back.news()
     assertEquals(
-      news.take(3),
+      news.take(4),
       Vector(
         Welcome(Protocol.Version, 1, bob.token),
         RoomState(code, Vector("Ann", "Bob"), Vector.empty, settings, true),
+        Away(Vector.empty),
         MatchStart(setup, 1)
       )
     )
+    // Ann hears that he is back
+    assert(ann.news().contains(Away(Vector.empty)))
     assert(!news.contains(Dropped(1)))
     assertEquals(back.view.get.problem, None)
     assertEquals(back.view.get.game.get.gameTime, ann.view.get.game.get.gameTime)
@@ -497,13 +501,19 @@ class HubSuite extends munit.FunSuite:
     assertEquals(ann2.view.get.problem, None)
 
     // Bob is away for more than 30 seconds: his place is free, and so is his name
+    ann2.news()
     hub.disconnected(back)
+    assertEquals(ann2.news(), Vector(Away(Vector("Bob"))))
     for _ <- 0 until Hub.GraceTicks do hub.tick()
     assertEquals(hub.away, 1)
     assertEquals(ann2.room.get.players, Vector("Ann", "Bob"))
+    ann2.news()
     hub.tick()
     assertEquals(hub.away, 0)
     assertEquals(ann2.room.get.players, Vector("Ann"))
+    // the room without him, and nobody is away any more
+    val after = ann2.news()
+    assert(after.indexOf(Away(Vector.empty)) > after.indexWhere(_.isInstanceOf[RoomState]))
     // his old token is worth nothing now: he is somebody new, in the lobby
     val again = new Client(hub)
     again.say(Hello(Protocol.Version, 1, "Bob", bob.token))
@@ -537,6 +547,11 @@ class HubSuite extends munit.FunSuite:
     back.say(Hello(Protocol.Version, 1, "Carl", carl.token))
     assertEquals(back.view.get.you, 1)
     assertEquals(back.view.get.problem, None)
+    // somebody who comes into the room hears who is away in it
+    hub.disconnected(back)
+    val dora = client(hub, "Dora")
+    dora.say(Enter(bob.room.get.code))
+    assert(dora.news().contains(Away(Vector("Carl"))))
   }
 
   test("a client that lost its way gets the match again, a few times") {

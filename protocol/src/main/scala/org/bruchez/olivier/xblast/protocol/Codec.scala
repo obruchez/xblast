@@ -292,6 +292,9 @@ object Codec:
         list.foreach(writeStanding(w, _))
       case ServerMessage.PasswordChanged =>
         w.u8(21)
+      case ServerMessage.Away(names) =>
+        w.u8(22)
+        writeNames(w, names)
       case ServerMessage.RoomLevel(name) =>
         w.u8(19)
         w.string(name)
@@ -376,6 +379,7 @@ object Codec:
           ServerMessage.Standings(Vector.fill(lines)(readStanding(r)))
         case 19 => ServerMessage.RoomLevel(r.string(Protocol.MaxLevelName))
         case 21 => ServerMessage.PasswordChanged
+        case 22 => ServerMessage.Away(readNames(r, Protocol.MaxPlayers + Protocol.MaxWatchers))
         case 20 => ServerMessage.LevelText(r.string(Protocol.MaxLevelName), r.text())
         case 18 =>
           val player = name(r)
