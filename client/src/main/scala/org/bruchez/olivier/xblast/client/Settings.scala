@@ -104,6 +104,16 @@ object Settings:
 
   val ActionNames: Vector[String] = Actions.map(_._1)
 
+  /** Where the keys work: what the page says, and the actions that it is about. A match with
+    * others has no pause and no level given up: one player cannot stop the others.
+    */
+  val Where: Vector[(String, Vector[String])] = Vector(
+    "In a local game and in an online match" ->
+      Vector("up", "left", "down", "right", "stop", "bomb", "special"),
+    "In a local game and in a replay" -> Vector("pause"),
+    "In a local game only" -> Vector("next")
+  )
+
   val DefaultKeys: Map[String, Vector[String]] = Map(
     "up" -> Vector("arrowup", "w"),
     "left" -> Vector("arrowleft", "a"),

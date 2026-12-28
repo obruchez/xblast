@@ -75,14 +75,25 @@ final class SettingsPanel(keys: Keys, onStart: Settings => Unit, toGame: () => U
       .clean
     save()
 
-  /** One line per action: its keys, what it does, and a button to choose another key.
+  /** One line per action: its keys, what it does, and a button to choose another key. The
+    * actions come in parts, by where their keys work.
     *
     * @param choosing
     *   the action that waits for its new key
     */
   private def showKeys(choosing: Option[String]): Unit =
     keyRows.replaceChildren()
-    for (action, text) <- Settings.Actions do
+    val texts = Settings.Actions.toMap
+    for
+      (where, actions) <- Settings.Where
+      (action, first) <- actions.zipWithIndex.map((action, i) => (action, i == 0))
+    do
+      if first then
+        val part = dom.document.createElement("div")
+        part.classList.add("where")
+        part.textContent = where
+        keyRows.append(part)
+      val text = texts(action)
       val label = dom.document.createElement("b")
       val mine = settings.keys.getOrElse(action, Vector.empty)
       label.textContent =

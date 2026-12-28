@@ -37,8 +37,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory client/target/web
 
 Then open `http://127.0.0.1:8000/`. This is a local game: you against bots of the original,
 on levels chosen at random. Arrows or W A S D to walk, space to drop a bomb, shift for the
-special key, P for pause, N to give the level up. Space or Enter starts a level and goes on
-after it. Before a level, the screen shows what the level is like, with the texts of the
+special key, P for pause, N to give the level up (these two in a local game only: a match
+with others has no pause). Space or Enter starts a level and goes on after it. Before a level, the screen shows what the level is like, with the texts of the
 original. Between two levels comes the score board; the first player with three victories
 wins the game.
 

@@ -78,6 +78,10 @@ class SettingsSuite extends munit.FunSuite:
     assertEquals(Settings.read("name=a=b").name, "a=b")
   }
 
+  test("the page says where each key works: every action, once") {
+    assertEquals(Settings.Where.flatMap(_._2).sorted, Settings.ActionNames.sorted)
+  }
+
   test("the names of the keys") {
     assertEquals(Settings.key(" "), "space")
     assertEquals(Settings.key("ArrowUp"), "arrowup")
