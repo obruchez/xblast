@@ -547,7 +547,10 @@ final class Online(
     val lost = (state.players ++ state.watchers).filter(n => away.contains(n) && n != myName)
     val wait = lost.headOption.toSeq.map { _ =>
       val who = if lost.length == 1 then s"${lost.head} has" else s"${lost.mkString(", ")} have"
-      hint(s"$who no connection now. The place is kept for a short time, then it is free.")
+      hint(
+        s"$who no connection now. The place is kept for a short time: who connects again with " +
+          "the same name gets it back."
+      )
     }
     part("Players", (people(state.players, host = true) +: wait)*)
     if state.watchers.nonEmpty then part("Watching", people(state.watchers, host = false))
