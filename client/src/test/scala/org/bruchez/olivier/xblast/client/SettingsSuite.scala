@@ -110,3 +110,14 @@ class SettingsSuite extends munit.FunSuite:
     assertEquals(Nicknames.pick(_ => 0), "Brave Otter")
     assertEquals(Nicknames.pick(n => n - 1), "Cosmic Marmot")
   }
+
+  test("the line about the server for a visitor who is not connected") {
+    def line(players: Int, rooms: Int, waiting: Int): Option[String] =
+      Online.nowLine(s"""{"players":$players,"rooms":$rooms,"waiting":$waiting}""")
+    assertEquals(line(0, 0, 0), Some("Nobody is on the server now."))
+    assertEquals(line(1, 0, 0), Some("Now on the server: 1 player, no room."))
+    assertEquals(line(5, 2, 1), Some("Now on the server: 5 players, 2 rooms (1 waiting for players)."))
+    assertEquals(line(2, 1, 0), Some("Now on the server: 2 players, 1 room (0 waiting for players)."))
+    assertEquals(Online.nowLine("<html>"), None)
+    assertEquals(Online.nowLine(""), None)
+  }

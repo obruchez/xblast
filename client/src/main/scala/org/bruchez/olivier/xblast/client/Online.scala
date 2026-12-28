@@ -105,6 +105,9 @@ final class Online(
   private val freshField = secret("new-password", "new-password")
   // beside the title: what is known of the server and of the connection to it
   private val serverLine = dom.document.getElementById("server")
+  // before the visitor connects: how many people and rooms the server has now
+  private val nowLine = dom.document.createElement("p").asInstanceOf[dom.html.Element]
+  private var askedNow = 0.0
   // a match that is played again, and the name of the replay of the last match of the room
   private var replay: Option[ReplayGame] = None
   private var lastReplay: Option[String] = None
@@ -790,6 +793,21 @@ final class Online(
     Seq(element("b", title), form, element("p", meaning)).foreach(box.appendChild)
     box
 
+  /** Asks the server how many people and rooms it has: only while the visitor is not connected (the
+    * lobby says it after that), and only while the page is on the screen.
+    */
+  private def askNow(): Unit =
+    if socket.isEmpty && !dom.document.hidden then
+      askedNow = js.Date.now()
+      dom
+        .fetch("now")
+        .toFuture
+        .flatMap(answer => answer.text().toFuture.map(text => if answer.ok then text else ""))
+        .onComplete {
+          case Success(text) => nowLine.textContent = Online.nowLine(text).getOrElse("")
+          case Failure(_)    => nowLine.textContent = ""
+        }
+
   /** The name that the field of a guest starts with: the last name that this browser connected
     * with as a guest, or the name of the local game if the visitor chose one, or a name of two
     * words that is kept for the next time. Never the default name of the local game: two visitors
@@ -839,7 +857,8 @@ final class Online(
   private def accountForm(): dom.html.Element =
     val form = element("form").asInstanceOf[dom.html.Form]
     form.className = "fields"
-    if userField.value.isEmpty then userField.value = name()
+    // the default name of the local game is not a name for an account
+    if userField.value.isEmpty && name() != Settings.DefaultName then userField.value = name()
     val user = element("label", "Name ")
     user.appendChild(userField)
     val pass = element("label", "Password ")
@@ -940,6 +959,8 @@ final class Online(
     if socket.isEmpty && known then
       root.appendChild(row(element("span", s"You are $myName"), button("Give up")(giveUp())))
     else if socket.isEmpty then
+      root.appendChild(nowLine)
+      if js.Date.now() - askedNow > Online.NowMillis / 2 then askNow()
       for code <- wanted do
         root.appendChild(element("p", s"You have a link to the room $code: connect to go in."))
       root.appendChild(element("p", "To play with others, connect first. There are two ways:"))
@@ -1038,10 +1059,37 @@ final class Online(
       () => if welcomed then send(Ping((js.Date.now() % Online.Day).toInt)),
       Online.PingMillis
     )
+    dom.window.setInterval(() => askNow(), Online.NowMillis)
+    // a page that comes back to the screen does not wait for the next turn
+    dom.document.addEventListener("visibilitychange", (_: dom.Event) => askNow())
   }
 
 object Online:
   val PingMillis = 5000.0
+
+  /** how often a visitor who is not connected asks the server how many people it has */
+  val NowMillis = 15000.0
+
+  /** The line for a visitor who is not connected, from the answer of the server to `GET /now`;
+    * nothing if the answer is not what it should be.
+    */
+  def nowLine(answer: String): Option[String] =
+    def number(name: String): Option[Int] =
+      (s"\"$name\":(\\d{1,6})").r.findFirstMatchIn(answer).map(_.group(1).toInt)
+    for
+      players <- number("players")
+      rooms <- number("rooms")
+      waiting <- number("waiting")
+    yield
+      if players == 0 then "Nobody is on the server now."
+      else
+        val people = if players == 1 then "1 player" else s"$players players"
+        val places =
+          if rooms == 0 then "no room"
+          else
+            val all = if rooms == 1 then "1 room" else s"$rooms rooms"
+            s"$all ($waiting waiting for players)"
+        s"Now on the server: $people, $places."
   val Day = 86400000.0
 
   /** how long to wait before each new try to connect, in milliseconds: 20 seconds in all, less than

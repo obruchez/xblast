@@ -47,6 +47,7 @@ footer p { font-size: 13px; }
 #online table.ranking th, #online table.ranking td { padding: 2px 16px 2px 0; text-align: left; }
 #online table.ranking th { color: #ffd700; font-weight: normal; }
 #online table.ranking tr.unofficial td { color: #8a8794; }
+#online p:empty { display: none; }
 #online p.hint { font-size: 13px; color: #8a8794; }
 .rooms { max-height: 17em; overflow-y: auto; margin-top: 8px; border: 1px solid #2c2a34;
   border-radius: 6px; scrollbar-color: #45424e #16161c; }
