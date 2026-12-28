@@ -17,6 +17,9 @@ object Protocol:
   val MaxLevelText: Int = LevelEdit.MaxBytes
   val MaxReason = 120
 
+  /** why the server refuses somebody whose name is the name of somebody who is connected */
+  val NameTaken = "somebody has this name already"
+
   /** the people in one room who only watch */
   val MaxWatchers = 20
 

@@ -252,7 +252,7 @@ final class Hub(
           s.connection.isEmpty && s.account.isEmpty && s.name.contains(name)
         )
         if lost.nonEmpty then takeOver(session, lost.get)
-        else if taken(name) then refuse(session, "somebody has this name already")
+        else if taken(name) then refuse(session, Protocol.NameTaken)
         else if accounts.exists(_.registered(name)) then
           refuse(session, "this name has an account: log in with its password")
         else welcome(session, name)
@@ -275,7 +275,7 @@ final class Hub(
         val key = name.toLowerCase
         if create && taken(name) then
           loginsRefused += 1
-          refuse(session, "somebody has this name already")
+          refuse(session, Protocol.NameTaken)
         else
           session.pending = true
           if create then making += key
@@ -298,7 +298,7 @@ final class Hub(
         known.standing = Some(standing)
         takeOver(session, known)
       case None =>
-        if taken(account.name) then refuse(session, "somebody has this name already")
+        if taken(account.name) then refuse(session, Protocol.NameTaken)
         else
           session.account = Some(account.id)
           session.standing = Some(standing)
