@@ -14,7 +14,7 @@ again. The goals are a permanent server with a lobby, a network that works over 
 Internet, accounts and a ranking, replays, all the original levels with an editor, and
 exactly the same gameplay as the original.
 
-**Status: online since December 2026, and still young.**
+**Status: online since December 2026.**
 
 ## What is here
 
