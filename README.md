@@ -14,8 +14,7 @@ again. The goals are a permanent server with a lobby, a network that works over 
 Internet, accounts and a ranking, replays, all the original levels with an editor, and
 exactly the same gameplay as the original.
 
-**Status: online since December 2026, and still young.** The plan and the state of each
-step are in [`docs/plan.md`](docs/plan.md) (in French).
+**Status: online since December 2026, and still young.**
 
 ## What is here
 
@@ -32,7 +31,7 @@ step are in [`docs/plan.md`](docs/plan.md) (in French).
 | `packer/` | writes the packs of files that the client loads |
 | `fidelity/` | tests that compare `sim/` and `media/` with the results of the oracle |
 | `tools/` | scripts that write Scala code from the original source |
-| `docs/` | plan |
+| `docs/` | picture of the game |
 
 ## Play in the browser
 

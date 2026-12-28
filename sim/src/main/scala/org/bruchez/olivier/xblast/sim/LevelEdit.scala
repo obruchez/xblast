@@ -162,7 +162,7 @@ object LevelEdit:
             number <- file.section(section).flatMap(_.int(key))
             if number < low || number > high
           do out += s"[$section] $key must be between $low and $high"
-          // the original stops on these: see docs/plan.md
+          // the original stops on these
           val bombs = Vector(
             "default" -> level.defaultBomb,
             "special" -> level.specialBomb,
