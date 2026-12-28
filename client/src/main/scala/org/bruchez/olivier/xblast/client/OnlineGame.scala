@@ -46,8 +46,10 @@ final class OnlineGame(
           case Phase.Intro             => s"$bomb when you are ready"
           case Phase.Playing           =>
             screen.view.game.fold("")(_.level.name) + (if watching then " (you watch)" else "")
-          case Phase.Winner => "The match is over"
-          case _            => ""
+          case Phase.Winner => "The match is over: the room comes back in a moment"
+          // the server goes on by itself: no key is waited for
+          case Phase.Jump | Phase.Scores => "The level is over"
+          case _                         => ""
 
   /** A message of the server about the match. */
   def receive(message: ServerMessage): Unit =

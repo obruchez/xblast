@@ -114,6 +114,23 @@ final class Online(
   /** True while a match is on the screen. */
   def playing: Boolean = game.nonEmpty
 
+  /** True when this visitor can start a match in the room: the first player, and no match on. */
+  private def free(state: RoomState): Boolean =
+    !state.playing && state.players.headOption.contains(myName)
+
+  /** What the line above the game says when a match is over and its last picture stays: who
+    * starts the next match, and how.
+    */
+  private def afterMatch(state: RoomState): String =
+    if free(state) then s"${stage.keys.labels("bomb")} for a new match"
+    else
+      val host = state.players.headOption.getOrElse("The first player")
+      s"The match is over: $host starts the next one"
+
+  // after a match, the first player starts the next one with the bomb key too, as in a local
+  // game: the button is under the game, and the eyes are on the game
+  stage.keys.onBomb = () => if game.nonEmpty && room.exists(free) then send(Start)
+
   /** The local game takes the screen: the match of the room, if any, is not shown any more. */
   def toLocal(): Unit =
     game.foreach(_.stop())
@@ -369,6 +386,7 @@ final class Online(
         if !m.playing then
           game.foreach(_.stop())
           resyncs = 0
+          if game.nonEmpty then stage.status.textContent = afterMatch(m)
         render()
       case m: MatchStart =>
         onMatch()
@@ -440,7 +458,7 @@ final class Online(
 
   private def showRoom(state: RoomState): Unit =
     val first = state.players.headOption.contains(myName)
-    val free = first && !state.playing
+    val free = this.free(state)
     val link = dom.window.location.href.takeWhile(_ != '#') + "#room=" + state.code
     val address = element("input").asInstanceOf[dom.html.Input]
     address.readOnly = true

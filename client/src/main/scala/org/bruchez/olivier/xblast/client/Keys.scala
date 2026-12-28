@@ -28,6 +28,11 @@ final class Keys(target: dom.EventTarget):
   /** called for the actions that are not for the player in the game: "pause", "next" */
   var onCommand: String => Unit = _ => ()
 
+  /** called when the bomb key goes down, also when no game reads the keys: after a match, the
+    * key starts the next one
+    */
+  var onBomb: () => Unit = () => ()
+
   /** When set, the next key goes there and nowhere else: to choose the key of an action. */
   var capture: Option[String => Unit] = None
 
@@ -68,7 +73,9 @@ final class Keys(target: dom.EventTarget):
                   held = held.filter(_ != dir) :+ dir
                   send(dir)
                 else if action == "stop" then send(Stop)
-                else if action == "bomb" then bomb = true
+                else if action == "bomb" then
+                  bomb = true
+                  onBomb()
                 else if action == "special" then special = true
                 else onCommand(action)
             }
