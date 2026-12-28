@@ -97,3 +97,16 @@ class SettingsSuite extends munit.FunSuite:
     assertEquals(PlayerLook.Shapes.distinct.length, 20)
     assertEquals(PlayerLook.Shapes.head, "normal")
   }
+
+  test("the names for the guests: all of them can be used, and none is taken by a bot") {
+    import org.bruchez.olivier.xblast.protocol.Protocol
+    import org.bruchez.olivier.xblast.sim.GameSetup
+    val all = Nicknames.all
+    assertEquals(all.length, 1600)
+    assertEquals(all.distinct.length, all.length)
+    assert(all.forall(Protocol.validName), all.filterNot(Protocol.validName).take(3))
+    assert(!all.contains(Settings.DefaultName))
+    assert(all.forall(name => !GameSetup.DefaultNames.contains(name)))
+    assertEquals(Nicknames.pick(_ => 0), "Brave Otter")
+    assertEquals(Nicknames.pick(n => n - 1), "Cosmic Marmot")
+  }

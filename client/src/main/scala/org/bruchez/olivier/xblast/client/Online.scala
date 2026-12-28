@@ -81,6 +81,8 @@ final class Online(
   private var account: Option[Standing] = None
   private var standings: Option[Vector[Standing]] = None
   private var ranked = Vector.empty[RankChange]
+  // the visitor asked to connect as a guest, and the server has not answered yet
+  private var asGuest = false
   // the members of the room whose connection is lost now
   private var away = Vector.empty[String]
   // the last games of a player of the ranking list, if they are shown
@@ -334,6 +336,9 @@ final class Online(
         known = true
         attempts = 0
         resyncing = false
+        // the name of a guest that worked is the name of the next time, in a new tab too
+        if asGuest && credentials.isEmpty then keepGuestName(myName)
+        asGuest = false
         credentials = None
         token = secret
         remember()
@@ -343,7 +348,13 @@ final class Online(
         render()
       case Refused(reason) =>
         notice = s"The server says: $reason."
+        // a guest whose name is taken gets another one to try: two tabs of one browser start
+        // with the same name
+        if asGuest && reason == Protocol.NameTaken then
+          guestField.value = freshName()
+          notice += " Another name is in the field: connect again, or choose one."
         over = true
+        asGuest = false
         credentials = None
         render()
       case Signed(standing) =>
@@ -779,17 +790,41 @@ final class Online(
     Seq(element("b", title), form, element("p", meaning)).foreach(box.appendChild)
     box
 
+  /** The name that the field of a guest starts with: the last name that this browser connected
+    * with as a guest, or the name of the local game if the visitor chose one, or a name of two
+    * words that is kept for the next time. Never the default name of the local game: two visitors
+    * who keep it cannot both connect.
+    */
+  private def guestName(): String =
+    def stored: Option[String] =
+      try Option(dom.window.localStorage.getItem(Online.GuestKey)).filter(Protocol.validName)
+      catch case _: Throwable => None
+    stored
+      .orElse(Some(name()).filter(n => n != Settings.DefaultName && Protocol.validName(n)))
+      .getOrElse {
+        val fresh = freshName()
+        keepGuestName(fresh)
+        fresh
+      }
+
+  private def freshName(): String = Nicknames.pick(n => (js.Math.random() * n).toInt)
+
+  private def keepGuestName(name: String): Unit =
+    try dom.window.localStorage.setItem(Online.GuestKey, name)
+    catch case _: Throwable => ()
+
   /** The field for the name of a guest. */
   private def guestForm(): dom.html.Element =
     val form = element("form").asInstanceOf[dom.html.Form]
     form.className = "fields"
-    if guestField.value.isEmpty then guestField.value = name()
+    if guestField.value.isEmpty then guestField.value = guestName()
     val guest = element("label", "Name ")
     guest.appendChild(guestField)
     val go = element("button", "Connect").asInstanceOf[dom.html.Button]
     go.`type` = "submit"
     form.onsubmit = event =>
       event.preventDefault()
+      asGuest = true
       connect()
       toGame()
     Seq(guest, main(go)).foreach(form.appendChild)
@@ -1019,6 +1054,9 @@ object Online:
 
   /** in the storage of the tab: the token and the name of the player */
   val StorageKey = "xblast.session"
+
+  /** where the browser keeps the name of the visitor as a guest */
+  val GuestKey = "xblast.guest"
 
   /** The name of a replay in the part of the address after `#`, if there is one. */
   def replayOf(hash: String): Option[String] =
