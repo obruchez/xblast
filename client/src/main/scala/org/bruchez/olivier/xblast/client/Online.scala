@@ -81,6 +81,8 @@ final class Online(
   private var account: Option[Standing] = None
   private var standings: Option[Vector[Standing]] = None
   private var ranked = Vector.empty[RankChange]
+  // the members of the room whose connection is lost now
+  private var away = Vector.empty[String]
   // the last games of a player of the ranking list, if they are shown
   private var history: Option[(String, Vector[PlayedGame])] = None
   // a login that the server has not answered yet: the name, the password, a new account or not
@@ -376,14 +378,20 @@ final class Online(
         // only somebody who is in no room gets this
         lobby = Some(m)
         room = None
+        away = Vector.empty
         lastReplay = None
         ranked = Vector.empty
         game.foreach(_.stop())
         game = None
         render()
+      case Away(names) =>
+        away = names
+        render()
       case m: RoomState =>
         // another room: nothing is known about its level yet
-        if !room.exists(_.code == m.code) then ownLevel = None
+        if !room.exists(_.code == m.code) then
+          ownLevel = None
+          away = Vector.empty
         room = Some(m)
         // the match is over: its last picture stays until something else takes the screen
         if !m.playing then
@@ -505,8 +513,14 @@ final class Online(
       val list = element("div")
       list.className = "people"
       for (name, i) <- names.zipWithIndex do
-        val one = element("span", if name == myName then s"$name (you)" else name)
+        val lost = away.contains(name) && name != myName
+        val text =
+          if name == myName then s"$name (you)"
+          else if lost then s"$name (connection lost)"
+          else name
+        val one = element("span", text)
         if host && i == 0 then one.classList.add("first")
+        if lost then one.classList.add("away")
         list.appendChild(one)
       list
     def hint(text: String): dom.html.Element =
@@ -530,7 +544,12 @@ final class Online(
       invite += copy
     part("Invite", row(invite.result()*))
 
-    part("Players", people(state.players, host = true))
+    val lost = (state.players ++ state.watchers).filter(n => away.contains(n) && n != myName)
+    val wait = lost.headOption.toSeq.map { _ =>
+      val who = if lost.length == 1 then s"${lost.head} has" else s"${lost.mkString(", ")} have"
+      hint(s"$who no connection now. The place is kept for a short time, then it is free.")
+    }
+    part("Players", (people(state.players, host = true) +: wait)*)
     if state.watchers.nonEmpty then part("Watching", people(state.watchers, host = false))
 
     val s = state.settings

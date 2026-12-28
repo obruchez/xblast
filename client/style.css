@@ -75,6 +75,7 @@ footer p { font-size: 13px; }
 .people { display: flex; flex-wrap: wrap; gap: 6px; }
 .people span { border: 1px solid #45424e; border-radius: 999px; padding: 0 10px; }
 .people span.first { border-color: #ffd700; color: #ffd700; }
+.people span.away { border-style: dashed; border-color: #ff9a6a; color: #ff9a6a; }
 select:disabled { opacity: .6; }
 #editor b { color: #ffd700; font-weight: normal; }
 #editor .notice { color: #ff9a6a; }
