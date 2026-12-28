@@ -193,6 +193,14 @@ class NetSuite extends munit.FunSuite:
         val request =
           HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:${net.port}$path")).build()
         http.send(request, HttpResponse.BodyHandlers.ofByteArray())
+      // before connecting, a visitor can ask how many people and rooms there are: numbers only
+      def now(): String = new String(get("/now").body, "UTF-8")
+      val soon = System.nanoTime + 10.seconds.toNanos
+      val expected = """{"players":2,"rooms":1,"waiting":1}"""
+      while now() != expected && System.nanoTime < soon do Thread.sleep(20)
+      assertEquals(now(), expected)
+      assertEquals(get("/now").headers.firstValue("Content-Type").orElse(""), "application/json")
+      assertEquals(get("/now/").statusCode, 404)
       // (the file is written in another thread: it can take a moment)
       val end = System.nanoTime + 10.seconds.toNanos
       while get(s"/replay/$id").statusCode != 200 && System.nanoTime < end do Thread.sleep(20)

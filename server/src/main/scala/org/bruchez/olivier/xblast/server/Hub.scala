@@ -119,6 +119,12 @@ final class Hub(
 
   def roomCount: Int = rooms.size
 
+  /** What a visitor may know before connecting: how many people have a name here, how many rooms
+    * there are, and in how many of them no match is on. Numbers only, no name.
+    */
+  def presence: (Int, Int, Int) =
+    (named.size, rooms.size, rooms.values.count(_.running.isEmpty))
+
   // what happened since the start, for the log of the server: numbers only
   private var matchesStarted = 0
   private var accountsMade = 0

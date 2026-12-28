@@ -43,6 +43,8 @@ final class NetServer(hub: Hub, config: NetServer.Config):
   private val turnedAway = new AtomicLong
   private var ticks = 0L
   private var written = ""
+  // the answer to GET /now: written by the hub once per second, read by the threads of the network
+  @volatile private var now = nowText(0, 0, 0)
 
   /** The address that a request comes from. Behind a proxy, it is the last address of
     * `X-Forwarded-For`: the one that the proxy saw itself.
@@ -196,7 +198,22 @@ final class NetServer(hub: Hub, config: NetServer.Config):
               response.getHeaders.put("Cache-Control", "public, max-age=31536000, immutable")
               response.write(true, ByteBuffer.wrap(file), callback)
           true
-    upgrade.setHandler(replays)
+    // what a visitor may know before connecting: GET /now. The answer is ready: a request costs
+    // nothing, and does not touch the hub
+    val presence = new Handler.Wrapper:
+      override def handle(request: Request, response: Response, callback: JettyCallback): Boolean =
+        if Request.getPathInContext(request) != NowPath then
+          super.handle(request, response, callback)
+        else
+          if request.getMethod != "GET" then Response.writeError(request, response, callback, 404)
+          else
+            response.setStatus(200)
+            response.getHeaders.put("Content-Type", "application/json")
+            response.getHeaders.put("Cache-Control", "no-store")
+            response.write(true, ByteBuffer.wrap(now.getBytes("UTF-8")), callback)
+          true
+    upgrade.setHandler(presence)
+    presence.setHandler(replays)
     // the files of the browser client, if this server gives them out too
     config.web.foreach { directory =>
       val files = new ResourceHandler()
@@ -217,10 +234,14 @@ final class NetServer(hub: Hub, config: NetServer.Config):
     // a failure must not stop the clock of the hub
     val pace = config.tickMillis.toLong
     val each = math.max(1L, StatusSeconds * 1000L / math.max(1L, pace))
+    val second = math.max(1L, 1000L / math.max(1L, pace))
     val frame: Runnable = () =>
       try
         hub.tick()
         ticks += 1
+        if ticks % second == 0 then
+          val (players, rooms, waiting) = hub.presence
+          now = nowText(players, rooms, waiting)
         // a line in the log from time to time, when something changed
         if ticks % each == 0 then
           val line = statusLine(hub.status, turnedAway.get)
@@ -294,6 +315,11 @@ object NetServer:
     else s"$ContentPolicy; connect-src 'self' ${sockets.mkString(" ")}"
 
   val ReplayPath = "/replay/"
+  val NowPath = "/now"
+
+  /** The answer to `GET /now`: the people, the rooms, and the rooms that wait for players. */
+  def nowText(players: Int, rooms: Int, waiting: Int): String =
+    s"""{"players":$players,"rooms":$rooms,"waiting":$waiting}"""
 
   /** a connection that says nothing for this long is closed (the clients send a ping in time) */
   val IdleSeconds = 30
