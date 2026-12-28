@@ -451,12 +451,11 @@ class HubSuite extends munit.FunSuite:
     hub.disconnected(bob)
     assertEquals((hub.connections, hub.away), (1, 1))
     assertEquals(ann.news(), Vector(Away(Vector("Bob"))))
-    // his name is still his, and a wrong token is worth nothing
-    for token <- Seq(0L, bob.token + 1) do
-      val thief = new Client(hub)
-      thief.say(Hello(Protocol.Version, 1, "Bob", token))
-      assert(thief.news().head.isInstanceOf[Refused])
-      assert(thief.closed)
+    // his name is still his: nobody gets a name that is nearly the same
+    val thief = new Client(hub)
+    thief.say(Hello(Protocol.Version, 1, "BOB"))
+    assert(thief.news().head.isInstanceOf[Refused])
+    assert(thief.closed)
     for _ <- 0 until 100 do hub.tick()
     ann.news()
 
@@ -552,6 +551,22 @@ class HubSuite extends munit.FunSuite:
     val dora = client(hub, "Dora")
     dora.say(Enter(bob.room.get.code))
     assert(dora.news().contains(Away(Vector("Carl"))))
+    // Carl closed his tab: he has no token any more. A guest comes back with the name alone,
+    // from another browser too, and has the room and the player again
+    bob.news()
+    val other = new Client(hub)
+    other.say(Hello(Protocol.Version, 1, "Carl"))
+    val fresh = other.news().collectFirst { case Welcome(_, _, token) => token }
+    assert(fresh.exists(token => token != 0 && token != carl.token))
+    assertEquals(other.room.map(_.players), Some(Vector("Bob", "Carl", "Dora")))
+    assertEquals(other.view.get.you, 1)
+    assertEquals((hub.connections, hub.away), (3, 0))
+    assert(bob.news().contains(Away(Vector.empty)))
+    // the old token is worth nothing now, and the name is taken: no fight for the place
+    val old = new Client(hub)
+    old.say(Hello(Protocol.Version, 1, "Carl", carl.token))
+    assertEquals(old.news(), Vector[ServerMessage](Refused("somebody has this name already")))
+    assert(!other.closed)
   }
 
   test("a client that lost its way gets the match again, a few times") {

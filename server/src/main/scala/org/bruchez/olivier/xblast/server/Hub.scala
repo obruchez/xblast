@@ -215,6 +215,16 @@ final class Hub(
         sendAll(room, room.away)
         room.running.foreach(again(known, _))
 
+  /** A new connection takes the place of a session without its token. The session gets another
+    * token: what had the place before, if it is still alive somewhere, cannot take it back, and
+    * the two do not fight for it.
+    */
+  private def takeOver(fresh: Session, known: Session): Unit =
+    named.remove(known.token)
+    known.token = newToken()
+    named(known.token) = known
+    resume(fresh, known)
+
   /** The match from its start, for one client. */
   private def again(session: Session, running: Running): Unit =
     send(session, MatchStart(running.host.setup, running.seat(session)))
@@ -235,7 +245,14 @@ final class Hub(
     named.get(token).filter(_ => token != 0) match
       case Some(known) => resume(session, known)
       case None        =>
-        if taken(name) then refuse(session, "somebody has this name already")
+        // a guest whose connection is lost, in a room: a closed tab has no token any more, and
+        // another browser never had it. The name is all that a guest has, so the name is enough
+        // to come back. An account is safer: its place wants the password
+        val lost = named.values.find(s =>
+          s.connection.isEmpty && s.account.isEmpty && s.name.contains(name)
+        )
+        if lost.nonEmpty then takeOver(session, lost.get)
+        else if taken(name) then refuse(session, "somebody has this name already")
         else if accounts.exists(_.registered(name)) then
           refuse(session, "this name has an account: log in with its password")
         else welcome(session, name)
@@ -279,7 +296,7 @@ final class Hub(
       // the same account from another place: the new connection takes the place of the old one
       case Some(known) =>
         known.standing = Some(standing)
-        resume(session, known)
+        takeOver(session, known)
       case None =>
         if taken(account.name) then refuse(session, "somebody has this name already")
         else

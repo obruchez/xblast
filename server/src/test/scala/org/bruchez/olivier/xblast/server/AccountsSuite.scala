@@ -216,6 +216,14 @@ class AccountsSuite extends munit.FunSuite:
       case other => fail(other.toString)
     assertEquals(f.hub.connections, 1)
     assertEquals(f.hub.roomCount, 1)
+    // her connection is lost: the place of an account wants the password, the name is not enough
+    f.hub.disconnected(second)
+    assertEquals(
+      guest(f.hub, "Ann").news(),
+      Vector[ServerMessage](Refused("somebody has this name already"))
+    )
+    val third = login(f.hub, "Ann", false)
+    assert(third.news().exists { case RoomState(`code`, _, _, _, _) => true; case _ => false })
   }
 
   test("a match between two accounts counts for their ranking; bots and guests are not in it") {
