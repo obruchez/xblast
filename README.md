@@ -1,5 +1,11 @@
 # XBlast
 
+## Play it now: [xblast.bruchez.org](https://xblast.bruchez.org/)
+
+In the browser, nothing to install. Alone against the bots, or with others in a room.
+
+[![A match of XBlast: players, bombs and explosions](docs/screenshot.png)](https://xblast.bruchez.org/)
+
 A re-implementation of [XBlast TNT](https://xblast.sourceforge.net/), the multi-player
 bomb game of the 1990s and 2000s, in Scala 3 for the browser (Scala.js) and the server (JVM).
 
@@ -8,8 +14,8 @@ again. The goals are a permanent server with a lobby, a network that works over 
 Internet, accounts and a ranking, replays, all the original levels with an editor, and
 exactly the same gameplay as the original.
 
-**Status: work in progress.** The plan and the state of each step are in
-[`docs/plan.md`](docs/plan.md) (in French).
+**Status: online since December 2026, and still young.** The plan and the state of each
+step are in [`docs/plan.md`](docs/plan.md) (in French).
 
 ## What is here
 
@@ -29,6 +35,8 @@ exactly the same gameplay as the original.
 | `docs/` | plan |
 
 ## Play in the browser
+
+The game is online at <https://xblast.bruchez.org/>. To run the page on your own machine:
 
 ```sh
 sbt client/web
