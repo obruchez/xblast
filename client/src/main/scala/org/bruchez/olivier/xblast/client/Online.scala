@@ -93,6 +93,9 @@ final class Online(
   // the field of the name of a guest, and the field of the room code: the same for the same reason
   private val guestField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
   private val codeField = dom.document.createElement("input").asInstanceOf[dom.html.Input]
+  // the list of the rooms: the same too, so it stays where the visitor scrolled it
+  private val roomList = dom.document.createElement("div").asInstanceOf[dom.html.Element]
+  roomList.className = "rooms"
   // the two fields for another password: kept too, the lobby can change while the visitor types
   private val oldField = secret("password", "current-password")
   private val freshField = secret("new-password", "new-password")
@@ -547,14 +550,6 @@ final class Online(
     root.appendChild(row(listButton()))
 
   private def showLobby(): Unit =
-    root.appendChild(
-      element(
-        "p",
-        "A match is played in a room. Open a new room, or go into a room that is open: with its " +
-          s"code (${Protocol.CodeLength} letters or digits, a player of the room gives it to " +
-          "you), or from the list below."
-      )
-    )
     val withCode = element("label", "Room code ")
     withCode.appendChild(codeField)
     root.appendChild(
@@ -573,24 +568,46 @@ final class Online(
         }
       )
     )
+    val hint = element(
+      "p",
+      s"A match is played in a room. A room code has ${Protocol.CodeLength} letters or digits: " +
+        "a player of the room gives it to you."
+    )
+    hint.className = "hint"
+    root.appendChild(hint)
     for state <- lobby do
-      root.appendChild(
-        element("p", if state.rooms.isEmpty then "No room is open now." else "Rooms open now:")
-      )
-      for summary <- state.rooms do
-        val players = if summary.players.isEmpty then "nobody" else summary.players.mkString(", ")
-        val what = if summary.playing then " (a match is on: you can watch)" else ""
-        root.appendChild(
-          row(
-            element("b", summary.code),
-            element("span", players + what),
-            button("Enter")(send(Enter(summary.code)))
-          )
-        )
+      if state.rooms.isEmpty then root.appendChild(element("p", "No room is open now."))
+      else
+        root.appendChild(element("p", s"Rooms open now (${state.rooms.length}):"))
+        roomList.replaceChildren(roomTable(state.rooms))
+        root.appendChild(roomList)
       root.appendChild(
         element("p", s"Connected now (${state.online.length}): " + state.online.mkString(", "))
       )
     root.appendChild(row(listButton()))
+
+  /** The rooms of the server, one per line: the rooms that wait for players first, then the rooms
+    * where a match is on. The order of the server stays inside each part, so a line does not jump.
+    */
+  private def roomTable(rooms: Vector[RoomSummary]): dom.html.Element =
+    val table = element("table")
+    table.appendChild(line("th", "Room", "Players", "", "State", ""))
+    for summary <- rooms.sortBy(_.playing) do
+      val tr = element("tr")
+      def cell(kind: String, text: String): dom.html.Element =
+        val td = element("td", text)
+        td.classList.add(kind)
+        tr.appendChild(td)
+        td
+      cell("code", summary.code)
+      cell("count", s"${summary.players.length} of ${Protocol.MaxPlayers}")
+      cell("names", summary.players.mkString(", "))
+      val state = cell("state", if summary.playing then "Match on" else "Waiting")
+      if summary.playing then state.classList.add("on")
+      val go = if summary.playing then "Watch" else "Enter"
+      cell("go", "").appendChild(button(go)(send(Enter(summary.code))))
+      table.appendChild(tr)
+    table
 
   private def listButton(): dom.html.Element =
     if standings.isEmpty then button("Ranking list")(send(AskStandings))
@@ -753,12 +770,15 @@ final class Online(
   private def render(): Unit =
     // a field that stays the same keeps the keyboard, if it had it
     val held = Option(dom.document.activeElement).filter(root.contains)
+    // the list of the rooms stays where it was scrolled: it is out of the page for a moment
+    val scrolled = roomList.scrollTop
     showServer()
     root.replaceChildren()
     replayBar.replaceChildren()
     replayPart.replaceChildren()
     write()
     writeReplays()
+    if root.contains(roomList) then roomList.scrollTop = scrolled
     for field <- held if root.contains(field) do
       field.asInstanceOf[dom.html.Element].focus(new dom.FocusOptions { preventScroll = true })
 

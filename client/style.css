@@ -47,6 +47,19 @@ footer p { font-size: 13px; }
 #online table.ranking th, #online table.ranking td { padding: 2px 16px 2px 0; text-align: left; }
 #online table.ranking th { color: #ffd700; font-weight: normal; }
 #online table.ranking tr.unofficial td { color: #8a8794; }
+#online p.hint { font-size: 13px; color: #8a8794; }
+.rooms { max-height: 17em; overflow-y: auto; margin-top: 8px; border: 1px solid #2c2a34;
+  border-radius: 6px; scrollbar-color: #45424e #16161c; }
+.rooms table { border-collapse: collapse; width: 100%; }
+.rooms th, .rooms td { padding: 4px 12px; text-align: left; white-space: nowrap; }
+.rooms th { position: sticky; top: 0; background: #1c1c24; color: #8a8794; font-weight: normal;
+  font-size: 13px; }
+.rooms td { border-top: 1px solid #2c2a34; }
+.rooms td.code { color: #ffd700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.rooms td.count { color: #8a8794; font-variant-numeric: tabular-nums; }
+.rooms td.names { width: 100%; white-space: normal; }
+.rooms td.state.on { color: #7dd87d; }
+.rooms td.go { text-align: right; }
 select:disabled { opacity: .6; }
 #editor b { color: #ffd700; font-weight: normal; }
 #editor .notice { color: #ff9a6a; }
