@@ -35,13 +35,16 @@ trait Connection:
   *   keeps the replay of a match that ended, under the name that the hub chose; or nothing
   * @param accounts
   *   the accounts of the players, or nothing: then everybody is a guest
+  * @param tell
+  *   hears who comes and goes and what matches are played, for the journal of the server
   */
 final class Hub(
     levels: LevelSet,
     random: () => Int,
     maxMatchTicks: Int = Hub.MaxMatchTicks,
     keep: Option[(String, Replay) => Unit] = None,
-    accounts: Option[Accounts] = None
+    accounts: Option[Accounts] = None,
+    tell: Event => Unit = _ => ()
 ):
   import Hub.*
   import ServerMessage.*
@@ -62,6 +65,8 @@ final class Hub(
     var failures = 0
     // the frames since the connection was lost
     var away = 0
+    // the frame at which the session got its name
+    var since = 0L
     def send(bytes: Array[Byte]): Unit = connection.foreach(_.send(bytes))
 
   /** @param rated
@@ -111,6 +116,8 @@ final class Hub(
   private var lobbyChanged = false
   // the frames since the lobby was sent
   private var lobbyQuiet = LobbyTicks
+  // the frames since the start of the hub
+  private var clock = 0L
 
   def connections: Int = sessions.size
 
@@ -161,7 +168,11 @@ final class Hub(
   /** The session is over: its place in a room and its name are free. */
   private def forget(session: Session): Unit =
     leave(session)
-    if named.remove(session.token).nonEmpty then lobbyChanged = true
+    if named.remove(session.token).nonEmpty then
+      lobbyChanged = true
+      // the time without a connection, at the end, is not time on the server
+      val frames = clock - session.since - session.away
+      session.name.foreach(name => tell(Event.Went(name, (frames / TicksPerSecond).toInt)))
 
   /** The player of this session in the match of its room, if it has one, is here or not. */
   private def present(session: Session, here: Boolean): Unit =
@@ -222,8 +233,8 @@ final class Hub(
         room.running.foreach(again(known, _))
 
   /** A new connection takes the place of a session without its token. The session gets another
-    * token: what had the place before, if it is still alive somewhere, cannot take it back, and
-    * the two do not fight for it.
+    * token: what had the place before, if it is still alive somewhere, cannot take it back, and the
+    * two do not fight for it.
     */
   private def takeOver(fresh: Session, known: Session): Unit =
     named.remove(known.token)
@@ -254,9 +265,8 @@ final class Hub(
         // a guest whose connection is lost, in a room: a closed tab has no token any more, and
         // another browser never had it. The name is all that a guest has, so the name is enough
         // to come back. An account is safer: its place wants the password
-        val lost = named.values.find(s =>
-          s.connection.isEmpty && s.account.isEmpty && s.name.contains(name)
-        )
+        val lost =
+          named.values.find(s => s.connection.isEmpty && s.account.isEmpty && s.name.contains(name))
         if lost.nonEmpty then takeOver(session, lost.get)
         else if taken(name) then refuse(session, Protocol.NameTaken)
         else if accounts.exists(_.registered(name)) then
@@ -266,7 +276,9 @@ final class Hub(
   private def welcome(session: Session, name: String): Unit =
     session.name = Some(name)
     session.token = newToken()
+    session.since = clock
     named(session.token) = session
+    tell(Event.Came(name, session.account.nonEmpty))
     send(session, Welcome(Protocol.Version, Rules.Version, session.token))
     session.standing.foreach(standing => send(session, Signed(standing)))
     lobbyChanged = true
@@ -459,6 +471,7 @@ final class Hub(
   private def enter(session: Session, room: Room): Unit =
     room.members :+= session
     session.room = Some(room)
+    session.name.foreach(name => tell(Event.Entered(name, room.code)))
     sendAll(room, room.state)
     if room.members.exists(_.connection.isEmpty) then send(session, room.away)
     if room.own.nonEmpty then send(session, RoomLevel(room.ownName))
@@ -476,7 +489,10 @@ final class Hub(
           running.seats(seat) = None
           running.host.connect(seat, false)
         // a match without any of its players stops
-        if running.seats.forall(_.isEmpty) then room.running = None
+        if running.seats.forall(_.isEmpty) then
+          // the time for which the place of the last one was kept is not time of the match
+          if running.over == 0 then ended(room, running, "left", session.away)
+          room.running = None
       }
       if room.members.isEmpty then rooms.remove(room.code)
       else
@@ -486,8 +502,12 @@ final class Hub(
       lobbyChanged = true
     }
 
+  /** For the journal: the match of this room is over, one way or another. */
+  private def ended(room: Room, running: Running, how: String, empty: Int = 0): Unit =
+    val seconds = math.max(0, running.age - empty) / TicksPerSecond
+    tell(Event.MatchEnded(room.code, seconds, running.host.levelIndex + 1, how))
+
   private def start(room: Room): Unit =
-    matchesStarted += 1
     val humans = room.players
     val settings = room.settings
     val bots = math.min(settings.bots, Protocol.MaxPlayers - humans.length)
@@ -531,6 +551,8 @@ final class Hub(
         Vector.tabulate(players)(p => humans.lift(p).flatMap(_.account).filter(_ => own.isEmpty))
       )
       room.running = Some(running)
+      matchesStarted += 1
+      tell(Event.MatchStarted(room.code, room.names(humans), bots))
       sendAll(room, room.state)
       for member <- room.members do send(member, MatchStart(setup, running.seat(member)))
       // somebody whose connection is lost at this moment has a player all the same
@@ -540,6 +562,7 @@ final class Hub(
 
   /** One frame of time: 50 milliseconds. */
   def tick(): Unit =
+    clock += 1
     // the lists are copied: a session that is refused or forgotten leaves them
     for session <- sessions.values.toVector do
       session.age += 1
@@ -570,6 +593,7 @@ final class Hub(
         else if running.age > maxMatchTicks then Some("the match was stopped: it was too long")
         else None
       for reason <- stop do
+        ended(room, running, "stopped")
         room.running = None
         sendAll(room, Failed(reason))
         sendAll(room, room.state)
@@ -578,6 +602,7 @@ final class Hub(
         running.over += 1
         // the match just ended: it can be watched again
         if running.over == 1 then
+          ended(room, running, "over")
           val replay = keep.map { save =>
             val id = String(Array.fill(Protocol.ReplayIdLength)(letter()))
             save(id, Replay.of(running.host))
@@ -657,6 +682,9 @@ object Hub:
       accounts: Int,
       refused: Int
   )
+
+  /** `tick` is called so many times per second */
+  val TicksPerSecond = 20
 
   val MaxConnections = 200
   val MaxRooms = 50

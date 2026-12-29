@@ -667,8 +667,13 @@ class HubSuite extends munit.FunSuite:
   test("the replay of a match that ended is kept, and the room hears its name") {
     val random = new java.util.Random(8)
     var kept = Vector.empty[(String, Replay)]
-    val hub =
-      new Hub(levels, () => random.nextInt(), keep = Some((id, replay) => kept :+= (id, replay)))
+    var told = Vector.empty[Event]
+    val hub = new Hub(
+      levels,
+      () => random.nextInt(),
+      keep = Some((id, replay) => kept :+= (id, replay)),
+      tell = event => told :+= event
+    )
     val (_, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
     ann.say(Configure(RoomSettings(bots = 1, lives = 1, wins = 1, teams = 0)))
     ann.say(Start)
@@ -692,11 +697,66 @@ class HubSuite extends munit.FunSuite:
     assertEquals(replay.messages.last, MatchEnd)
     assertEquals(replay.verify(files.get), None)
     assertEquals(replay.levels, bob.view.get.levelIndex + 1)
+    // the journal hears the end once, with the levels of the match
+    val ends = told.collect { case end: Event.MatchEnded => end }
+    assertEquals(ends.map(end => (end.levels, end.how)), Vector((replay.levels, "over")))
     // a match that is stopped leaves no replay
     ann.say(Start)
     ann.say(Leave)
     bob.say(Leave)
     assertEquals(kept.length, 1)
+    assertEquals(told.last, Event.MatchEnded(ann.room.get.code, 0, 1, "left"))
+  }
+
+  test("the hub tells who comes and goes, and what matches are played") {
+    val random = new java.util.Random(3)
+    var told = Vector.empty[Event]
+    def news(): Vector[Event] =
+      val all = told
+      told = Vector.empty
+      all
+    val hub = new Hub(levels, () => random.nextInt(), tell = event => told :+= event)
+    val (code, Vector(ann, bob)) = room(hub, "Ann", "Bob"): @unchecked
+    assertEquals(
+      news(),
+      Vector(
+        Event.Came("Ann", false),
+        Event.Came("Bob", false),
+        Event.Entered("Ann", code),
+        Event.Entered("Bob", code)
+      )
+    )
+    // a match that cannot start is not a match
+    ann.say(Configure(RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0)))
+    bob.say(Start)
+    assertEquals(news(), Vector())
+    assertEquals(hub.status.matches, 0)
+    ann.say(Start)
+    assertEquals(news(), Vector(Event.MatchStarted(code, Vector("Ann", "Bob"), 0)))
+    assertEquals(hub.status.matches, 1)
+    for _ <- 0 until 5 * Hub.TicksPerSecond do hub.tick()
+    // Bob closes the page: the 30 seconds for which the place is kept are not time on the server
+    hub.disconnected(bob)
+    for _ <- 0 to Hub.GraceTicks do hub.tick()
+    assertEquals(news(), Vector(Event.Went("Bob", 5)))
+    // the last player leaves the match: it is over for the journal
+    ann.say(Leave)
+    assertEquals(news(), Vector(Event.MatchEnded(code, 35, 1, "left")))
+    hub.disconnected(ann)
+    assertEquals(news(), Vector(Event.Went("Ann", 35)))
+    // a match whose players all close the page: the 30 seconds are not time of the match either
+    val (other, Vector(carl, dora)) = room(hub, "Carl", "Dora"): @unchecked
+    carl.say(Configure(RoomSettings(bots = 0, lives = 1, wins = 1, teams = 0)))
+    carl.say(Start)
+    for _ <- 0 until 3 * Hub.TicksPerSecond + 5 do hub.tick()
+    hub.disconnected(carl)
+    hub.disconnected(dora)
+    news()
+    for _ <- 0 to Hub.GraceTicks do hub.tick()
+    assertEquals(
+      news(),
+      Vector(Event.Went("Carl", 3), Event.MatchEnded(other, 3, 1, "left"), Event.Went("Dora", 3))
+    )
   }
 
   test("a room plays the level that its first player gave: the clients get its text") {
