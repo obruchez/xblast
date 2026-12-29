@@ -1,5 +1,6 @@
 #!/bin/sh
-# A copy of the accounts and of the replays, for a daily cron job on the machine of the server:
+# A copy of the accounts, of the replays and of the journal, for a daily cron job on the machine
+# of the server:
 #
 #   deploy/backup.sh /var/backups/xblast
 #
@@ -21,11 +22,16 @@ $compose exec -T xblast java -cp '/app/lib/*' org.bruchez.olivier.xblast.server.
 $compose cp xblast:/data/backup.db "$to/accounts-$day.db"
 $compose exec -T xblast rm -f /data/backup.db
 $compose exec -T xblast tar -C /data -cf - replays | gzip > "$to/replays-$day.tar.gz"
+# the journal and its old file, if the server has them
+$compose exec -T xblast sh -c 'cd /data && touch journal.tsv && tar -cf - journal.tsv*' \
+  | gzip > "$to/journal-$day.tar.gz"
 
 # a copy that cannot be read is not a copy
 test -s "$to/accounts-$day.db"
 gzip -t "$to/replays-$day.tar.gz"
+gzip -t "$to/journal-$day.tar.gz"
 
 find "$to" -name 'accounts-*.db' -mtime +14 -delete
 find "$to" -name 'replays-*.tar.gz' -mtime +14 -delete
+find "$to" -name 'journal-*.tar.gz' -mtime +14 -delete
 echo "copies of $day are in $to"

@@ -33,7 +33,8 @@ ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:-UsePerfData -XX:+ExitOnOutOf
     XBLAST_LEVELS=/app/levels \
     XBLAST_WEB=/app/web \
     XBLAST_REPLAYS=/data/replays \
-    XBLAST_ACCOUNTS=/data/accounts.db
+    XBLAST_ACCOUNTS=/data/accounts.db \
+    XBLAST_JOURNAL=/data/journal.tsv
 
 VOLUME /data
 EXPOSE 8787

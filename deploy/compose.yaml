@@ -40,7 +40,7 @@ services:
       # the address of a client is the one that the proxy gives
       XBLAST_PROXY: "1"
 
-    # the only place that is written: the accounts and the replays
+    # the only place that is written: the accounts, the replays and the journal
     volumes:
       - xblast-data:/data
 

@@ -10,7 +10,7 @@ copy it there yourself.
 - `compose.yaml`: the container, with as few rights as possible.
 - `compose.proxy.yaml`: what changes when the reverse proxy runs in a container too.
 - `Caddyfile.example`: an example for Caddy as the reverse proxy.
-- `backup.sh`: a copy of the accounts and of the replays, for a daily cron job.
+- `backup.sh`: a copy of the accounts, of the replays and of the journal, for a daily cron job.
 
 ## Steps
 
@@ -89,6 +89,8 @@ the server without going through the proxy, as here.
   of numbers (`docker compose logs`): the connections, rooms and matches of now, and the
   matches, new accounts, refused logins and refused connections since the start. Many refused
   logins or connections in a short time are what an attack looks like.
+- The journal of the server (below) is a file in the volume. It has the names that the players
+  chose and the codes of the rooms, and never an address.
 - There is no page for the administrator. The accounts are managed from the command line.
 
 ## The accounts
@@ -100,6 +102,24 @@ docker compose -f deploy/compose.yaml exec xblast \
 
 The other commands are `games NAME`, `password NAME` (the new password is asked for),
 `delete NAME` and `backup TO`.
+
+## The journal
+
+The server writes who came, for how long, and what matches were played, in `/data/journal.tsv`:
+one line of text per event, with the time (UTC). The file stays when the server is installed
+again. It does not grow without end: at 20 megabytes it becomes `journal.tsv.1`.
+
+```sh
+docker compose -f deploy/compose.yaml exec xblast \
+  java -cp '/app/lib/*' org.bruchez.olivier.xblast.server.Journal /data/journal.tsv
+```
+
+This shows one line per day: the visits, how many names they had, the time of the visits that
+ended, the matches, and the time of the matches. With `names` at the end, one line per name;
+with `day 2026-12-29`, everything that happened on that day.
+
+A game against the bots without the server ("New game" in the page) is played in the browser
+alone: the server does not see it, and the journal does not have it.
 
 ## Copies
 
@@ -113,7 +133,8 @@ With a proxy in a container, say which compose files are used:
 XBLAST_COMPOSE="-f deploy/compose.yaml -f deploy/compose.proxy.yaml" deploy/backup.sh /var/backups/xblast
 ```
 
-This writes `accounts-DAY.db` and `replays-DAY.tar.gz`, and keeps the last 14 days. To go back
+This writes `accounts-DAY.db`, `replays-DAY.tar.gz` and `journal-DAY.tar.gz`, and keeps the
+last 14 days. To go back
 to a copy: stop the server, put the database file in the volume as `/data/accounts.db`, unpack
 the replays into `/data/replays`, start the server. To check a copy without the server:
 

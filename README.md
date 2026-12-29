@@ -72,9 +72,13 @@ server.
 The settings of the server come from the environment: `XBLAST_HOST` (127.0.0.1),
 `XBLAST_PORT` (8787), `XBLAST_LEVELS` (the directory of the level files), `XBLAST_WEB` (a
 directory with the files of the browser client, to give them out too), `XBLAST_ORIGINS`
-(the sites whose pages may connect, with commas between them) and `XBLAST_REPLAYS` (a
-directory to keep the replays in) and `XBLAST_ACCOUNTS` (the database file of the accounts and
-the rankings).
+(the sites whose pages may connect, with commas between them), `XBLAST_REPLAYS` (a
+directory to keep the replays in), `XBLAST_ACCOUNTS` (the database file of the accounts and
+the rankings) and `XBLAST_JOURNAL` (a file for the journal of the server).
+
+With `XBLAST_JOURNAL`, the server writes who came, for how long, and what matches were
+played: names and codes of rooms, never an address. `Journal FILE` shows it day by day (see
+[`deploy/README.md`](deploy/README.md)).
 
 With `XBLAST_REPLAYS`, the server keeps the replay of each match that ended (the last 500).
 The room shows a link to watch the match again, with a pause, a speed, and a jump to any
