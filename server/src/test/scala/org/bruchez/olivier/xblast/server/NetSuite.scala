@@ -29,7 +29,8 @@ class NetSuite extends munit.FunSuite:
       origins: Set[String] = Set.empty,
       proxied: Boolean = false,
       perAddress: Int = 16,
-      newPerMinute: Int = 1000
+      newPerMinute: Int = 1000,
+      idleMillis: Int = NetServer.IdleSeconds * 1000
   )(test: NetServer => Unit): Unit =
     val web = Files.createTempDirectory("xblast-web")
     Files.writeString(web.resolve("index.html"), "the page")
@@ -62,7 +63,8 @@ class NetSuite extends munit.FunSuite:
         replays = Some(store),
         proxied = proxied,
         perAddress = perAddress,
-        newPerMinute = newPerMinute
+        newPerMinute = newPerMinute,
+        idleMillis = idleMillis
       )
     )
     post = net.post
@@ -72,15 +74,21 @@ class NetSuite extends munit.FunSuite:
       net.stop()
       accounts.close()
 
-  /** A client: what the server sends waits in a queue. */
+  /** A client: what the server sends waits in a queue.
+    * @param deaf
+    *   the client reads nothing: it does not answer the pings of the server
+    */
   private final class Client(
       net: NetServer,
       origin: Option[String] = None,
-      forwarded: Option[String] = None
+      forwarded: Option[String] = None,
+      deaf: Boolean = false
   ) extends WebSocket.Listener:
     private val queue = new LinkedBlockingQueue[ServerMessage]
     private val parts = new ByteArrayOutputStream
     val closed = new CompletableFuture[Int]
+
+    override def onOpen(socket: WebSocket): Unit = if !deaf then socket.request(1)
 
     override def onBinary(socket: WebSocket, data: ByteBuffer, last: Boolean): CompletionStage[?] =
       val bytes = new Array[Byte](data.remaining)
@@ -412,6 +420,24 @@ class NetSuite extends munit.FunSuite:
   }
 
   /** True if the server takes one more connection. */
+  test("a silent client stays as long as it answers the pings of the server") {
+    withServer(idleMillis = 600) { net =>
+      // the page of a browser that is hidden: its timers sleep, the browser still answers pings
+      val quiet = new Client(net)
+      quiet.say(Hello(Protocol.Version, 1, "Ann", 0))
+      quiet.until { case Welcome(_, _, _) => () }
+      // this one answers nothing at all
+      val gone = new Client(net, deaf = true)
+      gone.say(Hello(Protocol.Version, 1, "Bob", 0))
+      connections(net, 2)
+      Thread.sleep(3000)
+      assertEquals(net.counts()._1, 1)
+      // the one that stayed is the quiet one: the server still talks with it
+      quiet.say(Ping(7))
+      assertEquals(quiet.until { case Pong(time) => time }, 7)
+    }
+  }
+
   private def accepted(net: NetServer, forwarded: Option[String] = None): Option[Client] =
     try Some(new Client(net, forwarded = forwarded))
     catch case _: java.util.concurrent.ExecutionException => None

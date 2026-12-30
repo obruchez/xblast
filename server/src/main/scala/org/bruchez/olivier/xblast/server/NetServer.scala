@@ -3,7 +3,8 @@ package org.bruchez.olivier.xblast.server
 import java.nio.ByteBuffer
 import java.nio.file.Path
 import java.time.Duration
-import java.util.concurrent.{CompletableFuture, Executors, ScheduledExecutorService, TimeUnit}
+import java.util.concurrent.{CompletableFuture, ConcurrentHashMap, Executors}
+import java.util.concurrent.{ScheduledExecutorService, TimeUnit}
 import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
 
 import org.eclipse.jetty.server.{Handler, HttpConfiguration, HttpConnectionFactory, Request}
@@ -43,6 +44,8 @@ final class NetServer(hub: Hub, config: NetServer.Config):
   private val turnedAway = new AtomicLong
   private var ticks = 0L
   private var written = ""
+  // the connections that are open, for the question that the server asks them from time to time
+  private val open = ConcurrentHashMap.newKeySet[Endpoint]()
   // the answer to GET /now: written by the hub once per second, read by the threads of the network
   @volatile private var now = nowText(0, 0, 0)
 
@@ -78,22 +81,40 @@ final class NetServer(hub: Hub, config: NetServer.Config):
     private val waiting = new AtomicInteger
     // 1 while the connection counts for its address
     private val counted = new AtomicInteger
+    // when the client said something last: a message, or the answer to a ping
+    @volatile private var heard = System.nanoTime
 
     override def onWebSocketOpen(session: Session): Unit =
       super.onWebSocketOpen(session)
       if limiter.opened(from) then
         counted.set(1)
+        heard = System.nanoTime
+        open.add(this)
         inHub(hub.connected(this))
       else session.disconnect()
 
     private def over(): Unit =
+      open.remove(this)
       if counted.compareAndSet(1, 0) then limiter.closed(from)
       inHub(hub.disconnected(this))
+
+    override def onWebSocketPong(payload: ByteBuffer): Unit = heard = System.nanoTime
+
+    /** Is the client still there? A browser answers a ping by itself, even for a page that is
+      * hidden and whose timers sleep. A client that answers nothing for too long is closed.
+      */
+    def ask(): Unit =
+      val session = getSession
+      if System.nanoTime - heard > config.idleMillis * 1000000L then session.disconnect()
+      else
+        try session.sendPing(ByteBuffer.allocate(0), Callback.NOOP)
+        catch case _: Exception => session.disconnect()
 
     override def onWebSocketBinary(payload: ByteBuffer, callback: Callback): Unit =
       val bytes = new Array[Byte](payload.remaining)
       payload.get(bytes)
       callback.succeed()
+      heard = System.nanoTime
       // a client that sends faster than the hub reads is not served
       if waiting.incrementAndGet() > MaxWaiting then getSession.disconnect()
       else
@@ -250,6 +271,14 @@ final class NetServer(hub: Hub, config: NetServer.Config):
             log.info(line)
       catch case e: Throwable => log.error("the hub failed", e)
     loop.scheduleAtFixedRate(frame, pace, pace, TimeUnit.MILLISECONDS)
+    // a connection that fails here must not stop the pings of the others
+    val alive: Runnable = () =>
+      open.forEach { endpoint =>
+        try endpoint.ask()
+        catch case e: Throwable => log.error("a ping failed", e)
+      }
+    val period = math.max(1L, config.idleMillis / PingsPerIdle)
+    loop.scheduleAtFixedRate(alive, period, period, TimeUnit.MILLISECONDS)
 
   def stop(): Unit =
     server.stop()
@@ -283,6 +312,8 @@ object NetServer:
     *   the connections that one address can have at the same time
     * @param newPerMinute
     *   the connections that one address can ask for in one minute
+    * @param idleMillis
+    *   a client that says nothing for this long, and does not answer the pings, is closed
     */
   final case class Config(
       host: String = "127.0.0.1",
@@ -293,7 +324,8 @@ object NetServer:
       replays: Option[ReplayStore] = None,
       proxied: Boolean = false,
       perAddress: Int = 16,
-      newPerMinute: Int = 60
+      newPerMinute: Int = 60,
+      idleMillis: Int = IdleSeconds * 1000
   )
 
   /** A page of this server runs only the code and the styles of this server, sends its forms
@@ -321,8 +353,13 @@ object NetServer:
   def nowText(players: Int, rooms: Int, waiting: Int): String =
     s"""{"players":$players,"rooms":$rooms,"waiting":$waiting}"""
 
-  /** a connection that says nothing for this long is closed (the clients send a ping in time) */
+  /** A connection that says nothing for this long is closed. The server sends a ping from time to
+    * time, and the answer counts: the page of a browser does not have to say anything itself.
+    */
   val IdleSeconds = 30
+
+  /** the pings that the server sends in the time after which a silent connection is closed */
+  val PingsPerIdle = 3
 
   /** how often the log gets a line about what the server does, if something changed */
   val StatusSeconds = 600
